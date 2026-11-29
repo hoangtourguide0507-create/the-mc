@@ -8,6 +8,7 @@ import './tour.css';
 import { SFX, Voice } from '../../../audio/audioSystem';
 import { gameStore } from '../../../core/store';
 import {
+  gapFor,
   answerPod,
   evidenceLines,
   newQuiz,
@@ -40,9 +41,9 @@ import { answerBar, type AnswerBar } from '../../answer';
 import { append, clear, h } from '../../dom';
 import { grammarNote } from '../../grammarNote';
 import { closeWordSheet, fillPickable, modelSentence } from '../../wordpick';
+import { speedPicker } from '../../speedPicker';
 
 const PROGRESS_KEY = 'mclife.tour.progress';
-const SLOW_KEY = 'mclife.podcast.slow';
 const LETTERS = ['A', 'B', 'C', 'D'];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -56,20 +57,6 @@ function loadProgress(): TourProgress {
 function saveProgress(p: TourProgress) {
   try {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
-  } catch {
-    // bỏ qua
-  }
-}
-function loadSlow(): boolean {
-  try {
-    return localStorage.getItem(SLOW_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-function saveSlow(on: boolean) {
-  try {
-    localStorage.setItem(SLOW_KEY, on ? '1' : '0');
   } catch {
     // bỏ qua
   }
@@ -218,7 +205,7 @@ export function mountTour(root: HTMLElement): () => void {
   function renderTour(tour: Tour, si: number) {
     const stop = tour.stops[si];
     const quizSrc = stopQuiz(stop);
-    let slow = loadSlow();
+    const speed = speedPicker();
     let pos = 0;
     let playing = false;
     let token = 0;
@@ -240,9 +227,9 @@ export function mountTour(root: HTMLElement): () => void {
           paintPlayer();
           markLine(item.idx);
         }
-        await Voice.speak(item.en, { npcId: item.who, slow });
+        await Voice.speak(item.en, { npcId: item.who, rate: speed.rate() });
         if (mine !== token || disposed) return;
-        await sleep(item.who === TOUR_GUEST ? 380 : 160);
+        await sleep(gapFor(item.who === TOUR_GUEST ? 380 : 160, speed.speed()));
       }
       if (mine !== token || disposed) return;
       playing = false;
@@ -290,19 +277,6 @@ export function mountTour(root: HTMLElement): () => void {
     const fill = h('div', { class: 'tr-pfill' });
     const wave = h('span', { class: 'wave' }, h('i'), h('i'), h('i'), h('i'), h('i'));
     const playBtn = h('button', { class: 'btn', onclick: () => (playing ? pause() : void playMain(pos >= stop.lines.length ? 0 : pos)) });
-    const slowBtn = h(
-      'button',
-      {
-        class: 'btn quiet tr-mini',
-        ariaPressed: String(slow),
-        onclick: () => {
-          slow = !slow;
-          saveSlow(slow);
-          slowBtn.setAttribute('aria-pressed', String(slow));
-        },
-      },
-      'Chậm'
-    );
     const statusEl = h('p', { class: 'tr-status' });
     function paintPlayer() {
       wave.classList.toggle('on', playing);
@@ -311,7 +285,7 @@ export function mountTour(root: HTMLElement): () => void {
       playBtn.textContent = playing ? '⏸ Tạm dừng' : pos === 0 ? '▶ Nghe Linh thuyết minh' : pos >= stop.lines.length ? '▶ Nghe lại từ đầu' : '▶ Nghe tiếp';
       statusEl.textContent = heardAll
         ? 'Đã nghe hết điểm này. Hỏi Linh điều bạn tò mò, rồi trả lời câu hỏi.'
-        : 'Nghe không có chữ, như đang đứng cạnh hướng dẫn viên. Chưa rõ thì lùi lại hoặc bật "Chậm".';
+        : 'Nghe không có chữ, như đang đứng cạnh hướng dẫn viên. Chưa rõ thì lùi lại hoặc chọn tốc độ "Chậm", "Rất chậm".';
     }
     const player = h(
       'section',
@@ -323,9 +297,9 @@ export function mountTour(root: HTMLElement): () => void {
         'div',
         { class: 'tr-row' },
         h('button', { class: 'btn quiet tr-mini', onclick: () => void playMain(Math.max(0, (playing ? pos : Math.min(pos, stop.lines.length)) - 1)) }, '⟲ Lùi lại'),
-        h('button', { class: 'btn quiet tr-mini', onclick: () => void playSpan([Math.max(0, Math.min(pos, stop.lines.length - 1))]) }, 'Lặp câu'),
-        slowBtn
+        h('button', { class: 'btn quiet tr-mini', onclick: () => void playSpan([Math.max(0, Math.min(pos, stop.lines.length - 1))]) }, 'Lặp câu')
       ),
+      speed.el,
       statusEl
     );
 

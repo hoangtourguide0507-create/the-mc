@@ -5,12 +5,12 @@
  * Nội dung ở src/data/podcasts*.ts, màn ở src/ui/screens/training/podcast.ts. Test: npm run test:podcast.
  */
 
-/** Hai người dẫn: Nora (giọng Anh), Owen (giọng Mỹ). Tên cũng là vai giọng trong tools/voices.kokoro.json. */
+/** Hai người dẫn, cả hai giọng Mỹ (người học yêu cầu 2026-11-29): Nora (nữ), Owen (nam). Tên cũng là vai giọng trong tools/voices.kokoro.json. */
 export type PodHost = 'nora' | 'owen';
 export type PodLevel = 'B1' | 'B1+' | 'B2';
 
 export const POD_HOSTS: Record<PodHost, { name: string; accentVi: string }> = {
-  nora: { name: 'Nora', accentVi: 'giọng Anh' },
+  nora: { name: 'Nora', accentVi: 'giọng Mỹ' },
   owen: { name: 'Owen', accentVi: 'giọng Mỹ' },
 };
 
@@ -185,3 +185,32 @@ export function podXp(points: number, max: number, peeked = false): number {
 
 /** Thứ tự bậc để sắp xếp và lọc */
 export const POD_LEVELS: PodLevel[] = ['B1', 'B1+', 'B2'];
+
+/* ---------- Tốc độ nghe (dùng chung Podcast và Đi tour) ---------- */
+
+export type ListenSpeed = 'normal' | 'slow' | 'slower';
+
+/** Ba tốc độ cho người mới bắt kịp. Clip phát chậm lại mà giữ cao độ (preservesPitch). */
+export const LISTEN_SPEEDS: { id: ListenSpeed; label: string; rate: number }[] = [
+  { id: 'normal', label: 'Thường', rate: 1 },
+  { id: 'slow', label: 'Chậm', rate: 0.85 },
+  { id: 'slower', label: 'Rất chậm', rate: 0.7 },
+];
+
+export function speedRate(id: ListenSpeed): number {
+  return LISTEN_SPEEDS.find((s) => s.id === id)?.rate ?? 1;
+}
+
+/**
+ * Đọc tốc độ đã lưu. `legacySlow` là giá trị của nút "Chậm" cũ ('1' = bật), để người đã bật
+ * chậm trước đây vẫn nghe chậm.
+ */
+export function parseSpeed(saved: string | null, legacySlow: string | null = null): ListenSpeed {
+  if (saved && LISTEN_SPEEDS.some((s) => s.id === saved)) return saved as ListenSpeed;
+  return legacySlow === '1' ? 'slow' : 'normal';
+}
+
+/** Quãng nghỉ giữa hai câu giãn theo tốc độ, để người nghe chậm có thời gian xử lý câu vừa nghe */
+export function gapFor(baseMs: number, id: ListenSpeed): number {
+  return Math.round(baseMs / speedRate(id));
+}

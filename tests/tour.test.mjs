@@ -29,10 +29,10 @@ for (const t of TOURS) {
   ids.add(t.id);
   for (const k of ['place', 'placeVi', 'region', 'hookVi']) assert.ok(t[k]?.trim(), `${at}: thiếu ${k}`);
   assert.ok(P.POD_LEVELS.includes(t.level), `${at}: bậc lạ ${t.level}`);
-  assert.ok(t.stops.length >= 5 && t.stops.length <= 7, `${at}: ${t.stops.length} điểm dừng`);
+  assert.ok(t.stops.length >= 6 && t.stops.length <= 8, `${at}: ${t.stops.length} điểm dừng`);
   const mins = T.tourMinutes(t);
   totalMin += mins;
-  assert.ok(mins >= 10 && mins <= 12.5, `${at}: ước tính ${mins.toFixed(1)} phút (cần 10–12,5)`);
+  assert.ok(mins >= 14 && mins <= 16.5, `${at}: ước tính ${mins.toFixed(1)} phút (cần 14–16,5)`);
   assert.ok(t.phrases.length >= 5 && t.phrases.length <= 8, `${at}: cần 5–8 cụm dẫn tour`);
   for (const p of t.phrases) assert.ok(p.en.trim() && p.vi.trim(), `${at}: cụm thiếu chữ`);
 
@@ -42,14 +42,14 @@ for (const t of TOURS) {
     assert.ok(!stopIds.has(s.id), `${sa}: trùng id điểm dừng`);
     stopIds.add(s.id);
     assert.ok(s.name.trim() && s.nameVi.trim(), `${sa}: thiếu tên`);
-    assert.ok(s.lines.length >= 8 && s.lines.length <= 14, `${sa}: ${s.lines.length} câu thuyết minh`);
+    assert.ok(s.lines.length >= 8 && s.lines.length <= 16, `${sa}: ${s.lines.length} câu thuyết minh`);
     for (const l of s.lines) {
       assert.ok(l.en.trim() && l.vi.trim(), `${sa}: câu thiếu chữ hoặc bản dịch`);
       assert.ok(!/[“”‘’]/.test(l.en), `${sa}: dùng dấu nháy thẳng: ${l.en}`);
       assert.ok(l.en.length <= 330, `${sa}: câu quá dài: ${l.en.slice(0, 60)}…`);
     }
     const w = T.stopWords(s);
-    assert.ok(w >= 200 && w <= 320, `${sa}: ${w} từ (cần 200–320, khoảng 1,5–2,3 phút)`);
+    assert.ok(w >= 200 && w <= 420, `${sa}: ${w} từ (cần 200–420, khoảng 1,5–3 phút)`);
 
     // Câu khách hỏi: mỗi câu mẫu phải được nhận đúng là chính nó, có dạng câu hỏi, không lỗi ngữ pháp
     assert.ok(s.asks.length >= 2 && s.asks.length <= 3, `${sa}: cần 2–3 câu khách hỏi`);

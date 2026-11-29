@@ -12,6 +12,7 @@ import {
   POD_LEVELS,
   answerPod,
   durationLabel,
+  gapFor,
   evidenceLines,
   newQuiz,
   nextQuestion,
@@ -26,9 +27,9 @@ import {
 import { PODCASTS } from '../../../data/podcasts';
 import { append, clear, h } from '../../dom';
 import { closeWordSheet, fillPickable } from '../../wordpick';
+import { speedPicker } from '../../speedPicker';
 
 const BEST_KEY = 'mclife.podcast.best';
-const SLOW_KEY = 'mclife.podcast.slow';
 
 function loadBest(): Record<string, number> {
   try {
@@ -46,22 +47,6 @@ function saveBest(id: string, stars: number) {
     localStorage.setItem(BEST_KEY, JSON.stringify(best));
   } catch {
     // không lưu được thì thôi
-  }
-}
-
-function loadSlow(): boolean {
-  try {
-    return localStorage.getItem(SLOW_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function saveSlow(on: boolean) {
-  try {
-    localStorage.setItem(SLOW_KEY, on ? '1' : '0');
-  } catch {
-    // bỏ qua
   }
 }
 
@@ -101,7 +86,7 @@ export function mountPodcast(root: HTMLElement): () => void {
         'section',
         { class: 'panel pc-card' },
         h('div', { class: 'eyebrow' }, 'Podcast du lịch · Hidden Corners'),
-        h('p', { class: 'pc-lead' }, 'Nora (giọng Anh) và Owen (giọng Mỹ) kể những chuyện ít người biết về các địa danh nổi tiếng của Trung Quốc, và tả cảnh nơi đó. Mỗi tập 5–7 phút: nghe hết, rồi trả lời 8 câu hỏi.'),
+        h('p', { class: 'pc-lead' }, 'Nora và Owen (cả hai giọng Mỹ) kể những chuyện ít người biết về các địa danh nổi tiếng của Trung Quốc, và tả cảnh nơi đó. Mỗi tập 8–10 phút: nghe hết, rồi trả lời 10 câu hỏi. Mới học thì chọn tốc độ "Chậm" hoặc "Rất chậm".'),
         h('div', { class: 'pc-meta' }, `${PODCASTS.length} tập · đã nghe ${done}`)
       )
     );
@@ -154,14 +139,14 @@ export function mountPodcast(root: HTMLElement): () => void {
   /* ---------- Một tập ---------- */
   function renderEpisode(ep: PodEpisode) {
     const idx = PODCASTS.indexOf(ep);
-    let slow = loadSlow();
+    const speed = speedPicker();
     let pos = 0; // câu đang hoặc sắp phát
     let playing = false;
     let token = 0;
     let heardAll = false;
     let peeked = false;
     let quiz: PodQuiz = newQuiz(ep);
-    const speakOf = (i: number) => ({ npcId: ep.lines[i].who, slow });
+    const speakOf = (i: number) => ({ npcId: ep.lines[i].who, rate: speed.rate() });
 
     /* Trình phát */
     const whoEl = h('div', { class: 'pc-who' });
@@ -172,15 +157,6 @@ export function mountPodcast(root: HTMLElement): () => void {
     const playBtn = h('button', { class: 'btn pc-play', onclick: () => (playing ? pause() : play(pos >= ep.lines.length ? 0 : pos)) });
     const backBtn = h('button', { class: 'btn quiet pc-mini', onclick: () => jump(-1) }, '⟲ Lùi lại');
     const againBtn = h('button', { class: 'btn quiet pc-mini', onclick: () => play(Math.max(0, Math.min(pos, ep.lines.length - 1)), { one: true }) }, 'Lặp câu');
-    const slowBtn = h('button', {
-      class: 'btn quiet pc-mini',
-      ariaPressed: String(slow),
-      onclick: () => {
-        slow = !slow;
-        saveSlow(slow);
-        slowBtn.setAttribute('aria-pressed', String(slow));
-      },
-    }, 'Chậm');
     const statusEl = h('p', { class: 'pc-status' });
 
     const paintPlayer = () => {
@@ -195,7 +171,7 @@ export function mountPodcast(root: HTMLElement): () => void {
       playBtn.textContent = playing ? '⏸ Tạm dừng' : pos === 0 ? '▶ Nghe tập này' : pos >= ep.lines.length ? '▶ Nghe lại từ đầu' : '▶ Nghe tiếp';
       statusEl.textContent = heardAll
         ? 'Đã nghe hết tập. Trả lời câu hỏi bên dưới, hoặc nghe lại đoạn nào chưa rõ.'
-        : 'Nghe không có chữ. Chưa rõ thì bấm "Lùi lại", "Lặp câu" hoặc bật "Chậm".';
+        : 'Nghe không có chữ. Chưa rõ thì bấm "Lùi lại", "Lặp câu" hoặc chọn tốc độ "Chậm", "Rất chậm".';
     };
 
     /** Phát từ câu `from`; one: chỉ một câu; span: chỉ các câu này */
@@ -212,7 +188,7 @@ export function mountPodcast(root: HTMLElement): () => void {
         markLine(i);
         await Voice.speak(ep.lines[i].en, speakOf(i));
         if (mine !== token || disposed) return;
-        await sleep(ep.lines[i + 1]?.who !== ep.lines[i].who ? 260 : 120);
+        await sleep(gapFor(ep.lines[i + 1]?.who !== ep.lines[i].who ? 260 : 120, speed.speed()));
       }
       if (mine !== token || disposed) return;
       playing = false;
@@ -247,7 +223,8 @@ export function mountPodcast(root: HTMLElement): () => void {
       h('div', { class: 'pc-row pc-between' }, whoEl, count),
       bar,
       playBtn,
-      h('div', { class: 'pc-row' }, backBtn, againBtn, slowBtn),
+      h('div', { class: 'pc-row' }, backBtn, againBtn),
+      speed.el,
       statusEl
     );
 

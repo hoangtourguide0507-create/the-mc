@@ -30,6 +30,7 @@ export const TOURS_VN1: Tour[] = [
           g("Its name, Hoan Kiem, means Lake of the Returned Sword. I'll tell you the story behind that name a little later.", 'Tên hồ, Hoàn Kiếm, nghĩa là hồ Trả Gươm. Lát nữa tôi sẽ kể bạn nghe câu chuyện phía sau cái tên đó.'),
           g("For now, look across the water, towards the middle of the lake. Do you see a small tower on a tiny island? That's Turtle Tower.", 'Còn bây giờ, bạn nhìn qua mặt nước, về phía giữa hồ. Thấy một ngọn tháp nhỏ trên hòn đảo tí xíu không? Đó là Tháp Rùa.'),
           g("It was built in the nineteenth century, and in the evening it's lit up in gold. It's one of the symbols of Hanoi.", 'Tháp được xây vào thế kỷ mười chín, buổi tối được thắp đèn vàng. Đó là một trong những biểu tượng của Hà Nội.'),
+          g("At weekends, the streets around the lake close to traffic in the evening. Then it becomes one big playground, with families, street music, and children on little electric cars.", "Cuối tuần, các phố quanh hồ cấm xe vào buổi tối. Khi đó nơi này thành một sân chơi lớn, với các gia đình, nhạc đường phố, và trẻ em lái xe điện nhỏ."),
           g("One more tip before we walk. When you cross the road here, walk slowly and steadily. Don't run, and don't stop suddenly. The motorbikes will go around you.", 'Thêm một mẹo trước khi đi. Khi băng qua đường ở đây, bạn cứ đi chậm và đều. Đừng chạy, đừng dừng đột ngột. Xe máy sẽ tự vòng qua bạn.'),
         ],
         asks: [
@@ -90,6 +91,7 @@ export const TOURS_VN1: Tour[] = [
           g('Those wires are a Hanoi classic. Visitors love to photograph them. Somehow, the electricians always know which wire is which.', 'Những búi dây điện đó là "đặc sản" Hà Nội. Du khách rất thích chụp chúng. Không hiểu sao thợ điện luôn biết dây nào là dây nào.'),
           g('The bridge has been rebuilt and repaired several times since the nineteenth century, but it has always kept the same shape and the same red colour.', 'Cây cầu đã được dựng lại và sửa chữa nhiều lần từ thế kỷ mười chín, nhưng luôn giữ nguyên dáng và màu đỏ đó.'),
           g('At night, the bridge is lit with red lights, and its reflection looks like a red ribbon lying on the dark water.', 'Ban đêm, cầu được thắp đèn đỏ, bóng cầu trông như một dải lụa đỏ nằm trên mặt nước tối.'),
+          g("Some couples come here at five in the morning, before the crowds, just to get a photo with nobody else on the bridge. The light at that hour is soft and pink.", "Có những cặp đôi đến đây từ năm giờ sáng, trước khi đông người, chỉ để có tấm ảnh không ai khác trên cầu. Ánh sáng lúc đó dịu và hồng."),
           g("Okay, let's keep going. Mind the step at the end of the bridge, and please hold the railing if the wood is wet.", 'Được rồi, chúng ta đi tiếp. Cẩn thận bậc ở cuối cầu, và bám lan can nếu ván gỗ ướt nhé.'),
         ],
         asks: [
@@ -120,6 +122,7 @@ export const TOURS_VN1: Tour[] = [
           g('For many years, whenever the turtle came up to the surface, it was big news. People believed it brought good luck to the city.', 'Nhiều năm liền, mỗi lần cụ rùa nổi lên mặt nước là thành tin lớn. Mọi người tin rằng nó mang lại may mắn cho thành phố.'),
           g('When it died, many people in Hanoi felt as if they had lost an old member of their family.', 'Khi cụ mất, nhiều người Hà Nội cảm thấy như mất đi một người thân lớn tuổi trong gia đình.'),
           g('Scientists say it belonged to one of the rarest turtle species in the world. Today, only a very small number are known to be still alive.', 'Các nhà khoa học nói nó thuộc một trong những loài rùa hiếm nhất thế giới. Ngày nay chỉ còn rất ít cá thể được biết là còn sống.'),
+          g("Look at the shell. It's covered in small scratches and marks. Some of them come from fights with other turtles, and some from rocks at the bottom of the lake.", "Nhìn cái mai xem. Nó đầy những vết xước nhỏ. Có vết do đánh nhau với những con rùa khác, có vết do đá dưới đáy hồ."),
           g("On your way out, look at the little bonsai trees along the walls. Some of them are older than me, and they've been shaped by hand for decades.", 'Trên đường ra, bạn để ý những cây cảnh nhỏ dọc tường. Có cây còn già hơn cả tôi, và đã được uốn tỉa bằng tay suốt hàng chục năm.'),
         ],
         asks: [
@@ -149,6 +152,7 @@ export const TOURS_VN1: Tour[] = [
           g('So the lake got its name. Many people see it as a story about peace. When the war is over, you put the weapon away.', 'Vậy là hồ có tên như thế. Nhiều người xem đó là câu chuyện về hoà bình. Khi chiến tranh kết thúc, người ta cất vũ khí đi.'),
           g('Now look at Turtle Tower again, out there on its tiny island. It was built in the 1880s, and it mixes Vietnamese and French styles.', 'Giờ bạn nhìn lại Tháp Rùa ngoài hòn đảo nhỏ kia. Tháp xây vào thập niên 1880, pha trộn phong cách Việt và Pháp.'),
           g('Look at the windows. The arches are pointed at the top, a bit like a European church, but the little roof at the top is Vietnamese.', 'Nhìn các ô cửa xem. Vòm cửa nhọn ở đỉnh, hơi giống nhà thờ châu Âu, nhưng mái nhỏ trên chóp thì đậm chất Việt.'),
+          g("Some historians think the story was written later, to show that Le Loi's power came from heaven. But for the people of Hanoi, the legend is simply part of who they are.", "Một số nhà sử học cho rằng câu chuyện được viết ra sau này, để cho thấy quyền lực của Lê Lợi đến từ trời. Nhưng với người Hà Nội, truyền thuyết đơn giản là một phần con người họ."),
           g('Sometimes birds sit on the tower. And if you are lucky, in the late afternoon, the tower and its reflection make a perfect picture.', 'Đôi khi có chim đậu trên tháp. Và nếu may mắn, vào chiều muộn, ngọn tháp cùng bóng của nó tạo nên một bức tranh hoàn hảo.'),
         ],
         asks: [
@@ -162,6 +166,37 @@ export const TOURS_VN1: Tour[] = [
         quiz: [
           { q: 'What happened when Le Loi was sailing on the lake?', qVi: 'Chuyện gì xảy ra khi Lê Lợi dạo thuyền trên hồ?', options: ['He found a sword in the water.', 'A golden turtle asked for the sword back.', 'He met the Ming army.', 'His boat sank.'], answer: 1, find: 'golden turtle rose', whyVi: 'Rùa vàng nổi lên đòi gươm cho Long Vương; vua ném gươm, rùa ngậm lấy rồi lặn mất.' },
           { q: 'Which styles does Turtle Tower mix?', qVi: 'Tháp Rùa pha trộn những phong cách nào?', options: ['Vietnamese and French', 'Chinese and Japanese', 'Thai and Indian', 'Only Vietnamese'], answer: 0, find: 'Vietnamese and French styles', whyVi: 'Vòm cửa nhọn kiểu châu Âu, mái chóp kiểu Việt; xây thập niên 1880.' },
+        ],
+      },
+      {
+        id: "puppets",
+        name: "The water puppet theatre",
+        nameVi: "Nhà hát múa rối nước",
+        lines: [
+          g("Before we go into the Old Quarter, let's stop at this theatre on the corner of the lake. Inside, there's a show you won't see anywhere else in the world: water puppets.", "Trước khi vào phố cổ, ta dừng ở nhà hát góc hồ này. Bên trong có một buổi diễn bạn không thể xem ở nơi nào khác trên thế giới: múa rối nước."),
+          g("Instead of a wooden stage, the stage is a pool of water, about waist-deep. Behind it, there's a bamboo screen that looks like the front of a village temple.", "Thay vì sân khấu gỗ, sân khấu là một bể nước sâu ngang thắt lưng. Phía sau là một tấm mành tre trông như mặt tiền một ngôi đình làng."),
+          g("The puppeteers stand behind that screen, in the water, for the whole show. They move the puppets with long bamboo poles and strings hidden under the surface.", "Các nghệ nhân đứng sau tấm mành, dưới nước, suốt buổi diễn. Họ điều khiển con rối bằng những sào tre dài và dây giấu dưới mặt nước."),
+          g("So from your seat, the puppets seem to swim, dance and run across the water all by themselves. Dragons breathe fire, fish jump, and ducks chase each other.", "Nên từ chỗ ngồi, bạn thấy con rối như tự bơi, tự múa và chạy trên mặt nước. Rồng phun lửa, cá nhảy, và vịt đuổi nhau."),
+          g("This art was born in the rice-growing villages of the Red River Delta, about a thousand years ago. After the harvest, farmers performed in village ponds to celebrate.", "Nghệ thuật này ra đời ở các làng trồng lúa vùng đồng bằng sông Hồng, khoảng một nghìn năm trước. Sau mùa gặt, nông dân biểu diễn ở ao làng để ăn mừng."),
+          g("The oldest written record of it is carved on a stone stele from the year 1121. So it is older than the story of the turtle and the sword.", "Ghi chép cổ nhất về nó được khắc trên một tấm bia đá từ năm 1121. Vậy nó còn có trước cả câu chuyện rùa và gươm."),
+          g("The puppets are carved from the wood of the fig tree, which is light and floats well. Then they are covered with many layers of lacquer to protect them from the water.", "Con rối được tạc từ gỗ cây sung, loại gỗ nhẹ và nổi tốt. Rồi chúng được phủ nhiều lớp sơn ta để chống nước."),
+          g("Watch for one funny character with a big belly and a cheeky smile. His name is Teu. He's the narrator, and he makes jokes about village life.", "Hãy chú ý một nhân vật vui nhộn bụng to, nụ cười tinh nghịch. Tên chú là Tễu. Chú là người dẫn chuyện, và hay pha trò về đời sống làng quê."),
+          g("On the side of the stage, a small band plays live music: drums, bamboo flutes, and a one-string instrument called the dan bau. Its sound bends and slides, almost like a human voice.", "Bên cạnh sân khấu, một ban nhạc nhỏ chơi nhạc sống: trống, sáo trúc, và một nhạc cụ một dây gọi là đàn bầu. Tiếng đàn uốn lượn, gần như giọng người."),
+          g("The singers tell the stories in the old style of northern folk opera. You won't understand the words, but you will understand the feeling. The scenes are about planting rice, fishing, festivals and old legends.", "Các ca sĩ kể chuyện theo lối hát chèo miền Bắc. Bạn sẽ không hiểu lời, nhưng sẽ hiểu cảm xúc. Các cảnh diễn về cấy lúa, đánh cá, lễ hội và truyền thuyết xưa."),
+          g("And yes, there's a scene about our lake, with a golden turtle coming up to take back the sword. Now you know the story, so you can enjoy it even more.", "Và đúng vậy, có một cảnh về hồ của chúng ta, với rùa vàng nổi lên đòi lại gươm. Giờ bạn đã biết câu chuyện, nên sẽ thấy thú vị hơn."),
+          g("At the end, the screen lifts and the puppeteers come out, wet up to their waists, to take a bow. Please clap loudly. They have been standing in cold water for an hour.", "Cuối buổi, tấm mành được vén lên và các nghệ nhân bước ra, ướt tới thắt lưng, để cúi chào. Hãy vỗ tay thật to nhé. Họ đã đứng trong nước lạnh suốt một tiếng."),
+        ],
+        asks: [
+          ask("How long is the water puppet show?", "Buổi múa rối nước kéo dài bao lâu?", [["how long", "how many minutes", "how much time"], ["show", "performance", "puppet", "it"]],
+            g("About fifty minutes. There are many short scenes, one after another, so it never feels slow.", "Khoảng năm mươi phút. Có nhiều cảnh ngắn nối tiếp nhau, nên không bao giờ thấy chậm."),
+            g("There are several shows a day. In the busy season, it's a good idea to buy your tickets in the morning.", "Mỗi ngày có vài suất. Mùa đông khách, bạn nên mua vé từ buổi sáng.")),
+          ask("Is the water cold for the puppeteers?", "Nước có lạnh với các nghệ nhân không?", [["is", "are", "do", "does"], ["cold", "warm", "temperature"], ["water", "puppeteers", "they"]],
+            g("In winter, yes, quite cold. They wear waterproof clothes under their costumes, but it's still hard work.", "Mùa đông thì có, khá lạnh. Họ mặc đồ chống nước bên trong trang phục, nhưng vẫn rất vất vả."),
+            g("Some puppets weigh several kilograms, and they control them from far away with long poles. It takes years of training.", "Có con rối nặng vài ki-lô-gam, và họ điều khiển từ xa bằng sào dài. Phải tập nhiều năm mới làm được.")),
+        ],
+        quiz: [
+          { q: "Where do the puppeteers stand during the show?", qVi: "Các nghệ nhân đứng ở đâu trong suốt buổi diễn?", options: ["On a bridge above the water", "Behind a bamboo screen, in the water", "Under the stage", "In the audience"], answer: 1, find: "stand behind that screen", whyVi: "Họ đứng sau tấm mành tre, dưới nước ngang thắt lưng, điều khiển rối bằng sào và dây." },
+          { q: "Why are the puppets carved from fig wood?", qVi: "Vì sao con rối được tạc từ gỗ sung?", options: ["It is light and floats well.", "It smells nice.", "It is the cheapest wood.", "It is red in colour."], answer: 0, find: "the wood of the fig tree", whyVi: "Gỗ sung nhẹ và nổi tốt, rồi được phủ nhiều lớp sơn để chống nước." },
         ],
       },
       {
@@ -229,6 +264,7 @@ export const TOURS_VN1: Tour[] = [
           g('In the past, the middle entrance was only for the king. Everyone else used the side doors. Today, you can walk through the middle like a king.', 'Ngày xưa, lối giữa chỉ dành cho nhà vua. Những người khác đi cửa hai bên. Hôm nay bạn có thể đi lối giữa như một vị vua.'),
           g("Take your time here. There's no need to hurry. This place was built for slow thinking.", 'Bạn cứ thong thả. Không cần vội đâu. Nơi này được xây cho những suy nghĩ chậm rãi.'),
           g('Inside, the temple is divided into five courtyards, one after another. As we walk deeper inside, it becomes quieter and more sacred.', 'Bên trong, Văn Miếu chia thành năm lớp sân nối tiếp nhau. Càng đi sâu vào, không gian càng yên tĩnh và linh thiêng.'),
+          g("Look at the trees in the first courtyard. Some of them are hundreds of years old, and their roots grow over the stone edges like old hands holding on.", "Nhìn những cây trong sân đầu tiên. Có cây đã hàng trăm năm tuổi, rễ mọc trùm lên các bờ đá như những bàn tay già đang níu giữ."),
           g('Look around you. Do you see the young people in dark gowns and square hats? They have just graduated, and they come here to take their graduation photos.', 'Bạn nhìn quanh xem. Thấy các bạn trẻ mặc áo choàng sẫm, đội mũ vuông không? Họ vừa tốt nghiệp và đến đây chụp ảnh kỷ yếu.'),
         ],
         asks: [
@@ -258,6 +294,7 @@ export const TOURS_VN1: Tour[] = [
           g('Now look to the left and right of this gate. There are two smaller gates. Their names mean Achieved Virtue and Attained Talent.', 'Giờ nhìn sang hai bên cổng này. Có hai cổng nhỏ hơn. Tên của chúng nghĩa là Thành Đức và Đạt Tài.'),
           g('So the message is clear. A good scholar needs both: a good character and real talent.', 'Thông điệp thật rõ ràng. Một người học giỏi cần cả hai: đạo đức tốt và tài năng thật.'),
           g('Before we go through, notice how the path is raised a little in the middle. Again, the centre was the most honoured place.', 'Trước khi qua cổng, bạn để ý lối đi hơi gồ lên ở giữa. Một lần nữa, chính giữa là vị trí tôn quý nhất.'),
+          g("Students in the past studied here for years, sometimes all their lives. Some passed the exam at seventy. Others never passed at all, but kept trying until the end.", "Học trò ngày xưa học ở đây nhiều năm, có người cả đời. Có người đỗ khi đã bảy mươi tuổi. Có người không bao giờ đỗ, nhưng vẫn cố tới cùng."),
           g("Many students come here before their exams and touch the old gates for luck. You'll see why this place matters so much to them in a moment.", 'Nhiều học sinh đến đây trước kỳ thi và chạm vào những cánh cổng cổ để lấy may. Lát nữa bạn sẽ hiểu vì sao nơi này quan trọng với họ đến vậy.'),
         ],
         asks: [
@@ -287,6 +324,7 @@ export const TOURS_VN1: Tour[] = [
           g('Do you have one in your wallet? Take it out and compare. Same roof, same round window.', 'Ví bạn có tờ đó không? Lấy ra so thử xem. Cùng mái, cùng ô cửa tròn.'),
           g('Now step back a little and look at the whole pavilion. The four pillars are tall and simple, and the pavilion on top is small and light. It looks almost as if it is floating.', 'Giờ bạn lùi lại một chút và nhìn toàn bộ. Bốn trụ cao và mộc mạc, gác bên trên nhỏ và nhẹ. Trông như nó đang lơ lửng.'),
           g('If you come at Tet, this area is full of red and yellow flowers, and calligraphers sit nearby, writing lucky words for visitors.', 'Nếu bạn đến vào dịp Tết, khu này ngập hoa đỏ hoa vàng, và các ông đồ ngồi gần đó viết chữ may mắn tặng khách.'),
+          g("At night, the pavilion is sometimes lit with soft golden lights during special tours. With the dark sky behind it, the round windows really do look like stars.", "Vào ban đêm, trong những tour đặc biệt, gác đôi khi được chiếu đèn vàng dịu. Với bầu trời tối phía sau, những ô cửa tròn trông thật sự như những vì sao."),
           g('This is also my favourite spot for photos. Stand right here, between the two bonsai trees, and the pavilion fits perfectly behind you.', 'Đây cũng là chỗ chụp ảnh tôi thích nhất. Bạn đứng ngay đây, giữa hai cây cảnh, và Khuê Văn Các sẽ nằm gọn phía sau bạn.'),
         ],
         asks: [
@@ -317,6 +355,8 @@ export const TOURS_VN1: Tour[] = [
           g('Look closely at the turtles. The early ones are thin, with small heads. Later ones are fatter, with bigger heads. You can almost see the centuries change.', 'Nhìn kỹ những con rùa xem. Rùa thời đầu thì gầy, đầu nhỏ. Rùa về sau thì béo hơn, đầu to hơn. Bạn gần như thấy được các thế kỷ đổi thay.'),
           g("For a long time, students rubbed the turtles' heads for luck before their exams. That's why some heads are so smooth and shiny.", 'Rất lâu rồi, học sinh hay xoa đầu rùa để lấy may trước kỳ thi. Vì thế có những cái đầu nhẵn bóng.'),
           g('Some tablets are cracked and worn, and you can hardly read the names any more. Others are so clear that you could read them like a page in a book.', 'Có tấm bia đã nứt và mòn, gần như không còn đọc được tên. Có tấm lại rõ đến mức bạn đọc được như một trang sách.'),
+          g("Walk slowly between the rows and read a few of the dates. Some tablets were carved more than five hundred years ago, but the characters are still sharp enough to read.", "Hãy đi chậm giữa các hàng bia và đọc vài niên đại. Có tấm bia khắc từ hơn năm trăm năm trước, mà chữ vẫn còn sắc nét đủ để đọc."),
+          g("The names on these stones include some of the most famous people in Vietnamese history: generals, poets and government ministers. Every name was earned through study, not birth.", "Tên trên những tấm bia này có cả những người nổi tiếng nhất lịch sử Việt Nam: tướng lĩnh, thi nhân và quan đại thần. Mỗi cái tên đều có được nhờ học hành, không phải nhờ xuất thân."),
           g('But all that rubbing was damaging the stone. So today, there are low fences around them, and touching is not allowed.', 'Nhưng xoa nhiều làm đá bị hư hại. Nên ngày nay có rào thấp quanh bia, và không được chạm vào.'),
         ],
         asks: [
@@ -346,6 +386,7 @@ export const TOURS_VN1: Tour[] = [
           g('Before the big national exams in June, this hall is packed. Some students even leave copies of their exam papers or their school notebooks here, hoping for good luck.', 'Trước kỳ thi quốc gia vào tháng Sáu, gian này chật kín người. Có học sinh còn để lại bản sao giấy báo thi hay vở học ở đây, mong được may mắn.'),
           g('On the walls, you can see wooden boards with gold characters. They praise Confucius as the great teacher of ten thousand generations.', 'Trên tường là những bức hoành phi chữ vàng. Chúng tôn vinh Khổng Tử là bậc thầy của muôn đời.'),
           g('Look up at the roof beams. They are made of ironwood, a very hard wood that insects cannot eat. That is why they have lasted so long.', 'Ngước nhìn những xà mái. Chúng làm bằng gỗ lim, loại gỗ rất cứng mà mối mọt không ăn được. Vì vậy chúng tồn tại lâu đến thế.'),
+          g("Parents often write their children's names and exam numbers on small pieces of paper and leave them here. Some even bring the students' identity photos.", "Cha mẹ thường viết tên và số báo danh của con lên những mẩu giấy nhỏ và để lại đây. Có người còn mang cả ảnh thẻ của con."),
           g("Take a moment here if you'd like. Many visitors light incense and make a wish for their own studies, or for their children.", 'Bạn cứ dừng lại một chút nếu muốn. Nhiều du khách thắp hương ước nguyện cho việc học của mình, hoặc cho con cái.'),
         ],
         asks: [
@@ -375,7 +416,8 @@ export const TOURS_VN1: Tour[] = [
           g('He taught here in the fourteenth century. He was known for being honest and brave.', 'Ông dạy học ở đây vào thế kỷ mười bốn. Ông nổi tiếng chính trực và dũng cảm.'),
           g('When the court became full of corrupt officials, he asked the king to punish seven of them. The king refused, so he left his job and went home to the mountains to teach.', 'Khi triều đình đầy quan tham nhũng, ông dâng sớ xin vua chém bảy tên nịnh thần. Vua không nghe, nên ông từ quan về núi dạy học.'),
           g('For Vietnamese people, he is a symbol of what a teacher should be: someone who teaches knowledge, but also teaches what is right.', 'Với người Việt, ông là biểu tượng của người thầy đúng nghĩa: dạy chữ, và cả dạy điều phải.'),
-          g('That is the end of our visit. I hope you leave with a little of the calm of this place, and maybe a bit of luck for your own studies.', 'Chuyến tham quan đến đây là kết thúc. Mong bạn mang theo một chút bình yên của nơi này, và có khi thêm chút may mắn cho việc học của mình.'),
+          g("From the upper floor, look out of the windows towards the courtyards you've just walked through. You can see the whole layout, from the gate to here.", "Từ tầng trên, hãy nhìn qua cửa sổ về phía những khoảng sân bạn vừa đi qua. Bạn sẽ thấy toàn bộ bố cục, từ cổng vào tới đây."),
+          g("We have seen all five courtyards now. But before we say goodbye, I'd like to show you one more quiet place, just across the road.", "Chúng ta đã đi hết năm khoảng sân. Nhưng trước khi chia tay, tôi muốn đưa bạn tới thêm một nơi yên tĩnh nữa, ngay bên kia đường."),
         ],
         asks: [
           ask('Can I buy calligraphy here?', 'Tôi mua được chữ thư pháp ở đây không?', [['can', 'where', 'could'], ['buy', 'get'], ['calligraphy', 'characters', 'writing', 'word']],
@@ -388,6 +430,37 @@ export const TOURS_VN1: Tour[] = [
         quiz: [
           { q: 'What did King Le Thanh Tong do for the temple?', qVi: 'Vua Lê Thánh Tông đã làm gì cho Văn Miếu?', options: ['He built the temple.', 'He opened the school.', 'He ordered the stone stelae with the doctors\' names.', 'He rebuilt it in 2000.'], answer: 2, find: 'ordered the stone stelae', whyVi: 'Lý Thánh Tông xây đền, Lý Nhân Tông mở trường, Lê Thánh Tông cho dựng bia tiến sĩ.' },
           { q: 'What did Chu Van An do when the king refused to punish the corrupt officials?', qVi: 'Chu Văn An làm gì khi vua không trừng phạt các quan tham?', options: ['He became a general.', 'He left his job and went to teach in the mountains.', 'He wrote a famous poem.', 'He built a new school in Hanoi.'], answer: 1, find: 'left his job', whyVi: 'Vua không nghe sớ xin chém bảy nịnh thần, ông từ quan về núi dạy học.' },
+        ],
+      },
+      {
+        id: "literature-lake",
+        name: "The Literature Lake",
+        nameVi: "Hồ Văn",
+        lines: [
+          g("Let's leave through the main gate and cross the road very carefully. Right opposite the temple, there is a small lake that most visitors never notice.", "Ta ra bằng cổng chính và băng qua đường thật cẩn thận. Ngay đối diện Văn Miếu có một hồ nước nhỏ mà hầu hết du khách không để ý."),
+          g("This is the Literature Lake. In the past, it was part of the temple. It was a place for the mind to rest, after long hours of study.", "Đây là Hồ Văn. Ngày xưa, nó là một phần của Văn Miếu. Đó là nơi để tâm trí nghỉ ngơi sau nhiều giờ học hành."),
+          g("Look at the small island in the middle. On it, there is a pavilion with a curved roof, reflected in the water. Its name means the hall for discussing poems.", "Nhìn hòn đảo nhỏ ở giữa xem. Trên đó có một ngôi đình mái cong in bóng xuống nước. Tên của nó nghĩa là nhà để bình thơ."),
+          g("Scholars used to meet here to read their poems aloud, and to talk about each other's writing. The best lines were remembered and repeated for years.", "Các nho sĩ thường gặp nhau ở đây để đọc to thơ của mình, và bình phẩm bài viết của nhau. Những câu hay nhất được ghi nhớ và truyền tụng nhiều năm."),
+          g("Imagine it: a warm evening, a cup of tea, and a group of friends competing to make the most beautiful poem about the moon on the water.", "Hãy tưởng tượng: một buổi tối ấm áp, một chén trà, và một nhóm bạn thi nhau làm bài thơ đẹp nhất về ánh trăng trên mặt nước."),
+          g("That tradition is still alive. Every year, on the first full moon of the lunar new year, Vietnam holds a national poetry day here at the temple.", "Truyền thống đó vẫn còn. Hằng năm, vào ngày rằm đầu tiên của năm mới âm lịch, Việt Nam tổ chức ngày thơ quốc gia ngay tại Văn Miếu."),
+          g("Poets come from all over the country. Long scrolls of poems hang in the courtyards, and anyone can come and read them, or listen to the poets read.", "Các nhà thơ đến từ khắp cả nước. Những cuộn thơ dài treo khắp các sân, và ai cũng có thể đến đọc, hoặc nghe các nhà thơ đọc."),
+          g("Around Tet, you will also see old men in long gowns sitting along the pavement here, with brushes, ink and red paper. They are the calligraphers.", "Quanh Tết, bạn cũng sẽ thấy những ông cụ mặc áo dài ngồi dọc vỉa hè ở đây, với bút lông, mực và giấy đỏ. Họ là các ông đồ."),
+          g("People ask them for one word to start the year. Popular choices are peace, happiness, patience, and the word for heart, which means a kind and sincere mind.", "Người ta xin họ một chữ để khởi đầu năm mới. Những chữ được chọn nhiều là bình an, phúc, nhẫn, và chữ tâm, nghĩa là một tấm lòng tốt và chân thành."),
+          g("It's polite to give a little money in a red envelope. We don't say we buy the word. We say we ask for it, because words of wisdom are a gift.", "Lịch sự là gửi chút tiền trong phong bao đỏ. Chúng tôi không nói mua chữ. Chúng tôi nói xin chữ, vì lời hay ý đẹp là một món quà."),
+          g("Sit on this bench with me for a moment. Listen to the traffic behind us, and look at the calm water in front. That is Hanoi: the busy and the quiet, side by side.", "Ngồi xuống ghế đá này với tôi một chút. Nghe tiếng xe cộ phía sau, và nhìn mặt nước lặng phía trước. Hà Nội là vậy: ồn ã và tĩnh lặng, ngay cạnh nhau."),
+          g("That is the end of our visit. I hope you leave with a little of the calm of this place, and maybe a word of your own to carry home. Thank you for walking with me.", "Chuyến tham quan của chúng ta kết thúc ở đây. Mong bạn mang theo chút bình yên của nơi này, và có thể cả một chữ của riêng mình để mang về. Cảm ơn bạn đã đi cùng tôi."),
+        ],
+        asks: [
+          ask("Can I ask a calligrapher to write my name?", "Tôi có thể nhờ ông đồ viết tên tôi không?", [["can", "could", "may"], ["write", "draw", "paint"], ["name", "my name"]],
+            g("Of course. They can write your name in Vietnamese, or choose Chinese characters with a nice meaning that sound like your name.", "Tất nhiên. Họ có thể viết tên bạn bằng chữ Việt, hoặc chọn những chữ Hán mang ý nghĩa đẹp có âm gần với tên bạn."),
+            g("Tell them a little about yourself. A good calligrapher will choose characters that fit your personality.", "Hãy kể với họ một chút về bản thân. Một ông đồ giỏi sẽ chọn chữ hợp với tính cách của bạn.")),
+          ask("When is the poetry day?", "Ngày thơ là khi nào?", [["when", "what day", "what date"], ["poetry", "poem", "poems", "festival"]],
+            g("On the fifteenth day of the first lunar month, the first full moon of the year. It usually falls in February.", "Vào rằm tháng Giêng âm lịch, ngày trăng tròn đầu tiên của năm. Thường rơi vào tháng Hai dương lịch."),
+            g("It gets very crowded, so come early in the morning if you can.", "Hôm đó rất đông, nên nếu được thì bạn đến từ sáng sớm.")),
+        ],
+        quiz: [
+          { q: "What did scholars do at the pavilion on the lake?", qVi: "Các nho sĩ làm gì ở ngôi đình trên hồ?", options: ["They took their exams.", "They read and discussed poems.", "They prayed to Confucius.", "They sold books."], answer: 1, find: "read their poems aloud", whyVi: "Họ gặp nhau đọc to thơ và bình phẩm bài viết của nhau." },
+          { q: "Why do Vietnamese people say they ask for a word, not buy it?", qVi: "Vì sao người Việt nói xin chữ chứ không nói mua chữ?", options: ["Because words of wisdom are a gift", "Because it is free", "Because buying is not allowed at the temple", "Because the calligraphers are monks"], answer: 0, find: "words of wisdom are a gift", whyVi: "Lời hay ý đẹp là một món quà, nên ta xin chữ và gửi chút tiền trong phong bao đỏ." },
         ],
       },
     ],

@@ -207,8 +207,8 @@
       "speed": 0.98
     },
     "nora": {
-      "voice": "bf_emma:0.7+bf_isabella:0.3",
-      "lang": "en-gb",
+      "voice": "af_bella:0.7+af_nicole:0.3",
+      "lang": "en-us",
       "speed": 0.95
     },
     "owen": {

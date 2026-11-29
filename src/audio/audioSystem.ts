@@ -673,7 +673,7 @@ const EXTRA_VOICES: Record<string, VoiceConfig> = {
   coach: { lang: 'en-US', gender: 'f', pitch: 1, rate: 1 },
   passer: { lang: 'en-US', gender: 'm', pitch: 1, rate: 1 },
   // Người dẫn podcast du lịch
-  nora: { lang: 'en-GB', gender: 'f', pitch: 1, rate: 1 },
+  nora: { lang: 'en-US', gender: 'f', pitch: 1, rate: 1 },
   owen: { lang: 'en-US', gender: 'm', pitch: 1, rate: 1 },
   // Đi tour: hướng dẫn viên và khách
   linh: { lang: 'en-US', gender: 'f', pitch: 1, rate: 1 },
@@ -800,6 +800,8 @@ class VoiceEngine {
       npcId?: string;
       speaker?: 'emma' | 'liam';
       slow?: boolean;
+      /** Hệ số tốc độ cụ thể (Podcast, Đi tour: 1, 0.85, 0.7); có thì thay cho `slow` */
+      rate?: number;
       preferredURI?: string | null;
       channel?: 'inear';
       onWord?: (wordIdx: number) => void;
@@ -825,7 +827,7 @@ class VoiceEngine {
     AudioBus.enterSpeaking();
 
     const words = text.trim().split(/\s+/).filter(Boolean);
-    const rateMul = opts.slow ? SLOW_RATE : 1;
+    const rateMul = opts.rate ?? (opts.slow ? SLOW_RATE : 1);
 
     return new Promise<void>((resolve) => {
       let finished = false;

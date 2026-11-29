@@ -29,6 +29,8 @@ export const TOURS_VN3: Tour[] = [
           g('The dragons flew down and spat out jewels and pearls. When they hit the sea, they turned into islands, and the enemy ships crashed into them.', 'Đàn rồng bay xuống và phun ra châu ngọc. Khi rơi xuống biển, chúng hoá thành đảo, và thuyền giặc đâm vào đó mà tan tành.'),
           g('After the battle, the dragons liked this place so much that they stayed. The mother dragon landed here, in Ha Long, and her children landed a little further east.', 'Sau trận chiến, đàn rồng yêu nơi này đến mức ở lại. Rồng mẹ đáp xuống đây, ở Hạ Long, còn rồng con đáp xuống xa hơn về phía đông.'),
           g('Scientists have a different story, of course. Over millions of years, rain and sea water slowly dissolved the limestone and carved these shapes.', 'Tất nhiên các nhà khoa học có câu chuyện khác. Qua hàng triệu năm, nước mưa và nước biển chậm rãi hoà tan đá vôi và tạc nên những hình thù này.'),
+          g("Look at the other boats leaving the harbour with us. Some are small wooden boats, some are big white cruise ships. By the afternoon, they will all be spread out across the bay.", "Nhìn những con tàu khác cùng rời bến với chúng ta. Có thuyền gỗ nhỏ, có tàu du lịch trắng lớn. Đến chiều, tất cả sẽ toả ra khắp vịnh."),
+          g("Breathe in. The air out here smells of salt and diesel at first, but as we move away from the harbour, it becomes fresh and clean.", "Hít một hơi xem. Lúc đầu không khí ở đây có mùi muối và dầu máy, nhưng khi tàu rời xa bến, nó trở nên trong lành."),
           g('In 1994, Ha Long Bay became a UNESCO World Heritage Site. Get your camera ready. The first famous island is coming up on the right.', 'Năm 1994, vịnh Hạ Long trở thành Di sản Thế giới UNESCO. Chuẩn bị máy ảnh nhé. Hòn đảo nổi tiếng đầu tiên sắp hiện ra bên phải.'),
         ],
         asks: [
@@ -58,6 +60,7 @@ export const TOURS_VN3: Tour[] = [
           g('One looks like a rooster, and the other like a hen. Some people say they are fighting. Others say they are about to kiss.', 'Một hòn giống gà trống, một hòn giống gà mái. Có người nói chúng đang chọi nhau. Người khác lại nói chúng sắp hôn nhau.'),
           g('Local people love the romantic version. They say the two rocks are a couple who were turned into stone, so that they could stay together forever.', 'Người địa phương thích phiên bản lãng mạn. Họ kể hai khối đá là một đôi vợ chồng bị hoá đá, để được ở bên nhau mãi mãi.'),
           g('These two rocks are a symbol of Ha Long, and you will see them on many postcards and logos.', 'Hai khối đá này là biểu tượng của Hạ Long, bạn sẽ thấy chúng trên rất nhiều bưu thiếp và biểu trưng.'),
+          g("Many of these islands have names given by fishermen, based on what they look like: the dog rock, the frog rock, the old man fishing. Try to guess the name before I tell you.", "Nhiều hòn đảo ở đây được ngư dân đặt tên theo hình dáng: hòn Chó Đá, hòn Con Cóc, hòn Ông Lão câu cá. Bạn thử đoán tên trước khi tôi nói nhé."),
           g('Listen for a moment. When the engine is quiet, you can hear the water slapping against the rocks, and birds calling from the cliffs.', 'Bạn lắng nghe một chút. Khi động cơ êm, bạn nghe tiếng nước vỗ vào đá, và tiếng chim kêu từ vách núi.'),
         ],
         asks: [
@@ -87,6 +90,7 @@ export const TOURS_VN3: Tour[] = [
           g('Those drops of water carry tiny amounts of stone. Over thousands of years, they build up long shapes hanging from the ceiling, and tall shapes rising from the floor.', 'Những giọt nước đó mang theo một lượng đá rất nhỏ. Qua hàng nghìn năm, chúng tạo nên những nhũ đá dài rủ từ trần và những măng đá cao mọc lên từ nền.'),
           g('Guides here like to find animals and people in the rocks. Over there, can you see a turtle? And on the left, some people see a soldier holding a sword.', 'Hướng dẫn viên ở đây rất thích tìm hình con vật và con người trong đá. Đằng kia, bạn thấy một con rùa không? Còn bên trái, có người thấy một vị tướng cầm gươm.'),
           g('The cave is lit with coloured lights, green, blue and pink. Some visitors love it. Others think the stone looks more beautiful in natural light. What do you think?', 'Hang được chiếu đèn màu, xanh lá, xanh dương và hồng. Có du khách rất thích. Người khác lại nghĩ đá đẹp hơn dưới ánh sáng tự nhiên. Bạn nghĩ sao?'),
+          g("Be careful with your phone in here. The light is low, and many visitors walk while looking at their screens. Look up instead, and let your eyes adjust slowly.", "Cẩn thận với điện thoại trong này. Ánh sáng yếu, và nhiều du khách vừa đi vừa nhìn màn hình. Hãy ngước lên, và để mắt quen dần với bóng tối."),
           g('At the exit, turn around before you go down. From the mouth of the cave, you can see the whole bay below, full of boats and islands. It is one of the best views of the day.', 'Ở lối ra, bạn quay lại trước khi xuống. Từ miệng hang, bạn thấy cả vịnh bên dưới, đầy tàu thuyền và đảo. Đó là một trong những cảnh đẹp nhất trong ngày.'),
         ],
         asks: [
@@ -116,6 +120,7 @@ export const TOURS_VN3: Tour[] = [
           g('I strongly recommend the climb. It takes about fifteen minutes, and it is steep, so take water with you and go slowly.', 'Tôi rất khuyên bạn leo. Mất khoảng mười lăm phút, và dốc lắm, nên mang theo nước và đi chậm thôi.'),
           g("From the top, you get a full view of the bay, with hundreds of islands in every direction and the boats looking like tiny white toys.", 'Từ trên đỉnh, bạn thấy toàn cảnh vịnh, hàng trăm hòn đảo ở mọi hướng và tàu thuyền trông như những món đồ chơi trắng tí hon.'),
           g('In 2024, the travel guide Lonely Planet put this beach on its list of the hundred most incredible beaches in the world.', 'Năm 2024, cẩm nang du lịch Lonely Planet đưa bãi biển này vào danh sách một trăm bãi biển tuyệt vời nhất thế giới.'),
+          g("Look at the water near the beach. It is so clear that you can see small fish swimming around your feet, and the sand is soft and white.", "Nhìn nước gần bãi biển xem. Nó trong đến mức bạn thấy cả cá nhỏ bơi quanh chân, và cát mịn, trắng tinh."),
           g('We have about one hour here. Please be back at the pier when you hear the boat horn. Three long sounds means it is time to go.', 'Chúng ta có khoảng một tiếng ở đây. Khi nghe còi tàu, bạn quay lại cầu tàu nhé. Ba hồi còi dài nghĩa là đến giờ đi.'),
         ],
         asks: [
@@ -145,6 +150,7 @@ export const TOURS_VN3: Tour[] = [
           g('They had floating schools and floating shops. Children learned to swim before they learned to walk, people said.', 'Họ có trường học nổi và cửa hàng nổi. Người ta nói trẻ con ở đây biết bơi trước khi biết đi.'),
           g('In 2014, most of the families moved to new homes on land, to protect the bay and to give the children better schools and health care.', 'Năm 2014, phần lớn các gia đình chuyển lên nhà mới trên bờ, để bảo vệ vịnh và cho con cái có trường học và y tế tốt hơn.'),
           g('Some people still come here every day to work, to fish, or to row visitors around in small bamboo boats.', 'Một số người vẫn đến đây mỗi ngày để làm việc, đánh cá, hoặc chèo đò tre nhỏ chở khách tham quan.'),
+          g("Some of the old floating houses have been kept as a small museum. Inside, you can see fishing nets, family photos, and the tiny kitchens where whole families once cooked.", "Một số nhà nổi cũ được giữ lại làm bảo tàng nhỏ. Bên trong, bạn thấy lưới đánh cá, ảnh gia đình, và những gian bếp tí hon nơi cả nhà từng nấu nướng."),
           g('Look at that woman rowing with her feet, while she uses her hands to pull up a fishing net. That takes years of practice.', 'Nhìn người phụ nữ kia đang chèo bằng chân, trong khi tay kéo lưới. Phải luyện tập nhiều năm mới làm được vậy.'),
         ],
         asks: [
@@ -161,6 +167,37 @@ export const TOURS_VN3: Tour[] = [
         ],
       },
       {
+        id: "pearl-farm",
+        name: "The pearl farm",
+        nameVi: "Trại nuôi ngọc trai",
+        lines: [
+          g("Before we go back to the big boat, we have one more short stop. Do you see those rows of floating plastic balls on the water, in front of the wooden house?", "Trước khi về tàu lớn, chúng ta còn một điểm dừng ngắn nữa. Bạn thấy những hàng phao nhựa nổi trên mặt nước, trước ngôi nhà gỗ kia không?"),
+          g("Under each line of floats, there are baskets of oysters hanging in the water. This is a pearl farm.", "Dưới mỗi hàng phao là những giỏ trai treo trong nước. Đây là một trại nuôi ngọc trai."),
+          g("The calm, clean water of the bay is perfect for oysters. Let's go inside and meet the people who work here.", "Nước vịnh êm và sạch rất hợp để nuôi trai. Ta vào trong gặp những người làm việc ở đây."),
+          g("Look at this worker at her table. She's opening a live oyster, just a little, with a special tool, like a tiny pair of pliers.", "Nhìn chị công nhân bên bàn kia. Chị đang hé mở một con trai sống, chỉ một chút, bằng một dụng cụ đặc biệt, như một chiếc kìm tí hon."),
+          g("Now, very carefully, she puts a small round bead inside, together with a tiny piece of tissue from another oyster. It takes only a few seconds, but her hands must be very steady.", "Giờ, thật cẩn thận, chị đặt một hạt nhân tròn nhỏ vào bên trong, cùng một mẩu mô nhỏ xíu từ một con trai khác. Chỉ mất vài giây, nhưng tay chị phải rất vững."),
+          g("Then the oyster goes back into the sea. To protect itself, it covers the bead with layer after layer of a shiny material called nacre, or mother-of-pearl.", "Rồi con trai được thả lại xuống biển. Để tự bảo vệ, nó phủ lên hạt nhân lớp này đến lớp khác một chất óng ánh gọi là xà cừ."),
+          g("How long does that take? Usually two or three years. And during that time, the workers lift the baskets and clean the shells by hand, again and again.", "Mất bao lâu ư? Thường là hai đến ba năm. Và trong thời gian đó, công nhân nhấc giỏ lên và chùi vỏ bằng tay, hết lần này đến lần khác."),
+          g("And not every oyster makes a beautiful pearl. Some die, some push the bead out, and some make pearls with strange shapes. Only a few become perfect.", "Và không phải con trai nào cũng cho ngọc đẹp. Có con chết, có con đẩy hạt nhân ra, có con tạo ngọc méo mó. Chỉ một số ít trở nên hoàn hảo."),
+          g("Now watch. She's opening an oyster that has been in the water for three years. And there it is, a round, shining pearl, sitting in the middle of the shell like a little moon.", "Giờ hãy xem. Chị đang mở một con trai đã ở dưới nước ba năm. Và nó đây, một viên ngọc tròn, sáng lấp lánh, nằm giữa vỏ như một vầng trăng nhỏ."),
+          g("Look at the colour. It isn't just white. Hold it in the light, and you can see pink, silver and even a little green, depending on the angle.", "Nhìn màu sắc xem. Không chỉ là màu trắng. Đưa ra ánh sáng, bạn sẽ thấy hồng, bạc, thậm chí chút xanh lục, tuỳ theo góc nhìn."),
+          g("Remember the legend from this morning? The mother dragon spat out jewels and pearls to make these islands. So in a way, this farm is continuing her work.", "Còn nhớ truyền thuyết sáng nay chứ? Rồng mẹ phun châu ngọc để tạo nên những hòn đảo này. Vậy theo một cách nào đó, trại ngọc này đang tiếp nối công việc của bà."),
+          g("There's a small shop upstairs, if you want to look. You don't have to buy anything. But if you do, ask for a certificate, and compare prices with other shops first.", "Trên lầu có một cửa hàng nhỏ, nếu bạn muốn xem. Bạn không cần mua gì cả. Nhưng nếu mua, hãy hỏi giấy chứng nhận, và so giá với các cửa hàng khác trước."),
+        ],
+        asks: [
+          ask("How can I tell if a pearl is real?", "Làm sao tôi biết ngọc trai là thật?", [["how", "can"], ["tell", "know", "check", "see"], ["real", "fake", "true"]],
+            g("A simple test: rub two pearls together gently. Real pearls feel a little rough, like fine sand. Fake ones feel smooth, like glass.", "Một cách thử đơn giản: chà nhẹ hai viên ngọc vào nhau. Ngọc thật cho cảm giác hơi nhám, như cát mịn. Ngọc giả thì trơn, như thủy tinh."),
+            g("Real pearls also feel cool when you first touch them. And of course, ask for a certificate.", "Ngọc thật cũng mát lạnh khi bạn chạm vào lần đầu. Và tất nhiên, hãy hỏi giấy chứng nhận.")),
+          ask("Does it hurt the oyster?", "Việc đó có làm con trai đau không?", [["does", "is", "do"], ["hurt", "pain", "kill", "harm"], ["oyster", "oysters", "it"]],
+            g("The oyster survives the operation, and it lives in the sea for years while the pearl grows.", "Con trai sống sót sau khi cấy, và sống dưới biển nhiều năm trong lúc viên ngọc lớn dần."),
+            g("When the pearl is taken out, some oysters can be used again for a second pearl. Others are not, so it is a question many people think about.", "Khi lấy ngọc ra, một số con trai có thể được cấy lần hai. Số khác thì không, nên đây là câu hỏi nhiều người suy nghĩ.")),
+        ],
+        quiz: [
+          { q: "What does the oyster cover the bead with?", qVi: "Con trai phủ lên hạt nhân bằng gì?", options: ["Sand", "Mother-of-pearl", "Salt", "Seaweed"], answer: 1, find: "called nacre", whyVi: "Để tự bảo vệ, con trai phủ lên hạt nhân lớp này đến lớp khác chất xà cừ." },
+          { q: "How long does it usually take to grow a pearl?", qVi: "Thường mất bao lâu để nuôi một viên ngọc?", options: ["A few weeks", "About six months", "Two or three years", "Ten years"], answer: 2, find: "Usually two or three years", whyVi: "Thường hai đến ba năm, trong thời gian đó công nhân chùi vỏ bằng tay." },
+        ],
+      },
+      {
         id: 'sunset',
         name: 'Sunset on deck',
         nameVi: 'Hoàng hôn trên boong',
@@ -174,6 +211,7 @@ export const TOURS_VN3: Tour[] = [
           g("Don't worry if you don't catch anything. Most people don't. But it is fun to try, and the night sky over the bay is full of stars.", 'Đừng lo nếu không câu được con nào. Hầu hết mọi người đều vậy. Nhưng thử cho vui, và bầu trời đêm trên vịnh đầy sao.'),
           g('Tomorrow morning, I will be on the top deck at six o\'clock for a short tai chi class. The air is fresh, and the bay is completely silent at that time.', 'Sáng mai, sáu giờ tôi sẽ có mặt trên boong để dạy một lớp thái cực quyền ngắn. Lúc đó không khí trong lành, và vịnh hoàn toàn tĩnh lặng.'),
           g('Thank you for spending this day on the bay with me. I hope the dragons gave you some good luck.', 'Cảm ơn bạn đã dành ngày hôm nay trên vịnh cùng tôi. Mong đàn rồng đã ban cho bạn chút may mắn.'),
+          g("Listen. Somewhere across the water, another boat is playing music, very softly. And the first lights are coming on in the cabins of the boats around us.", "Nghe này. Đâu đó bên kia mặt nước, một con tàu khác đang mở nhạc rất khẽ. Và những ngọn đèn đầu tiên đang sáng lên trong cabin các con tàu xung quanh."),
           g('Have a good night, and sleep well. The boat will move gently, like a cradle.', 'Chúc bạn ngủ ngon. Con tàu sẽ dập dềnh nhẹ nhàng, như một chiếc nôi.'),
         ],
         asks: [
@@ -224,6 +262,7 @@ export const TOURS_VN3: Tour[] = [
           g('As you can see, part of the building is covered in scaffolding. The cathedral has been under restoration for several years, because the roof and towers needed serious repairs.', 'Như bạn thấy, một phần công trình đang phủ giàn giáo. Nhà thờ đã được trùng tu nhiều năm nay, vì mái và tháp cần sửa chữa lớn.'),
           g('In front of the church, there is a white statue of the Virgin Mary, standing on a globe. It was made of granite in Rome and placed here in 1959.', 'Trước nhà thờ là một tượng Đức Mẹ màu trắng đứng trên quả địa cầu. Tượng làm bằng đá hoa cương ở Rome và được đặt ở đây năm 1959.'),
           g('In 2005, a rumour spread that the statue was crying. Thousands of people came to see, and the police had to close the road.', 'Năm 2005, có tin đồn bức tượng rơi nước mắt. Hàng nghìn người kéo đến xem, và cảnh sát phải chặn đường.'),
+          g("Listen to the bells if you're here on a Sunday morning. They ring for the services, and for a moment, they're louder than all the motorbikes in the square.", "Hãy nghe tiếng chuông nếu bạn ở đây vào sáng Chủ nhật. Chuông đổ báo giờ lễ, và trong khoảnh khắc ấy, nó còn to hơn tất cả xe máy trên quảng trường."),
           g('Whether you believe it or not, it shows how much this place means to the people of Saigon. Many couples also come here to take their wedding photos.', 'Dù bạn có tin hay không, điều đó cho thấy nơi này có ý nghĩa thế nào với người Sài Gòn. Nhiều cặp đôi cũng đến đây chụp ảnh cưới.'),
         ],
         asks: [
@@ -253,6 +292,7 @@ export const TOURS_VN3: Tour[] = [
           g('Look for the river on the old map, and try to find where we are standing now. The city has grown enormously since then.', 'Bạn tìm con sông trên tấm bản đồ cũ, và thử xem chúng ta đang đứng ở đâu. Thành phố đã lớn lên khổng lồ từ đó đến nay.'),
           g('Along the sides, there are old wooden telephone booths. Today, they are used as ATMs and small counters.', 'Dọc hai bên là những buồng điện thoại gỗ cũ. Ngày nay chúng được dùng làm máy rút tiền và quầy nhỏ.'),
           g('For many years, a man named Duong Van Ngo sat at a small table in this hall. He was known as the last public letter writer in Vietnam.', 'Nhiều năm liền, một người đàn ông tên Dương Văn Ngộ ngồi bên một chiếc bàn nhỏ trong sảnh này. Ông được biết đến là người viết thư thuê cuối cùng ở Việt Nam.'),
+          g("At the end of the hall, under a big portrait, there's a counter where you can buy stamps for collectors. Some are very old, with pictures of birds, flowers and boats.", "Cuối sảnh, dưới một bức chân dung lớn, có một quầy bán tem cho người sưu tập. Có những con tem rất cũ, in hình chim, hoa và thuyền."),
           g('People who could not write in French or English brought him their letters, and he wrote or translated them by hand. He worked here from 1990 until 2021.', 'Những người không biết viết tiếng Pháp hay tiếng Anh mang thư đến nhờ ông, và ông viết hoặc dịch bằng tay. Ông làm việc ở đây từ năm 1990 đến năm 2021.'),
         ],
         asks: [
@@ -311,6 +351,7 @@ export const TOURS_VN3: Tour[] = [
           g('There are meeting rooms with long tables, a banquet hall, and a reception room with red carpets and old lacquer paintings on the walls.', 'Có những phòng họp với bàn dài, một phòng tiệc, và một phòng khánh tiết trải thảm đỏ, treo những bức tranh sơn mài cũ.'),
           g('On the roof, there is even a helicopter, parked on a helipad. And there is a small dance floor and a cinema for the people who lived and worked here.', 'Trên sân thượng còn có cả một chiếc trực thăng đậu trên bãi đáp. Và có một sàn khiêu vũ nhỏ cùng một phòng chiếu phim cho những người sống và làm việc ở đây.'),
           g('Now follow me down the stairs to the basement. The air is cooler here, and the walls are thick concrete.', 'Giờ bạn theo tôi xuống cầu thang vào tầng hầm. Ở đây không khí mát hơn, tường là bê tông dày.'),
+          g("Walk to the window of the reception room and look out at the lawn and the fountain. The building was designed to feel open and light, even in the heat.", "Đi tới cửa sổ phòng khánh tiết và nhìn ra bãi cỏ cùng đài phun nước. Toà nhà được thiết kế để luôn thoáng đãng và nhiều ánh sáng, ngay cả trong cái nóng."),
           g('This was the command centre, with old radios, telephones and big maps on the walls. Everything is still in place, as if the people just left.', 'Đây là trung tâm chỉ huy, với những chiếc radio, điện thoại cũ và bản đồ lớn trên tường. Mọi thứ vẫn ở nguyên chỗ, như thể mọi người vừa rời đi.'),
         ],
         asks: [
@@ -340,6 +381,7 @@ export const TOURS_VN3: Tour[] = [
           g('Try a glass of che. It is a sweet dessert with beans, jelly, coconut milk and crushed ice. Every glass is like a small rainbow.', 'Thử một ly chè đi. Đó là món tráng miệng ngọt có đậu, thạch, nước cốt dừa và đá bào. Mỗi ly như một cầu vồng nhỏ.'),
           g("Now, an important tip. In this market, most prices are not fixed. You are expected to bargain, but always with a smile.", 'Giờ là một mẹo quan trọng. Ở chợ này, hầu hết giá không cố định. Người ta mong bạn trả giá, nhưng luôn kèm nụ cười.'),
           g('Ask for the price, offer a little more than half, and then meet somewhere in the middle. If you cannot agree, say thank you and walk away politely.', 'Hỏi giá, trả hơn một nửa một chút, rồi gặp nhau ở khoảng giữa. Nếu không thoả thuận được, cảm ơn và lịch sự rời đi.'),
+          g("Look at the clock tower once more as we leave. It has four faces, one on each side, so people coming from any direction could check the time.", "Nhìn lại tháp đồng hồ một lần nữa khi ta rời đi. Nó có bốn mặt, mỗi mặt một phía, để người đến từ hướng nào cũng xem được giờ."),
           g('Sometimes the seller will call you back with a better price. That is part of the game. Have fun with it.', 'Đôi khi người bán sẽ gọi bạn lại với giá tốt hơn. Đó là một phần của cuộc chơi. Cứ vui vẻ thôi.'),
         ],
         asks: [
@@ -353,6 +395,37 @@ export const TOURS_VN3: Tour[] = [
         quiz: [
           { q: 'When was the market building finished?', qVi: 'Toà nhà chợ hoàn thành năm nào?', options: ['In 1880', 'In 1914', 'In 1966', 'In 2016'], answer: 1, find: 'finished in 1914', whyVi: 'Năm 1914, hơn một trăm năm tuổi; tháp đồng hồ là biểu tượng Sài Gòn.' },
           { q: 'What is Linh\'s advice about bargaining?', qVi: 'Linh khuyên gì về trả giá?', options: ['Never bargain in Vietnam.', 'Offer a little more than half, meet in the middle, and always smile.', 'Pay the first price to be polite.', 'Only bargain in English.'], answer: 1, find: 'little more than half', whyVi: 'Trả hơn nửa một chút, gặp nhau ở giữa, luôn mỉm cười; không thoả thuận thì cảm ơn và đi.' },
+        ],
+      },
+      {
+        id: "opera-house",
+        name: "The Opera House",
+        nameVi: "Nhà hát Thành phố",
+        lines: [
+          g("On our way to the walking street, let's stop in this square. In front of us is one of the most elegant buildings in the city: the Saigon Opera House.", "Trên đường tới phố đi bộ, ta dừng ở quảng trường này. Trước mặt chúng ta là một trong những công trình thanh lịch nhất thành phố: Nhà hát Thành phố."),
+          g("It was built by the French and opened in 1900. They wanted the people living here to enjoy the same shows as in Paris, so they built a theatre in the same style.", "Nhà hát do người Pháp xây và khánh thành năm 1900. Họ muốn những người sống ở đây được thưởng thức những buổi diễn như ở Paris, nên đã xây một nhà hát theo đúng phong cách ấy."),
+          g("Look at the front. It's cream and white, with a big arched entrance, tall windows, and lots of decoration, like a wedding cake.", "Nhìn mặt tiền xem. Nó màu kem và trắng, với lối vào hình vòm lớn, cửa sổ cao, và rất nhiều hoa văn trang trí, như một chiếc bánh cưới."),
+          g("At the top, there are two statues of women, one on each side. And above the door, look for the stone faces and flowers carved into the wall.", "Trên đỉnh có hai bức tượng phụ nữ, mỗi bên một tượng. Và phía trên cửa, hãy tìm những gương mặt và bông hoa chạm vào tường."),
+          g("The building faces straight down a wide avenue towards the river. The architects planned it that way, so it would be the end of a beautiful view.", "Toà nhà nhìn thẳng xuống một đại lộ rộng hướng ra sông. Các kiến trúc sư đã tính sẵn như vậy, để nó làm điểm kết cho một khung cảnh đẹp."),
+          g("Inside, there are about five hundred seats, in red velvet, with balconies around the sides and a painted ceiling. It's small, which makes every show feel close and personal.", "Bên trong có khoảng năm trăm ghế nhung đỏ, với ban công quanh hai bên và trần nhà vẽ tranh. Nhà hát nhỏ, nên buổi diễn nào cũng thấy gần gũi."),
+          g("Today, you can see ballet, classical music, and traditional Vietnamese performances here. But my favourite show uses something very simple: bamboo.", "Ngày nay bạn có thể xem ba lê, nhạc cổ điển, và các buổi biểu diễn truyền thống Việt Nam ở đây. Nhưng buổi diễn tôi thích nhất dùng một thứ rất giản dị: tre."),
+          g("It's called the A O Show. The performers use long bamboo poles and round basket boats, like the ones in Hoi An, to tell the story of life in the countryside and in the city.", "Nó tên là A Ố Show. Các diễn viên dùng những cây sào tre dài và thuyền thúng tròn, như ở Hội An, để kể chuyện cuộc sống ở làng quê và thành phố."),
+          g("They climb the bamboo, balance on it, and build whole villages from it in a few seconds. And all the music is played live, with traditional instruments and a lot of drums.", "Họ leo lên tre, giữ thăng bằng trên tre, và dựng cả một ngôi làng chỉ trong vài giây. Và toàn bộ âm nhạc được chơi trực tiếp, bằng nhạc cụ truyền thống và rất nhiều trống."),
+          g("There is almost no talking in the show, so you don't need to speak Vietnamese to enjoy it. Visitors and local families laugh at the same jokes.", "Buổi diễn gần như không có lời thoại, nên bạn không cần biết tiếng Việt cũng thấy thú vị. Du khách và các gia đình địa phương cười cùng những câu đùa."),
+          g("Now look at the steps in front of the building. In the evening, you'll often see couples in wedding clothes here, and photographers asking everyone else to move a little to the left.", "Giờ nhìn những bậc thềm trước toà nhà. Buổi tối, bạn thường thấy các cặp đôi mặc đồ cưới ở đây, và thợ ảnh nhờ mọi người khác dịch sang trái một chút."),
+          g("If you'd like to see a show, buy your tickets a day or two before. It's a lovely way to spend an evening, and the building is even more beautiful when it's lit up at night.", "Nếu muốn xem diễn, bạn mua vé trước một hai ngày. Đó là một cách tuyệt vời để tận hưởng buổi tối, và toà nhà còn đẹp hơn khi lên đèn."),
+        ],
+        asks: [
+          ask("Can we go inside without a ticket?", "Chúng tôi vào trong mà không có vé được không?", [["can", "could", "may"], ["go inside", "inside", "enter", "visit", "go in"], ["ticket", "tickets", "without", "free"]],
+            g("Usually not. The doors open only before the shows, so you need a ticket to see the inside.", "Thường là không. Cửa chỉ mở trước giờ diễn, nên bạn cần có vé để xem bên trong."),
+            g("But the outside is free, of course, and the square in front is a great place to sit and watch the city.", "Nhưng bên ngoài thì tất nhiên miễn phí, và quảng trường phía trước là nơi tuyệt vời để ngồi ngắm thành phố.")),
+          ask("What should I wear to a show?", "Đi xem diễn tôi nên mặc gì?", [["what", "how"], ["wear", "dress", "clothes"]],
+            g("Smart casual is fine. No need for a suit, but avoid beach clothes and flip-flops.", "Lịch sự mà thoải mái là được. Không cần com-lê, nhưng tránh đồ đi biển và dép tông."),
+            g("And bring a light jacket. The air conditioning inside can be quite strong.", "Và mang theo áo khoác mỏng. Máy lạnh bên trong có thể khá mạnh.")),
+        ],
+        quiz: [
+          { q: "When did the Opera House open?", qVi: "Nhà hát Thành phố khánh thành năm nào?", options: ["In 1880", "In 1900", "In 1914", "In 1966"], answer: 1, find: "opened in 1900", whyVi: "Người Pháp xây và khánh thành năm 1900, theo phong cách nhà hát Paris." },
+          { q: "Why don't you need to speak Vietnamese to enjoy the A O Show?", qVi: "Vì sao không cần biết tiếng Việt vẫn xem được A Ố Show?", options: ["It has English subtitles.", "There is almost no talking in the show.", "It is only music.", "A guide explains it."], answer: 1, find: "almost no talking", whyVi: "Buổi diễn gần như không có lời thoại; du khách và người địa phương cười cùng nhau." },
         ],
       },
       {

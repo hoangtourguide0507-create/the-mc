@@ -32,7 +32,7 @@ for (const ep of PODCASTS) {
   lastLevel = lv;
 
   // Lời thoại: đủ hai người dẫn, độ dài vừa một tập 5–7 phút
-  assert.ok(ep.lines.length >= 34 && ep.lines.length <= 64, `${at}: ${ep.lines.length} câu thoại`);
+  assert.ok(ep.lines.length >= 44 && ep.lines.length <= 84, `${at}: ${ep.lines.length} câu thoại`);
   assert.ok(ep.lines.some((l) => l.who === 'nora') && ep.lines.some((l) => l.who === 'owen'), `${at}: phải có cả Nora và Owen`);
   for (const l of ep.lines) {
     assert.ok(P.POD_HOSTS[l.who], `${at}: người dẫn lạ ${l.who}`);
@@ -42,12 +42,12 @@ for (const ep of PODCASTS) {
   }
   const words = P.wordCount(ep);
   totalWords += words;
-  assert.ok(words >= 700 && words <= 980, `${at}: ${words} từ (cần 700–980 để dài 5–7 phút)`);
+  assert.ok(words >= 1120 && words <= 1400, `${at}: ${words} từ (cần 1120–1400 để dài 8–10 phút)`);
   const mins = P.estSeconds(ep) / 60;
-  assert.ok(mins >= 5 && mins <= 7, `${at}: ước tính ${mins.toFixed(1)} phút`);
+  assert.ok(mins >= 8 && mins <= 10, `${at}: ước tính ${mins.toFixed(1)} phút`);
 
   // Câu hỏi: 8 câu, đáp án hợp lệ, không trùng lựa chọn, đoạn chứa đáp án tìm được trong lời thoại
-  assert.equal(ep.questions.length, 8, `${at}: cần đúng 8 câu hỏi`);
+  assert.equal(ep.questions.length, 10, `${at}: cần đúng 10 câu hỏi`);
   const answers = new Set();
   ep.questions.forEach((qq, qi) => {
     const qa = `${at} câu ${qi + 1}`;
@@ -75,7 +75,7 @@ for (const ep of PODCASTS) for (const l of ep.lines) assert.ok(keys.has(`${l.who
 /* ---------- Chấm điểm ---------- */
 const ep = PODCASTS[0];
 const max = P.podMax(ep);
-assert.equal(max, 16);
+assert.equal(max, 20);
 let st = P.newQuiz(ep);
 assert.equal(st.done, false);
 
@@ -111,9 +111,9 @@ for (let k = 3; k < ep.questions.length; k++) {
   st = P.nextQuestion(ep, r.state);
 }
 assert.ok(st.done);
-assert.equal(st.points, 2 + 1 + 0 + 2 * 5);
-assert.deepEqual(st.results, [2, 1, 0, 2, 2, 2, 2, 2]);
-assert.equal(P.podStars(st.points, max), 2, '13/16 điểm: 2 sao');
+assert.equal(st.points, 2 + 1 + 0 + 2 * 7);
+assert.deepEqual(st.results, [2, 1, 0, 2, 2, 2, 2, 2, 2, 2]);
+assert.equal(P.podStars(st.points, max), 2, '17/20 điểm: 2 sao');
 // Đã xong thì không chấm nữa
 assert.equal(P.answerPod(ep, st, 0).state, st);
 
@@ -139,4 +139,15 @@ assert.deepEqual(P.evidenceLines({ lines: [{ who: 'nora', en: 'The harvests were
 assert.deepEqual(P.evidenceLines({ lines: [{ who: 'nora', en: "It's twenty-one, isn't it?", vi: '' }] }, { find: 'twenty one' }), [0]);
 
 const mins = Math.round((totalWords / P.POD_WPM) * 10) / 10;
+/* ---------- Tốc độ nghe ---------- */
+assert.deepEqual(P.LISTEN_SPEEDS.map((s) => s.rate), [1, 0.85, 0.7]);
+assert.equal(P.speedRate('slower'), 0.7);
+assert.equal(P.parseSpeed('slower'), 'slower');
+assert.equal(P.parseSpeed(null), 'normal');
+assert.equal(P.parseSpeed('fast'), 'normal', 'giá trị lạ về tốc độ thường');
+assert.equal(P.parseSpeed(null, '1'), 'slow', 'người đã bật nút "Chậm" cũ vẫn nghe chậm');
+assert.equal(P.parseSpeed('normal', '1'), 'normal', 'lựa chọn mới thắng nút cũ');
+assert.equal(P.gapFor(140, 'normal'), 140);
+assert.equal(P.gapFor(140, 'slower'), 200, 'nghỉ giữa câu giãn theo tốc độ');
+
 console.log(`podcast.test: ${PODCASTS.length} tập, ${totalWords} từ (~${mins} phút nghe) — OK`);
