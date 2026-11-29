@@ -1,5 +1,5 @@
 /**
- * Đi tour Việt Nam (tab Luyện tập, mục Đi tour): hướng dẫn viên Linh dẫn khách qua từng điểm dừng.
+ * Đi tour Việt Nam (tab Podcast, mục Đi tour Việt Nam): hướng dẫn viên Linh dẫn khách qua từng điểm dừng.
  * Viết tour mới: 5–7 điểm dừng, mỗi điểm 8–14 câu thuyết minh, 2–3 câu khách hỏi, 2–3 câu hỏi nghe hiểu;
  * cả tour 10–12,5 phút ở 140 từ/phút (npm run test:tour kiểm). Giọng: phase `tour` (vai linh, tourist).
  */

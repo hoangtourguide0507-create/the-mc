@@ -147,11 +147,12 @@ const icon = (d: string) => {
 const tabs: [string, string][] = [
   ['Sân khấu', 'M4 20h16M6 20V9l6-5 6 5v11M10 20v-5h4v5'],
   ['Luyện tập', 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],
+  ['Podcast', 'M4 15v-3a8 8 0 0 1 16 0v3M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z'],
   ['Sổ tay', 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11'],
   ['Nhiệm vụ', 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z'],
 ];
-type TabId = 'home' | 'train' | 'notebook' | 'quests';
-const TAB_IDS: TabId[] = ['home', 'train', 'notebook', 'quests'];
+type TabId = 'home' | 'train' | 'listen' | 'notebook' | 'quests';
+const TAB_IDS: TabId[] = ['home', 'train', 'listen', 'notebook', 'quests'];
 let activeTab: TabId = 'home';
 const tabButtons = tabs.map(([label, d], i) => h('button', { class: 'tab', onclick: () => showTab(TAB_IDS[i]) }, icon(d), label));
 const tabbar = h('nav', { class: 'panel tabbar' }, ...tabButtons);
@@ -203,9 +204,18 @@ function showTab(tab: TabId) {
         { id: 'long', label: 'Nói dài', mount: mountLongTurn },
         { id: 'interp', label: 'Dịch', mount: mountInterpret },
         { id: 'register', label: 'Văn phong', mount: mountRegister },
-        { id: 'podcast', label: 'Podcast', mount: mountPodcast },
-        { id: 'tour', label: 'Đi tour', mount: mountTour },
         { id: 'cando', label: 'Năng lực', mount: mountCando },
+      ],
+    });
+  } else if (tab === 'listen') {
+    // Podcast du lịch là một phần riêng, mở ngay từ đầu (không theo cấp)
+    unmount = mountPage(ui, {
+      key: 'listen',
+      eyebrow: 'Nghe và khám phá',
+      title: 'Podcast du lịch',
+      sections: [
+        { id: 'podcast', label: 'Chuyện Trung Quốc', mount: mountPodcast },
+        { id: 'tour', label: 'Đi tour Việt Nam', mount: mountTour },
       ],
     });
   } else if (tab === 'notebook') {

@@ -13,15 +13,19 @@ const { GUIDE, GUIDE_BY_ID, GUIDE_GROUPS, searchGuide, isStrongMatch, fold } = a
 
 // Các mục của tab Luyện tập đọc thẳng từ app.ts, để thêm mục mới mà quên viết hướng dẫn thì test báo
 const app = readFileSync(path.join(root, 'src/app.ts'), 'utf8');
-const trainBlock = app.slice(app.indexOf("key: 'train'"), app.indexOf("tab === 'notebook'"));
-const trainIds = [...trainBlock.matchAll(/\{ id: '([a-z]+)', label: '[^']+', mount:/g)].map((m) => m[1]);
+const idsIn = (from, to) => [...app.slice(app.indexOf(from), app.indexOf(to)).matchAll(/\{ id: '([a-z]+)', label: '[^']+', mount:/g)].map((m) => m[1]);
+const trainIds = idsIn("key: 'train'", "tab === 'listen'");
+const listenIds = idsIn("key: 'listen'", "tab === 'notebook'");
 assert.ok(trainIds.length >= 9, `đọc được ${trainIds.length} mục Luyện tập từ app.ts`);
-for (const id of trainIds) assert.ok(GUIDE_BY_ID[id], `mục Luyện tập "${id}" chưa có bài hướng dẫn`);
+assert.deepEqual(listenIds, ['podcast', 'tour'], 'tab Podcast gồm Podcast và Đi tour');
+// Mục con của từng tab có mục con
+const SECTIONS = { train: trainIds, listen: listenIds };
+for (const id of [...trainIds, ...listenIds]) assert.ok(GUIDE_BY_ID[id], `mục "${id}" chưa có bài hướng dẫn`);
 for (const id of ['notebook', 'quests', 'start', 'lesson', 'perform', 'home']) assert.ok(GUIDE_BY_ID[id], `thiếu bài ${id}`);
 assert.match(app, /help: 'notebook'/);
 assert.match(app, /help: 'quests'/);
 
-const TABS = new Set(['home', 'train', 'notebook', 'quests']);
+const TABS = new Set(['home', 'train', 'listen', 'notebook', 'quests']);
 const groups = new Set(GUIDE_GROUPS.map((g) => g.id));
 assert.equal(new Set(GUIDE.map((e) => e.id)).size, GUIDE.length, 'trùng id');
 for (const e of GUIDE) {
@@ -31,8 +35,8 @@ for (const e of GUIDE) {
   if (e.target) {
     assert.ok(TABS.has(e.target.tab), `${e.id}: tab "${e.target.tab}" không có`);
     if (e.target.section) {
-      assert.equal(e.target.tab, 'train', `${e.id}: chỉ tab Luyện tập có mục con`);
-      assert.ok(trainIds.includes(e.target.section), `${e.id}: mục "${e.target.section}" không có trong tab Luyện tập`);
+      assert.ok(SECTIONS[e.target.tab], `${e.id}: tab "${e.target.tab}" không có mục con`);
+      assert.ok(SECTIONS[e.target.tab].includes(e.target.section), `${e.id}: mục "${e.target.section}" không có trong tab ${e.target.tab}`);
     }
   }
   for (const line of [e.short, e.what, ...e.steps, ...(e.scoring ?? []), ...(e.tips ?? [])]) {
@@ -51,4 +55,4 @@ assert.ok(searchGuide('dien danh tieng').some((e) => e.id === 'perform'));
 assert.equal(searchGuide('').length, GUIDE.length);
 assert.equal(searchGuide('zzzqxy').length, 0);
 
-console.log(`guide.test: ${GUIDE.length} bài, phủ ${trainIds.length} mục Luyện tập — OK`);
+console.log(`guide.test: ${GUIDE.length} bài, phủ ${trainIds.length} mục Luyện tập và ${listenIds.length} mục Podcast — OK`);

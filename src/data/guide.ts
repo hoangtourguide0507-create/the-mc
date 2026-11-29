@@ -1,16 +1,16 @@
 /**
  * Hướng dẫn sử dụng: một nguồn nội dung cho cả trang "Hướng dẫn" (src/ui/guide.ts) và gợi ý tại chỗ
  * ở đầu từng mục (src/ui/screens/page.ts). Sửa ở đây là cả hai nơi cùng đổi.
- * Quy ước (tests/guide.test.mjs kiểm): mỗi mục của tab Luyện tập, Sổ tay, Nhiệm vụ có một bài hướng dẫn
+ * Quy ước (tests/guide.test.mjs kiểm): mỗi mục của tab Luyện tập, Podcast, Sổ tay, Nhiệm vụ có một bài hướng dẫn
  * trùng id; `target` trỏ tới tab và mục có thật; câu `short` dưới 140 ký tự.
  * Khi thêm hoặc đổi luật chấm của một tính năng, cập nhật bài tương ứng ở đây.
  */
 
-export type GuideTab = 'home' | 'train' | 'notebook' | 'quests';
+export type GuideTab = 'home' | 'train' | 'listen' | 'notebook' | 'quests';
 
 export interface GuideEntry {
   id: string;
-  group: 'start' | 'stage' | 'train' | 'more';
+  group: 'start' | 'stage' | 'train' | 'listen' | 'more';
   title: string;
   /** Một câu: hiện ở gợi ý tại chỗ và dưới tiêu đề trong trang Hướng dẫn */
   short: string;
@@ -31,6 +31,7 @@ export const GUIDE_GROUPS: { id: GuideEntry['group']; label: string }[] = [
   { id: 'start', label: 'Bắt đầu' },
   { id: 'stage', label: 'Sân khấu' },
   { id: 'train', label: 'Luyện tập' },
+  { id: 'listen', label: 'Podcast du lịch' },
   { id: 'more', label: 'Sổ tay và Nhiệm vụ' },
 ];
 
@@ -301,7 +302,7 @@ export const GUIDE: GuideEntry[] = [
   },
   {
     id: 'podcast',
-    group: 'train',
+    group: 'listen',
     title: 'Podcast du lịch',
     short: 'Nghe hai người dẫn kể chuyện ít người biết về địa danh Trung Quốc, rồi trả lời 8 câu hỏi nghe hiểu.',
     what: '20 tập "Hidden Corners", mỗi tập 5–7 phút, đi từ B1 lên B2: Tử Cấm Thành, Vạn Lý Trường Thành, Lạc Sơn Đại Phật, Thổ lâu Phúc Kiến, Cáp Nhĩ Tân… Nora nói giọng Anh, Owen nói giọng Mỹ. Mỗi tập có hai chuyện ít người biết, chi tiết đời sống địa phương và nhiều câu tả cảnh để học cách miêu tả.',
@@ -321,12 +322,12 @@ export const GUIDE: GuideEntry[] = [
       'Nghe một lần không dừng để bắt ý chính, rồi mới nghe lại từng đoạn.',
       'Chép lại các câu tả cảnh hay (ánh sáng, âm thanh, mùi) để dùng khi dẫn tiệc cưới hay sự kiện theo chủ đề.',
     ],
-    target: { tab: 'train', section: 'podcast' },
+    target: { tab: 'listen', section: 'podcast' },
     keys: 'podcast du lich nghe hieu trung quoc dia danh ta canh hidden corners',
   },
   {
     id: 'tour',
-    group: 'train',
+    group: 'listen',
     title: 'Đi tour Việt Nam',
     short: 'Làm khách du lịch: hướng dẫn viên Linh thuyết minh từng chi tiết ở mỗi điểm dừng, bạn hỏi lại và trả lời câu hỏi.',
     what: '6 tour, mỗi tour 10–12 phút, 6 điểm dừng: Hồ Gươm và phố cổ, Văn Miếu, Hội An, Đại Nội Huế, vịnh Hạ Long, trung tâm Sài Gòn. Linh nói giọng Mỹ, tả kỹ từng thứ bạn nhìn thấy (mái ngói, bia đá, ngọn đèn…) và kể chuyện ít người biết. Cuối tour có các câu dẫn tour hay để bạn mang về dùng khi tự dẫn khách.',
@@ -346,7 +347,7 @@ export const GUIDE: GuideEntry[] = [
       'Nói câu hỏi đủ ý, ít nhất 3 từ: "Why is the bridge red?" thay vì "Why red?".',
       'Để ý cách Linh dẫn khách: "Look up.", "Mind your head.", "Take your time." Đây là những câu bạn dùng được ngay khi dẫn đoàn hay dẫn sự kiện.',
     ],
-    target: { tab: 'train', section: 'tour' },
+    target: { tab: 'listen', section: 'tour' },
     keys: 'di tour huong dan vien du lich viet nam ho guom van mieu hoi an hue ha long sai gon hoi dap ban do',
   },
   {
