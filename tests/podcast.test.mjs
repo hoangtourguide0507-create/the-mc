@@ -31,8 +31,8 @@ for (const ep of PODCASTS) {
   assert.ok(lv >= lastLevel, `${at}: danh sách phải xếp từ dễ đến khó`);
   lastLevel = lv;
 
-  // Lời thoại: đủ hai người dẫn, độ dài vừa một tập 2–4 phút
-  assert.ok(ep.lines.length >= 18 && ep.lines.length <= 30, `${at}: ${ep.lines.length} câu thoại`);
+  // Lời thoại: đủ hai người dẫn, độ dài vừa một tập 5–7 phút
+  assert.ok(ep.lines.length >= 34 && ep.lines.length <= 64, `${at}: ${ep.lines.length} câu thoại`);
   assert.ok(ep.lines.some((l) => l.who === 'nora') && ep.lines.some((l) => l.who === 'owen'), `${at}: phải có cả Nora và Owen`);
   for (const l of ep.lines) {
     assert.ok(P.POD_HOSTS[l.who], `${at}: người dẫn lạ ${l.who}`);
@@ -42,10 +42,12 @@ for (const ep of PODCASTS) {
   }
   const words = P.wordCount(ep);
   totalWords += words;
-  assert.ok(words >= 280 && words <= 620, `${at}: ${words} từ`);
+  assert.ok(words >= 700 && words <= 980, `${at}: ${words} từ (cần 700–980 để dài 5–7 phút)`);
+  const mins = P.estSeconds(ep) / 60;
+  assert.ok(mins >= 5 && mins <= 7, `${at}: ước tính ${mins.toFixed(1)} phút`);
 
-  // Câu hỏi: 5 câu, đáp án hợp lệ, không trùng lựa chọn, đoạn chứa đáp án tìm được trong lời thoại
-  assert.equal(ep.questions.length, 5, `${at}: cần đúng 5 câu hỏi`);
+  // Câu hỏi: 8 câu, đáp án hợp lệ, không trùng lựa chọn, đoạn chứa đáp án tìm được trong lời thoại
+  assert.equal(ep.questions.length, 8, `${at}: cần đúng 8 câu hỏi`);
   const answers = new Set();
   ep.questions.forEach((qq, qi) => {
     const qa = `${at} câu ${qi + 1}`;
@@ -60,7 +62,7 @@ for (const ep of PODCASTS) {
     assert.ok(span.length >= 1 && span.length <= 4 && span.includes(ev[0]), `${qa}: đoạn nghe lại sai`);
     answers.add(qq.answer);
   });
-  assert.ok(answers.size >= 2, `${at}: đáp án đúng không nên luôn ở cùng một vị trí`);
+  assert.ok(answers.size >= 3, `${at}: đáp án đúng nên rải ở nhiều vị trí`);
 }
 
 /* ---------- Giọng ---------- */
@@ -73,7 +75,7 @@ for (const ep of PODCASTS) for (const l of ep.lines) assert.ok(keys.has(`${l.who
 /* ---------- Chấm điểm ---------- */
 const ep = PODCASTS[0];
 const max = P.podMax(ep);
-assert.equal(max, 10);
+assert.equal(max, 16);
 let st = P.newQuiz(ep);
 assert.equal(st.done, false);
 
@@ -103,14 +105,15 @@ assert.ok(!r.correct && r.reveal && r.settled && r.gained === 0);
 assert.equal(r.state.results[2], 0);
 st = P.nextQuestion(ep, r.state);
 
-// Hai câu cuối đúng ngay
-for (let k = 3; k < 5; k++) {
+// Các câu còn lại đúng ngay
+for (let k = 3; k < ep.questions.length; k++) {
   r = P.answerPod(ep, st, ep.questions[k].answer);
   st = P.nextQuestion(ep, r.state);
 }
 assert.ok(st.done);
-assert.equal(st.points, 2 + 1 + 0 + 2 + 2);
-assert.deepEqual(st.results, [2, 1, 0, 2, 2]);
+assert.equal(st.points, 2 + 1 + 0 + 2 * 5);
+assert.deepEqual(st.results, [2, 1, 0, 2, 2, 2, 2, 2]);
+assert.equal(P.podStars(st.points, max), 2, '13/16 điểm: 2 sao');
 // Đã xong thì không chấm nữa
 assert.equal(P.answerPod(ep, st, 0).state, st);
 

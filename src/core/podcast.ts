@@ -1,5 +1,5 @@
 /**
- * Podcast du lịch (tab Luyện tập): nghe một tập 2–3 phút của hai người dẫn, rồi trả lời câu hỏi nghe hiểu.
+ * Podcast du lịch (tab Luyện tập): nghe một tập 5–7 phút của hai người dẫn, rồi trả lời câu hỏi nghe hiểu.
  * Chấm: đúng ngay lần đầu được 2 điểm; sai thì nghe lại đoạn có đáp án và chọn lại, đúng được 1 điểm;
  * sai lần hai thì lộ đáp án, 0 điểm. Hiện lời thoại trước khi trả lời xong thì tối đa 2 sao.
  * Nội dung ở src/data/podcasts*.ts, màn ở src/ui/screens/training/podcast.ts. Test: npm run test:podcast.

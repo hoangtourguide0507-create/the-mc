@@ -101,7 +101,7 @@ export function mountPodcast(root: HTMLElement): () => void {
         'section',
         { class: 'panel pc-card' },
         h('div', { class: 'eyebrow' }, 'Podcast du lịch · Hidden Corners'),
-        h('p', { class: 'pc-lead' }, 'Nora (giọng Anh) và Owen (giọng Mỹ) kể những chuyện ít người biết về các địa danh nổi tiếng của Trung Quốc, và tả cảnh nơi đó. Nghe hết tập, rồi trả lời 5 câu hỏi.'),
+        h('p', { class: 'pc-lead' }, 'Nora (giọng Anh) và Owen (giọng Mỹ) kể những chuyện ít người biết về các địa danh nổi tiếng của Trung Quốc, và tả cảnh nơi đó. Mỗi tập 5–7 phút: nghe hết, rồi trả lời 8 câu hỏi.'),
         h('div', { class: 'pc-meta' }, `${PODCASTS.length} tập · đã nghe ${done}`)
       )
     );
@@ -331,7 +331,7 @@ export function mountPodcast(root: HTMLElement): () => void {
       quizBox.dataset.state = 'idle';
       quizBox.append(
         h('div', { class: 'eyebrow' }, 'Câu hỏi nghe hiểu'),
-        h('p', { class: 'pc-lead' }, heardAll ? 'Bạn đã nghe hết tập. Trả lời 5 câu hỏi nhé.' : 'Nên nghe hết tập trước khi trả lời. Sai câu nào sẽ được nghe lại đúng đoạn đó.'),
+        h('p', { class: 'pc-lead' }, heardAll ? `Bạn đã nghe hết tập. Trả lời ${ep.questions.length} câu hỏi nhé.` : 'Nên nghe hết tập trước khi trả lời. Sai câu nào sẽ được nghe lại đúng đoạn đó.'),
         h('button', { class: heardAll ? 'btn' : 'btn quiet', onclick: () => { pause(); renderQuestion(); } }, 'Trả lời câu hỏi')
       );
     }

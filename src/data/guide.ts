@@ -303,18 +303,18 @@ export const GUIDE: GuideEntry[] = [
     id: 'podcast',
     group: 'train',
     title: 'Podcast du lịch',
-    short: 'Nghe hai người dẫn kể chuyện ít người biết về địa danh Trung Quốc, rồi trả lời 5 câu hỏi nghe hiểu.',
-    what: '20 tập "Hidden Corners", mỗi tập khoảng 3 phút, đi từ B1 lên B2: Tử Cấm Thành, Vạn Lý Trường Thành, Lạc Sơn Đại Phật, Thổ lâu Phúc Kiến, Cáp Nhĩ Tân… Nora nói giọng Anh, Owen nói giọng Mỹ. Mỗi tập có một chuyện ít người biết và nhiều câu tả cảnh để học cách miêu tả.',
+    short: 'Nghe hai người dẫn kể chuyện ít người biết về địa danh Trung Quốc, rồi trả lời 8 câu hỏi nghe hiểu.',
+    what: '20 tập "Hidden Corners", mỗi tập 5–7 phút, đi từ B1 lên B2: Tử Cấm Thành, Vạn Lý Trường Thành, Lạc Sơn Đại Phật, Thổ lâu Phúc Kiến, Cáp Nhĩ Tân… Nora nói giọng Anh, Owen nói giọng Mỹ. Mỗi tập có hai chuyện ít người biết, chi tiết đời sống địa phương và nhiều câu tả cảnh để học cách miêu tả.',
     steps: [
       'Chọn một tập. Dùng hàng lọc B1, B1+, B2 để chọn độ khó.',
       'Bấm "Đọc trước câu hỏi" để biết cần nghe chi tiết gì (nên làm).',
       'Bấm "Nghe tập này". Không có chữ: chưa rõ thì bấm "Lùi lại", "Lặp câu" hoặc bật "Chậm".',
-      'Nghe xong, trả lời 5 câu hỏi. Chọn sai thì máy phát lại đúng đoạn có đáp án để bạn chọn lại.',
+      'Nghe xong, trả lời 8 câu hỏi. Chọn sai thì máy phát lại đúng đoạn có đáp án để bạn chọn lại.',
       'Xong thì đọc lời thoại, chạm vào từ hay để ghi Sổ tay, bấm "Dịch" ở câu chưa hiểu.',
     ],
     scoring: [
       'Đúng ngay lần đầu: 2 điểm. Đúng sau khi nghe lại: 1 điểm. Sai lần hai: máy hiện đáp án, 0 điểm.',
-      '3 sao từ 9/10 điểm, 2 sao từ 6, 1 sao từ 3.',
+      '3 sao từ 90% số điểm (15/16), 2 sao từ 60% (10/16), 1 sao từ 30% (5/16).',
       'Mở lời thoại khi chưa trả lời xong thì tối đa 2 sao.',
     ],
     tips: [
