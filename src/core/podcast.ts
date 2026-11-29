@@ -47,6 +47,12 @@ export interface PodEpisode {
   questions: PodQuestion[];
 }
 
+/** Thứ tối thiểu để chấm một bộ câu hỏi nghe hiểu: lời thoại và câu hỏi (tập podcast, điểm dừng của tour đều dùng được). */
+export interface QuizSource {
+  lines: { en: string }[];
+  questions: PodQuestion[];
+}
+
 /* ---------- Đo độ dài ---------- */
 
 export const POD_WPM = 140;
@@ -79,7 +85,7 @@ export function normPod(s: string): string {
 }
 
 /** Các câu thoại chứa cụm `find` của câu hỏi (theo thứ tự trong tập) */
-export function evidenceLines(ep: PodEpisode, q: PodQuestion): number[] {
+export function evidenceLines(ep: Pick<QuizSource, 'lines'>, q: Pick<PodQuestion, 'find'>): number[] {
   const key = ` ${normPod(q.find)} `;
   const out: number[] = [];
   ep.lines.forEach((l, i) => {
@@ -89,7 +95,7 @@ export function evidenceLines(ep: PodEpisode, q: PodQuestion): number[] {
 }
 
 /** Đoạn nghe lại: câu chứa đáp án, thêm một câu trước để có ngữ cảnh */
-export function replaySpan(ep: PodEpisode, q: PodQuestion): number[] {
+export function replaySpan(ep: Pick<QuizSource, 'lines'>, q: Pick<PodQuestion, 'find'>): number[] {
   const ev = evidenceLines(ep, q);
   if (ev.length === 0) return [];
   const first = ev[0];
@@ -119,7 +125,7 @@ export interface PodQuiz {
   done: boolean;
 }
 
-export function newQuiz(ep: PodEpisode): PodQuiz {
+export function newQuiz(ep: Pick<QuizSource, 'questions'>): PodQuiz {
   return { qi: 0, misses: 0, points: 0, results: ep.questions.map(() => null), tried: [], done: ep.questions.length === 0 };
 }
 
@@ -135,7 +141,7 @@ export interface PodAnswer {
   state: PodQuiz;
 }
 
-export function answerPod(ep: PodEpisode, st: PodQuiz, choice: number): PodAnswer {
+export function answerPod(ep: Pick<QuizSource, 'questions'>, st: PodQuiz, choice: number): PodAnswer {
   const q = ep.questions[st.qi];
   if (st.done || !q || choice < 0 || choice >= q.options.length || st.tried.includes(choice)) {
     return { correct: false, gained: 0, retry: false, reveal: false, settled: false, state: st };
@@ -156,13 +162,13 @@ export function answerPod(ep: PodEpisode, st: PodQuiz, choice: number): PodAnswe
 }
 
 /** Sang câu kế sau khi câu hiện tại đã xong */
-export function nextQuestion(ep: PodEpisode, st: PodQuiz): PodQuiz {
+export function nextQuestion(ep: Pick<QuizSource, 'questions'>, st: PodQuiz): PodQuiz {
   if (st.results[st.qi] == null) return st;
   const qi = st.qi + 1;
   return { ...st, qi, misses: 0, tried: [], done: qi >= ep.questions.length };
 }
 
-export const podMax = (ep: PodEpisode) => ep.questions.length * POD_FIRST;
+export const podMax = (ep: Pick<QuizSource, 'questions'>) => ep.questions.length * POD_FIRST;
 
 /** 3 sao từ 90% điểm, 2 sao từ 60%, 1 sao từ 30%. Đã xem lời thoại khi đang làm: tối đa 2 sao. */
 export function podStars(points: number, max: number, peeked = false): number {

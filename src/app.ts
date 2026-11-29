@@ -26,6 +26,7 @@ import { mountLongTurn } from './ui/screens/training/longturn';
 import { mountInterpret, mountRegister } from './ui/screens/training/interpret';
 import { mountWarmup } from './ui/screens/training/warmup';
 import { mountPodcast } from './ui/screens/training/podcast';
+import { mountTour } from './ui/screens/training/tour';
 
 const canvas = document.getElementById('stage3d') as HTMLCanvasElement;
 const ui = document.getElementById('ui') as HTMLDivElement;
@@ -203,6 +204,7 @@ function showTab(tab: TabId) {
         { id: 'interp', label: 'Dịch', mount: mountInterpret },
         { id: 'register', label: 'Văn phong', mount: mountRegister },
         { id: 'podcast', label: 'Podcast', mount: mountPodcast },
+        { id: 'tour', label: 'Đi tour', mount: mountTour },
         { id: 'cando', label: 'Năng lực', mount: mountCando },
       ],
     });

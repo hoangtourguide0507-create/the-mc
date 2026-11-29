@@ -675,6 +675,9 @@ const EXTRA_VOICES: Record<string, VoiceConfig> = {
   // Người dẫn podcast du lịch
   nora: { lang: 'en-GB', gender: 'f', pitch: 1, rate: 1 },
   owen: { lang: 'en-US', gender: 'm', pitch: 1, rate: 1 },
+  // Đi tour: hướng dẫn viên và khách
+  linh: { lang: 'en-US', gender: 'f', pitch: 1, rate: 1 },
+  tourist: { lang: 'en-US', gender: 'm', pitch: 1, rate: 1 },
 };
 
 const SLOW_RATE = 0.8;

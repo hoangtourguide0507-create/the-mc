@@ -325,6 +325,31 @@ export const GUIDE: GuideEntry[] = [
     keys: 'podcast du lich nghe hieu trung quoc dia danh ta canh hidden corners',
   },
   {
+    id: 'tour',
+    group: 'train',
+    title: 'Đi tour Việt Nam',
+    short: 'Làm khách du lịch: hướng dẫn viên Linh thuyết minh từng chi tiết ở mỗi điểm dừng, bạn hỏi lại và trả lời câu hỏi.',
+    what: '6 tour, mỗi tour 10–12 phút, 6 điểm dừng: Hồ Gươm và phố cổ, Văn Miếu, Hội An, Đại Nội Huế, vịnh Hạ Long, trung tâm Sài Gòn. Linh nói giọng Mỹ, tả kỹ từng thứ bạn nhìn thấy (mái ngói, bia đá, ngọn đèn…) và kể chuyện ít người biết. Cuối tour có các câu dẫn tour hay để bạn mang về dùng khi tự dẫn khách.',
+    steps: [
+      'Chọn một tour. Bản đồ lộ trình ở đầu màn cho biết bạn đang ở điểm dừng nào; chạm một điểm để tới đó.',
+      'Bấm "Nghe thuyết minh". Không có chữ: chưa rõ thì bấm "Lùi lại", "Lặp câu" hoặc bật "Chậm".',
+      'Ở mục "Hỏi hướng dẫn viên", chạm một câu hỏi để nghe khách hỏi và Linh trả lời.',
+      'Hoặc bấm "Tự hỏi Linh bằng giọng" và tự đặt câu hỏi bằng tiếng Anh. Máy nhận ra ý thì Linh trả lời, kèm câu hỏi mẫu để bạn so.',
+      'Trả lời 2–3 câu hỏi nghe hiểu của điểm dừng, rồi bấm "Đi tiếp" sang điểm sau.',
+    ],
+    scoring: [
+      'Câu hỏi nghe hiểu chấm như Podcast: đúng ngay 2 điểm, đúng sau khi nghe lại đoạn có đáp án 1 điểm, sai lần hai 0 điểm.',
+      'Mở lời thuyết minh khi chưa trả lời xong thì điểm dừng đó tối đa 2 sao. Điểm dừng giữ số sao cao nhất.',
+      'Tự hỏi bằng giọng: lần đầu hỏi trúng một câu ở mỗi điểm dừng được +5 XP. Câu nói chưa có dạng câu hỏi (thiếu What, Why, Can, Is…) hoặc sai ngữ pháp thì máy vẫn trả lời nhưng nhắc bạn sửa.',
+    ],
+    tips: [
+      'Nói câu hỏi đủ ý, ít nhất 3 từ: "Why is the bridge red?" thay vì "Why red?".',
+      'Để ý cách Linh dẫn khách: "Look up.", "Mind your head.", "Take your time." Đây là những câu bạn dùng được ngay khi dẫn đoàn hay dẫn sự kiện.',
+    ],
+    target: { tab: 'train', section: 'tour' },
+    keys: 'di tour huong dan vien du lich viet nam ho guom van mieu hoi an hue ha long sai gon hoi dap ban do',
+  },
+  {
     id: 'register',
     group: 'train',
     title: 'Văn phong',

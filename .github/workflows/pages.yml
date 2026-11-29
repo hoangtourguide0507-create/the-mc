@@ -92,6 +92,8 @@ jobs:
         run: npm run test:guide
       - name: Podcast tests
         run: npm run test:podcast
+      - name: Tour tests
+        run: npm run test:tour
 
       - name: Build (typecheck + Vite)
         run: npm run build
