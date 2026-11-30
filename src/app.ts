@@ -25,8 +25,7 @@ import { mountTalk } from './ui/screens/training/talk';
 import { mountLongTurn } from './ui/screens/training/longturn';
 import { mountInterpret, mountRegister } from './ui/screens/training/interpret';
 import { mountWarmup } from './ui/screens/training/warmup';
-import { mountPodcast } from './ui/screens/training/podcast';
-import { mountTour } from './ui/screens/training/tour';
+import { mountTour, mountTourCn } from './ui/screens/training/tour';
 
 const canvas = document.getElementById('stage3d') as HTMLCanvasElement;
 const ui = document.getElementById('ui') as HTMLDivElement;
@@ -147,7 +146,7 @@ const icon = (d: string) => {
 const tabs: [string, string][] = [
   ['Sân khấu', 'M4 20h16M6 20V9l6-5 6 5v11M10 20v-5h4v5'],
   ['Luyện tập', 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],
-  ['Podcast', 'M4 15v-3a8 8 0 0 1 16 0v3M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z'],
+  ['Đi tour', 'M4 15v-3a8 8 0 0 1 16 0v3M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z'],
   ['Sổ tay', 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11'],
   ['Nhiệm vụ', 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z'],
 ];
@@ -208,14 +207,14 @@ function showTab(tab: TabId) {
       ],
     });
   } else if (tab === 'listen') {
-    // Podcast du lịch là một phần riêng, mở ngay từ đầu (không theo cấp)
+    // Đi tour là một phần riêng, mở ngay từ đầu (không theo cấp)
     unmount = mountPage(ui, {
       key: 'listen',
       eyebrow: 'Nghe và khám phá',
-      title: 'Podcast du lịch',
+      title: 'Đi tour du lịch',
       sections: [
-        { id: 'podcast', label: 'Chuyện Trung Quốc', mount: mountPodcast },
-        { id: 'tour', label: 'Đi tour Việt Nam', mount: mountTour },
+        { id: 'tour-cn', label: 'Trung Quốc', mount: mountTourCn },
+        { id: 'tour', label: 'Việt Nam', mount: mountTour },
       ],
     });
   } else if (tab === 'notebook') {

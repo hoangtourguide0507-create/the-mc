@@ -9,9 +9,19 @@ import { containsTokenSequence, normalizeText } from './evaluator';
 import { findGrammarIssues, grammarErrors, type GrammarIssue } from './grammar';
 import { POD_WPM, type PodLevel, type PodQuestion, type PodSource, type QuizSource } from './podcast';
 
-/** Vai giọng: hướng dẫn viên và khách (người học khi bấm chọn câu hỏi gợi ý) */
+/** Vai giọng: hướng dẫn viên mặc định (tour Việt Nam) và khách (người học khi bấm chọn câu hỏi gợi ý) */
 export const TOUR_GUIDE = 'linh';
 export const TOUR_GUEST = 'tourist';
+
+/** Các hướng dẫn viên: vai giọng (khoá trong voices.kokoro.json) và tên hiện trên màn */
+export const TOUR_GUIDES = {
+  linh: { name: 'Linh' },
+  owen: { name: 'Owen' },
+} as const;
+export type TourGuideId = keyof typeof TOUR_GUIDES;
+
+/** Hướng dẫn viên của một tour (mặc định Linh) */
+export const guideOf = (t: Pick<Tour, 'guide'>): TourGuideId => t.guide ?? 'linh';
 
 export interface TourLine {
   en: string;
@@ -52,6 +62,8 @@ export interface Tour {
   phrases: TourLine[];
   /** Nguồn đã dùng để kiểm chứng nội dung tour (quy tắc 2026-11-30: chỉ thông tin có thật, truyền thuyết phải nói rõ) */
   sources: PodSource[];
+  /** Hướng dẫn viên (mặc định Linh). Tour Trung Quốc do Owen dẫn. */
+  guide?: TourGuideId;
 }
 
 /* ---------- Độ dài ---------- */

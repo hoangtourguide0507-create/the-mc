@@ -1,8 +1,8 @@
 /**
- * Podcast du lịch (tab Luyện tập): nghe một tập 5–7 phút của hai người dẫn, rồi trả lời câu hỏi nghe hiểu.
+ * Luật nghe hiểu dùng chung (trước là Podcast du lịch, 2026-11-30 đã đổi hẳn sang Đi tour Trung Quốc).
  * Chấm: đúng ngay lần đầu được 2 điểm; sai thì nghe lại đoạn có đáp án và chọn lại, đúng được 1 điểm;
  * sai lần hai thì lộ đáp án, 0 điểm. Hiện lời thoại trước khi trả lời xong thì tối đa 2 sao.
- * Nội dung ở src/data/podcasts*.ts, màn ở src/ui/screens/training/podcast.ts. Test: npm run test:podcast.
+ * Phần chấm câu hỏi nghe hiểu và tốc độ nghe dùng cho Đi tour (core/tour.ts). Test: npm run test:podcast.
  */
 
 /** Hai người dẫn, cả hai giọng Mỹ (người học yêu cầu 2026-11-29): Nora (nữ), Owen (nam). Tên cũng là vai giọng trong tools/voices.kokoro.json. */

@@ -36,7 +36,7 @@ export async function loadContent() {
     `export * from ${src('content.ts')};\nexport { PRON_DRILLS, coachFor } from ${src('pronunciation.ts')};\n` +
       `export { CHUNKS } from ${src('chunks.ts')};\nexport { RHYTHM_DRILLS, rhythmPlain } from ${src('rhythm.ts')};\n` +
       `export { INCIDENTS } from ${src('incidents.ts')};\nexport { TALKS } from ${src('talks.ts')};\n` +
-      `export { LONG_TASKS } from ${src('longturns.ts')};\nexport { INTERP_SETS } from ${src('interpret.ts')};\nexport { REGISTER_SETS } from ${src('register.ts')};\nexport { PODCASTS } from ${src('podcasts.ts')};\nexport { TOURS } from ${src('tours.ts')};\n`
+      `export { LONG_TASKS } from ${src('longturns.ts')};\nexport { INTERP_SETS } from ${src('interpret.ts')};\nexport { REGISTER_SETS } from ${src('register.ts')};\nexport { TOURS, TOURS_CN } from ${src('tours.ts')};\n`
   );
   await build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'silent' });
   try {
@@ -124,19 +124,18 @@ export function collect(C) {
   for (const set of C.INTERP_SETS || []) for (const g of set.segments) add('interpret', 'coach', g.say);
   for (const set of C.REGISTER_SETS || []) for (const g of set.segments) add('register', 'coach', g.say);
 
-  // Podcast du lịch: mỗi câu thoại do đúng người dẫn đọc (vai nora, owen)
-  for (const ep of C.PODCASTS || []) for (const l of ep.lines) add('podcast', l.who, l.en);
 
-  // Đi tour: lời hướng dẫn viên (vai linh) và câu khách hỏi khi bấm chọn (vai tourist)
-  for (const t of C.TOURS || []) {
+  // Đi tour: lời hướng dẫn viên (vai linh ở Việt Nam, owen ở Trung Quốc) và câu khách hỏi khi bấm chọn (vai tourist)
+  for (const t of [...(C.TOURS || []), ...(C.TOURS_CN || [])]) {
+    const guide = t.guide || 'linh';
     for (const s of t.stops) {
-      for (const l of s.lines) add('tour', 'linh', l.en);
+      for (const l of s.lines) add('tour', guide, l.en);
       for (const a of s.asks) {
         add('tour', 'tourist', a.q);
-        for (const l of a.a) add('tour', 'linh', l.en);
+        for (const l of a.a) add('tour', guide, l.en);
       }
     }
-    for (const p of t.phrases) add('tour', 'linh', p.en);
+    for (const p of t.phrases) add('tour', guide, p.en);
   }
 
   // 6. Sổ tay và từ đơn (chạm vào từ để nghe)

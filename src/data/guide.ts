@@ -1,7 +1,7 @@
 /**
  * Hướng dẫn sử dụng: một nguồn nội dung cho cả trang "Hướng dẫn" (src/ui/guide.ts) và gợi ý tại chỗ
  * ở đầu từng mục (src/ui/screens/page.ts). Sửa ở đây là cả hai nơi cùng đổi.
- * Quy ước (tests/guide.test.mjs kiểm): mỗi mục của tab Luyện tập, Podcast, Sổ tay, Nhiệm vụ có một bài hướng dẫn
+ * Quy ước (tests/guide.test.mjs kiểm): mỗi mục của tab Luyện tập, Đi tour, Sổ tay, Nhiệm vụ có một bài hướng dẫn
  * trùng id; `target` trỏ tới tab và mục có thật; câu `short` dưới 140 ký tự.
  * Khi thêm hoặc đổi luật chấm của một tính năng, cập nhật bài tương ứng ở đây.
  */
@@ -31,7 +31,7 @@ export const GUIDE_GROUPS: { id: GuideEntry['group']; label: string }[] = [
   { id: 'start', label: 'Bắt đầu' },
   { id: 'stage', label: 'Sân khấu' },
   { id: 'train', label: 'Luyện tập' },
-  { id: 'listen', label: 'Podcast du lịch' },
+  { id: 'listen', label: 'Đi tour du lịch' },
   { id: 'more', label: 'Sổ tay và Nhiệm vụ' },
 ];
 
@@ -301,31 +301,29 @@ export const GUIDE: GuideEntry[] = [
     keys: 'dich noi tiep song ngu viet anh phien dich',
   },
   {
-    id: 'podcast',
+    id: 'tour-cn',
     group: 'listen',
-    title: 'Podcast du lịch',
-    short: 'Nghe hai người dẫn kể chuyện ít người biết về địa danh Trung Quốc, rồi trả lời 10 câu hỏi nghe hiểu.',
-    what: '20 tập "Hidden Corners", mỗi tập 8–10 phút, đi từ B1 lên B2: Tử Cấm Thành, Vạn Lý Trường Thành, Lạc Sơn Đại Phật, Thổ lâu Phúc Kiến, Cáp Nhĩ Tân… Nora và Owen đều nói giọng Mỹ. Mỗi tập có ba chuyện ít người biết, chi tiết đời sống địa phương và nhiều câu tả cảnh để học cách miêu tả.',
+    title: 'Đi tour Trung Quốc',
+    short: 'Làm khách du lịch: hướng dẫn viên Owen dẫn bạn đi từ cổng vào qua từng điểm dừng của 20 địa danh Trung Quốc.',
+    what: '20 tour, mỗi tour 9–11 phút, 6 điểm dừng, đi từ B1 lên B2: Tử Cấm Thành từ Ngọ Môn tới Ngự Hoa Viên, Vạn Lý Trường Thành Kim Sơn Lĩnh, tượng binh mã, Thiên Đàn, sông Ly, Tây Hồ, Trương Gia Giới, Hoàng Sơn, Lạc Sơn Đại Phật, vườn Tô Châu, thổ lâu Phúc Kiến, Bình Dao, Lệ Giang, Huyền Không Tự, ruộng bậc thang Nguyên Dương, hang Mạc Cao, Cửu Trại Câu, Long Môn, núi Cầu vồng Trương Dịch và Cáp Nhĩ Tân. Owen nói giọng Mỹ, giới thiệu tên từng nơi bạn đang đứng, tả những gì bạn nhìn thấy và kể chuyện ít người biết.',
     steps: [
-      'Chọn một tập. Dùng hàng lọc B1, B1+, B2 để chọn độ khó.',
-      'Bấm "Đọc trước câu hỏi" để biết cần nghe chi tiết gì (nên làm).',
-      'Chọn tốc độ: Thường, Chậm (0,85×) hoặc Rất chậm (0,7×). Mới học thì bắt đầu ở Rất chậm, quen dần thì tăng lên.',
-      'Bấm "Nghe tập này". Không có chữ: chưa rõ thì bấm "Lùi lại" hoặc "Lặp câu".',
-      'Nghe xong, trả lời 10 câu hỏi. Chọn sai thì máy phát lại đúng đoạn có đáp án để bạn chọn lại.',
-      'Xong thì đọc lời thoại, chạm vào từ hay để ghi Sổ tay, bấm "Dịch" ở câu chưa hiểu.',
-      'Cuối lời thoại có mục "Nguồn kiểm chứng": mọi chi tiết đều là thông tin có thật, đối chiếu với các nguồn đó. Chuyện truyền thuyết hay lời đồn thì người dẫn nói rõ ("legend says", "people say").',
+      'Chọn một tour. Bản đồ lộ trình ở đầu màn cho biết bạn đang ở điểm dừng nào; chạm một điểm để tới đó.',
+      'Bấm "Nghe thuyết minh". Không có chữ: chưa rõ thì bấm "Lùi lại", "Lặp câu", hoặc chọn tốc độ Chậm (0,85×) hay Rất chậm (0,7×).',
+      'Ở mục "Hỏi hướng dẫn viên", chạm một câu hỏi để nghe khách hỏi và Owen trả lời, hoặc tự hỏi Owen bằng giọng.',
+      'Trả lời 2 câu hỏi nghe hiểu của điểm dừng, rồi bấm "Đi tiếp" sang điểm sau.',
+      'Cuối lời thuyết minh có mục "Nguồn kiểm chứng" của cả tour: mọi chi tiết đều là thông tin có thật, đối chiếu với các nguồn đó. Chuyện truyền thuyết hay lời đồn thì Owen nói rõ ("legend says", "people say").',
     ],
     scoring: [
-      'Đúng ngay lần đầu: 2 điểm. Đúng sau khi nghe lại: 1 điểm. Sai lần hai: máy hiện đáp án, 0 điểm.',
-      '3 sao từ 90% số điểm (18/20), 2 sao từ 60% (12/20), 1 sao từ 30% (6/20). Tốc độ nghe không ảnh hưởng tới số sao.',
-      'Mở lời thoại khi chưa trả lời xong thì tối đa 2 sao.',
+      'Câu hỏi nghe hiểu: đúng ngay 2 điểm, đúng sau khi nghe lại đoạn có đáp án 1 điểm, sai lần hai 0 điểm.',
+      'Mở lời thuyết minh khi chưa trả lời xong thì điểm dừng đó tối đa 2 sao. Điểm dừng giữ số sao cao nhất.',
+      'Tự hỏi bằng giọng: lần đầu hỏi trúng một câu ở mỗi điểm dừng được +5 XP.',
     ],
     tips: [
       'Nghe một lần không dừng để bắt ý chính, rồi mới nghe lại từng đoạn.',
-      'Chép lại các câu tả cảnh hay (ánh sáng, âm thanh, mùi) để dùng khi dẫn tiệc cưới hay sự kiện theo chủ đề.',
+      'Chép lại các câu tả cảnh và câu dẫn khách hay (ở cuối tour) để dùng khi dẫn tiệc cưới, sự kiện theo chủ đề hay khi tự dẫn khách.',
     ],
-    target: { tab: 'listen', section: 'podcast' },
-    keys: 'podcast du lich nghe hieu trung quoc dia danh ta canh hidden corners nguon kiem chung truyen thuyet',
+    target: { tab: 'listen', section: 'tour-cn' },
+    keys: 'di tour trung quoc owen huong dan vien dia danh ta canh podcast hidden corners nguon kiem chung truyen thuyet',
   },
   {
     id: 'tour',
@@ -342,7 +340,7 @@ export const GUIDE: GuideEntry[] = [
       'Cuối lời thuyết minh có mục "Nguồn kiểm chứng" của cả tour. Chuyện truyền thuyết hay lời đồn thì Linh nói rõ ("the story goes", "legend says").',
     ],
     scoring: [
-      'Câu hỏi nghe hiểu chấm như Podcast: đúng ngay 2 điểm, đúng sau khi nghe lại đoạn có đáp án 1 điểm, sai lần hai 0 điểm.',
+      'Câu hỏi nghe hiểu: đúng ngay 2 điểm, đúng sau khi nghe lại đoạn có đáp án 1 điểm, sai lần hai 0 điểm.',
       'Mở lời thuyết minh khi chưa trả lời xong thì điểm dừng đó tối đa 2 sao. Điểm dừng giữ số sao cao nhất.',
       'Tự hỏi bằng giọng: lần đầu hỏi trúng một câu ở mỗi điểm dừng được +5 XP. Câu nói chưa có dạng câu hỏi (thiếu What, Why, Can, Is…) hoặc sai ngữ pháp thì máy vẫn trả lời nhưng nhắc bạn sửa.',
     ],

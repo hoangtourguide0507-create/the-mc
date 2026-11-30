@@ -13,26 +13,32 @@ const entry = path.join(os.tmpdir(), `mc-tour-entry-${process.pid}.ts`);
 const q = (rel) => JSON.stringify(path.join(root, rel));
 writeFileSync(
   entry,
-  `export * as T from ${q('src/core/tour.ts')};\nexport * as P from ${q('src/core/podcast.ts')};\nexport * as G from ${q('src/core/grammar.ts')};\nexport { TOURS } from ${q('src/data/tours.ts')};`
+  `export * as T from ${q('src/core/tour.ts')};\nexport * as P from ${q('src/core/podcast.ts')};\nexport * as G from ${q('src/core/grammar.ts')};\nexport { TOURS, TOURS_CN } from ${q('src/data/tours.ts')};`
 );
 await build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'silent' });
-const { T, P, G, TOURS } = await import(pathToFileURL(outfile).href);
+const { T, P, G, TOURS, TOURS_CN } = await import(pathToFileURL(outfile).href);
 const kokoro = JSON.parse(readFileSync(path.join(root, 'tools/voices.kokoro.json'), 'utf8'));
 
 /* ---------- Nội dung ---------- */
 assert.ok(TOURS.length >= 6, `cần ít nhất 6 tour, có ${TOURS.length}`);
+// Giới hạn độ dài: tour Việt Nam 6–8 điểm, 14–16,5 phút; tour Trung Quốc 5–7 điểm, 9–11,5 phút (Owen dẫn)
+const LIMITS = { vn: { stops: [6, 8], min: [14, 16.5] }, cn: { stops: [5, 7], min: [9, 11.5] } };
+const ALL = [...TOURS.map((t) => [t, 'vn']), ...TOURS_CN.map((t) => [t, 'cn'])];
 const ids = new Set();
 let totalMin = 0;
-for (const t of TOURS) {
+for (const [t, kind] of ALL) {
   const at = t.id;
+  const L = LIMITS[kind];
+  if (kind === 'cn') assert.equal(T.guideOf(t), 'owen', `${at}: tour Trung Quốc do Owen dẫn`);
+  else assert.equal(T.guideOf(t), 'linh', `${at}: tour Việt Nam do Linh dẫn`);
   assert.ok(!ids.has(t.id), `trùng id ${t.id}`);
   ids.add(t.id);
   for (const k of ['place', 'placeVi', 'region', 'hookVi']) assert.ok(t[k]?.trim(), `${at}: thiếu ${k}`);
   assert.ok(P.POD_LEVELS.includes(t.level), `${at}: bậc lạ ${t.level}`);
-  assert.ok(t.stops.length >= 6 && t.stops.length <= 8, `${at}: ${t.stops.length} điểm dừng`);
+  assert.ok(t.stops.length >= L.stops[0] && t.stops.length <= L.stops[1], `${at}: ${t.stops.length} điểm dừng (cần ${L.stops.join('–')})`);
   const mins = T.tourMinutes(t);
   totalMin += mins;
-  assert.ok(mins >= 14 && mins <= 16.5, `${at}: ước tính ${mins.toFixed(1)} phút (cần 14–16,5)`);
+  assert.ok(mins >= L.min[0] && mins <= L.min[1], `${at}: ước tính ${mins.toFixed(1)} phút (cần ${L.min.join('–')})`);
   assert.ok(t.phrases.length >= 5 && t.phrases.length <= 8, `${at}: cần 5–8 cụm dẫn tour`);
   for (const p of t.phrases) assert.ok(p.en.trim() && p.vi.trim(), `${at}: cụm thiếu chữ`);
   // Quy tắc 2026-11-30: nội dung phải có nguồn kiểm chứng
@@ -93,19 +99,20 @@ for (const t of TOURS) {
 }
 
 /* ---------- Giọng ---------- */
-for (const role of [T.TOUR_GUIDE, T.TOUR_GUEST]) assert.ok(kokoro.roles[role]?.voice, `vai ${role} chưa có giọng Kokoro`);
+for (const role of [...Object.keys(T.TOUR_GUIDES), T.TOUR_GUEST]) assert.ok(kokoro.roles[role]?.voice, `vai ${role} chưa có giọng Kokoro`);
 assert.ok(kokoro.phases.includes('tour'), 'voices.kokoro.json thiếu phase tour');
 const keys = new Set(collect(await loadContent()).map((i) => i.key));
 const has = (role, text) => keys.has(`${role}|${normText(text)}`);
-for (const t of TOURS) {
+for (const [t] of ALL) {
+  const gr = T.guideOf(t);
   for (const s of t.stops) {
-    for (const l of s.lines) assert.ok(has('linh', l.en), `${t.id}: thiếu giọng: ${l.en.slice(0, 50)}`);
+    for (const l of s.lines) assert.ok(has(gr, l.en), `${t.id}: thiếu giọng: ${l.en.slice(0, 50)}`);
     for (const a of s.asks) {
       assert.ok(has('tourist', a.q), `${t.id}: thiếu giọng khách: ${a.q}`);
-      for (const l of a.a) assert.ok(has('linh', l.en), `${t.id}: thiếu giọng trả lời: ${l.en.slice(0, 50)}`);
+      for (const l of a.a) assert.ok(has(gr, l.en), `${t.id}: thiếu giọng trả lời: ${l.en.slice(0, 50)}`);
     }
   }
-  for (const p of t.phrases) assert.ok(has('linh', p.en), `${t.id}: thiếu giọng cụm: ${p.en}`);
+  for (const p of t.phrases) assert.ok(has(gr, p.en), `${t.id}: thiếu giọng cụm: ${p.en}`);
 }
 
 /* ---------- Dò câu hỏi tự nói ---------- */
@@ -170,4 +177,4 @@ for (const qq of tour.stops[0].quiz) st = P.nextQuestion(s0, P.answerPod(s0, st,
 assert.ok(st.done);
 assert.equal(P.podStars(st.points, P.podMax(s0)), 3);
 
-console.log(`tour.test: ${TOURS.length} tour, ${TOURS.reduce((n, t) => n + t.stops.length, 0)} điểm dừng, ~${Math.round(totalMin)} phút thuyết minh — OK`);
+console.log(`tour.test: ${TOURS.length} tour Việt Nam + ${TOURS_CN.length} tour Trung Quốc, ${ALL.reduce((n, [t]) => n + t.stops.length, 0)} điểm dừng, ~${Math.round(totalMin)} phút thuyết minh — OK`);

@@ -13,11 +13,11 @@ const { GUIDE, GUIDE_BY_ID, GUIDE_GROUPS, searchGuide, isStrongMatch, fold } = a
 
 // Các mục của tab Luyện tập đọc thẳng từ app.ts, để thêm mục mới mà quên viết hướng dẫn thì test báo
 const app = readFileSync(path.join(root, 'src/app.ts'), 'utf8');
-const idsIn = (from, to) => [...app.slice(app.indexOf(from), app.indexOf(to)).matchAll(/\{ id: '([a-z]+)', label: '[^']+', mount:/g)].map((m) => m[1]);
+const idsIn = (from, to) => [...app.slice(app.indexOf(from), app.indexOf(to)).matchAll(/\{ id: '([a-z-]+)', label: '[^']+', mount:/g)].map((m) => m[1]);
 const trainIds = idsIn("key: 'train'", "tab === 'listen'");
 const listenIds = idsIn("key: 'listen'", "tab === 'notebook'");
 assert.ok(trainIds.length >= 9, `đọc được ${trainIds.length} mục Luyện tập từ app.ts`);
-assert.deepEqual(listenIds, ['podcast', 'tour'], 'tab Podcast gồm Podcast và Đi tour');
+assert.deepEqual(listenIds, ['tour-cn', 'tour'], 'tab Đi tour gồm tour Trung Quốc và tour Việt Nam');
 // Mục con của từng tab có mục con
 const SECTIONS = { train: trainIds, listen: listenIds };
 for (const id of [...trainIds, ...listenIds]) assert.ok(GUIDE_BY_ID[id], `mục "${id}" chưa có bài hướng dẫn`);
@@ -55,4 +55,4 @@ assert.ok(searchGuide('dien danh tieng').some((e) => e.id === 'perform'));
 assert.equal(searchGuide('').length, GUIDE.length);
 assert.equal(searchGuide('zzzqxy').length, 0);
 
-console.log(`guide.test: ${GUIDE.length} bài, phủ ${trainIds.length} mục Luyện tập và ${listenIds.length} mục Podcast — OK`);
+console.log(`guide.test: ${GUIDE.length} bài, phủ ${trainIds.length} mục Luyện tập và ${listenIds.length} mục Đi tour — OK`);

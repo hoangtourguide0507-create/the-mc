@@ -21,7 +21,8 @@ import {
 } from '../../../core/podcast';
 import {
   TOUR_GUEST,
-  TOUR_GUIDE,
+  TOUR_GUIDES,
+  guideOf,
   doneCount,
   matchAsk,
   hasGrammarError,
@@ -36,7 +37,29 @@ import {
   type TourLine,
   type TourProgress,
 } from '../../../core/tour';
-import { TOURS } from '../../../data/tours';
+import { TOURS, TOURS_CN } from '../../../data/tours';
+
+/** Cấu hình một danh sách tour (Việt Nam hoặc Trung Quốc) */
+export interface TourListConfig {
+  tours: Tour[];
+  eyebrow: string;
+  lead: string;
+}
+
+const VN_CONFIG: TourListConfig = {
+  tours: TOURS,
+  eyebrow: 'Đi tour · Việt Nam',
+  lead: 'Bạn là khách du lịch. Hướng dẫn viên Linh dẫn bạn đi từng điểm dừng và thuyết minh từng chi tiết nhỏ. Ở mỗi điểm, bạn hỏi Linh bằng cách bấm hoặc tự nói câu hỏi, rồi trả lời vài câu hỏi nghe hiểu.',
+};
+
+const CN_CONFIG: TourListConfig = {
+  tours: TOURS_CN,
+  eyebrow: 'Đi tour · Trung Quốc',
+  lead: 'Hướng dẫn viên Owen dẫn bạn qua 20 địa danh Trung Quốc, đi từ cổng vào theo đúng lộ trình tham quan, tả những gì bạn nhìn thấy và kể chuyện có nguồn kiểm chứng. Ở mỗi điểm dừng, bạn hỏi Owen rồi trả lời vài câu hỏi nghe hiểu.',
+};
+
+/** Danh sách 20 tour Trung Quốc (thay cho Podcast "Hidden Corners" cũ) */
+export const mountTourCn = (root: HTMLElement): (() => void) => mountTour(root, CN_CONFIG);
 import { answerBar, type AnswerBar } from '../../answer';
 import { append, clear, h } from '../../dom';
 import { grammarNote } from '../../grammarNote';
@@ -136,7 +159,7 @@ function routeMap(tour: Tour, progress: TourProgress, current: number, onPick: (
   return svg;
 }
 
-export function mountTour(root: HTMLElement): () => void {
+export function mountTour(root: HTMLElement, cfg: TourListConfig = VN_CONFIG): () => void {
   const box = h('div', { class: 'tour' });
   root.append(box);
   let disposed = false;
@@ -166,15 +189,11 @@ export function mountTour(root: HTMLElement): () => void {
       h(
         'section',
         { class: 'panel tr-card' },
-        h('div', { class: 'eyebrow' }, 'Đi tour · Việt Nam'),
-        h(
-          'p',
-          { class: 'tr-lead' },
-          'Bạn là khách du lịch. Hướng dẫn viên Linh dẫn bạn đi từng điểm dừng và thuyết minh từng chi tiết nhỏ. Ở mỗi điểm, bạn hỏi Linh bằng cách bấm hoặc tự nói câu hỏi, rồi trả lời vài câu hỏi nghe hiểu.'
-        )
+        h('div', { class: 'eyebrow' }, cfg.eyebrow),
+        h('p', { class: 'tr-lead' }, cfg.lead)
       )
     );
-    TOURS.forEach((t, i) => {
+    cfg.tours.forEach((t, i) => {
       const done = doneCount(t, progress);
       box.append(
         h(
@@ -205,6 +224,8 @@ export function mountTour(root: HTMLElement): () => void {
   /* ---------- Một tour, đang ở điểm dừng `si` ---------- */
   function renderTour(tour: Tour, si: number) {
     const stop = tour.stops[si];
+    const GUIDE = guideOf(tour);
+    const GNAME = TOUR_GUIDES[GUIDE].name;
     const quizSrc = stopQuiz(stop);
     const speed = speedPicker();
     let pos = 0;
@@ -238,7 +259,7 @@ export function mountTour(root: HTMLElement): () => void {
       paintPlayer();
     }
 
-    const mainItems = (from: number) => stop.lines.slice(from).map((l, k) => ({ en: l.en, who: TOUR_GUIDE, idx: from + k }));
+    const mainItems = (from: number) => stop.lines.slice(from).map((l, k) => ({ en: l.en, who: GUIDE, idx: from + k }));
     async function playMain(from: number) {
       await playList(mainItems(from), true);
       if (!playing && pos >= stop.lines.length - 1 && !disposed) {
@@ -251,7 +272,7 @@ export function mountTour(root: HTMLElement): () => void {
         paintPlayer();
       }
     }
-    const playSpan = (idxs: number[]) => playList(idxs.map((i) => ({ en: stop.lines[i].en, who: TOUR_GUIDE, idx: i })), true);
+    const playSpan = (idxs: number[]) => playList(idxs.map((i) => ({ en: stop.lines[i].en, who: GUIDE, idx: i })), true);
     function pause() {
       token++;
       playing = false;
@@ -283,15 +304,15 @@ export function mountTour(root: HTMLElement): () => void {
       wave.classList.toggle('on', playing);
       count.textContent = `Câu ${Math.min(pos + 1, stop.lines.length)}/${stop.lines.length}`;
       fill.style.width = `${Math.round((Math.min(pos, stop.lines.length) / stop.lines.length) * 100)}%`;
-      playBtn.textContent = playing ? '⏸ Tạm dừng' : pos === 0 ? '▶ Nghe Linh thuyết minh' : pos >= stop.lines.length ? '▶ Nghe lại từ đầu' : '▶ Nghe tiếp';
+      playBtn.textContent = playing ? '⏸ Tạm dừng' : pos === 0 ? `▶ Nghe ${GNAME} thuyết minh` : pos >= stop.lines.length ? '▶ Nghe lại từ đầu' : '▶ Nghe tiếp';
       statusEl.textContent = heardAll
-        ? 'Đã nghe hết điểm này. Hỏi Linh điều bạn tò mò, rồi trả lời câu hỏi.'
+        ? `Đã nghe hết điểm này. Hỏi ${GNAME} điều bạn tò mò, rồi trả lời câu hỏi.`
         : 'Nghe không có chữ, như đang đứng cạnh hướng dẫn viên. Chưa rõ thì lùi lại hoặc chọn tốc độ "Chậm", "Rất chậm".';
     }
     const player = h(
       'section',
       { class: 'panel tr-player' },
-      h('div', { class: 'tr-row tr-between' }, h('div', { class: 'tr-guide' }, h('strong', null, 'Linh'), h('span', { class: 'vi' }, 'hướng dẫn viên'), wave), count),
+      h('div', { class: 'tr-row tr-between' }, h('div', { class: 'tr-guide' }, h('strong', null, GNAME), h('span', { class: 'vi' }, 'hướng dẫn viên'), wave), count),
       h('div', { class: 'tr-pbar' }, fill),
       playBtn,
       h(
@@ -314,7 +335,7 @@ export function mountTour(root: HTMLElement): () => void {
       clear(askOut);
       if (opts.heard) {
         askOut.append(h('div', { class: 'tr-heard' }, h('span', { class: 'vi' }, 'Bạn hỏi:'), ` “${opts.heard}”`));
-        if (opts.question === false) askOut.append(h('p', { class: 'tr-warn' }, 'Linh hiểu ý bạn, nhưng lần sau hãy nói thành câu hỏi, ví dụ câu mẫu bên dưới.'));
+        if (opts.question === false) askOut.append(h('p', { class: 'tr-warn' }, `${GNAME} hiểu ý bạn, nhưng lần sau hãy nói thành câu hỏi, ví dụ câu mẫu bên dưới.`));
         const gn = opts.grammar ? grammarNote(opts.grammar.grammar) : null;
         if (gn) askOut.append(gn);
         if (opts.grammar && (hasGrammarError(opts.grammar) || opts.question === false)) {
@@ -322,10 +343,10 @@ export function mountTour(root: HTMLElement): () => void {
         }
         if (r.xp > 0) askOut.append(h('div', { class: 'tr-ok' }, `+${r.xp} XP · tự hỏi được bằng giọng`));
       }
-      const ans = h('div', { class: 'tr-answer' }, h('span', { class: 'tr-host' }, 'Linh trả lời'));
+      const ans = h('div', { class: 'tr-answer' }, h('span', { class: 'tr-host' }, `${GNAME} trả lời`));
       for (const l of ask.a) {
         const p = h('p', { class: 'tr-text' });
-        fillPickable(p, l.en, { vi: l.vi, npcId: TOUR_GUIDE, scene: `tour:${tour.id}` });
+        fillPickable(p, l.en, { vi: l.vi, npcId: GUIDE, scene: `tour:${tour.id}` });
         const vi = h('p', { class: 'vi', style: { display: 'none' } }, l.vi);
         ans.append(p, vi);
       }
@@ -333,13 +354,13 @@ export function mountTour(root: HTMLElement): () => void {
         h(
           'div',
           { class: 'tr-row' },
-          h('button', { class: 'btn quiet tr-mini', onclick: () => void playList(ask.a.map((l) => ({ en: l.en, who: TOUR_GUIDE }))) }, '▶ Nghe lại'),
+          h('button', { class: 'btn quiet tr-mini', onclick: () => void playList(ask.a.map((l) => ({ en: l.en, who: GUIDE }))) }, '▶ Nghe lại'),
           h('button', { class: 'btn quiet tr-mini', onclick: () => ans.querySelectorAll<HTMLElement>('p.vi').forEach((e) => (e.style.display = e.style.display ? '' : 'none')) }, 'Dịch')
         )
       );
       askOut.append(ans);
       paintChips();
-      const seq = [...(opts.heard ? [] : [{ en: ask.q, who: TOUR_GUEST }]), ...ask.a.map((l) => ({ en: l.en, who: TOUR_GUIDE }))];
+      const seq = [...(opts.heard ? [] : [{ en: ask.q, who: TOUR_GUEST }]), ...ask.a.map((l) => ({ en: l.en, who: GUIDE }))];
       void playList(seq);
     }
 
@@ -361,14 +382,14 @@ export function mountTour(root: HTMLElement): () => void {
     paintChips();
 
     bar = answerBar({
-      label: '🎤 Tự hỏi Linh bằng giọng',
+      label: `🎤 Tự hỏi ${GNAME} bằng giọng`,
       onAnswer: (cands) => {
         const m = matchAsk(stop.asks, cands);
         if (!m) {
           clear(askOut);
           askOut.append(
             h('div', { class: 'tr-heard' }, h('span', { class: 'vi' }, 'Máy nghe được:'), ` “${cands[0] ?? ''}”`),
-            h('p', { class: 'tr-warn' }, 'Linh chưa hiểu bạn muốn hỏi gì. Hãy hỏi về một chi tiết ở điểm dừng này, hoặc nói một trong các câu gợi ý.')
+            h('p', { class: 'tr-warn' }, `${GNAME} chưa hiểu bạn muốn hỏi gì. Hãy hỏi về một chi tiết ở điểm dừng này, hoặc nói một trong các câu gợi ý.`)
           );
           SFX.play('pop');
           return;
@@ -401,7 +422,7 @@ export function mountTour(root: HTMLElement): () => void {
       transcript.append(h('div', { class: 'eyebrow' }, 'Lời thuyết minh'), h('p', { class: 'vi' }, 'Chạm một từ để xem nghĩa và ghi vào Sổ tay. Dòng có nhãn là chỗ chứa đáp án.'));
       stop.lines.forEach((l: TourLine, i) => {
         const text = h('p', { class: 'tr-text' });
-        fillPickable(text, l.en, { vi: l.vi, npcId: TOUR_GUIDE, scene: `tour:${tour.id}` });
+        fillPickable(text, l.en, { vi: l.vi, npcId: GUIDE, scene: `tour:${tour.id}` });
         const vi = h('p', { class: 'vi', style: { display: 'none' } }, l.vi);
         const tags = evidenceOf.get(i);
         const el = h(
@@ -494,7 +515,7 @@ export function mountTour(root: HTMLElement): () => void {
           const said = h('div', { class: 'tr-said' });
           for (const li of ev) {
             const p = h('p', { class: 'tr-text' });
-            fillPickable(p, stop.lines[li].en, { vi: stop.lines[li].vi, npcId: TOUR_GUIDE, scene: `tour:${tour.id}` });
+            fillPickable(p, stop.lines[li].en, { vi: stop.lines[li].vi, npcId: GUIDE, scene: `tour:${tour.id}` });
             said.append(p);
           }
           feedback.append(h('div', { class: 'tr-warn' }, `Đáp án đúng là ${LETTERS[q.answer]}.`), h('p', { class: 'tr-why' }, q.whyVi), said, h('button', { class: 'btn quiet', onclick: () => void playSpan(ev) }, '▶ Nghe câu có đáp án'));
@@ -573,14 +594,16 @@ export function mountTour(root: HTMLElement): () => void {
 
   /** Thẻ tổng kết: những câu dẫn tour đáng học của tour này */
   function endCard(tour: Tour): HTMLElement {
+    const GUIDE = guideOf(tour);
+    const GNAME = TOUR_GUIDES[GUIDE].name;
     const card = h(
       'div',
       { class: 'tr-end' },
       h('div', { class: 'eyebrow' }, 'Ngôn ngữ dẫn tour mang về'),
-      h('p', { class: 'vi' }, 'Những câu Linh dùng để dẫn khách. Bấm "Lưu câu" để ôn trong Sổ tay, dùng được khi bạn dẫn khách hoặc làm MC.')
+      h('p', { class: 'vi' }, `Những câu ${GNAME} dùng để dẫn khách. Bấm "Lưu câu" để ôn trong Sổ tay, dùng được khi bạn dẫn khách hoặc làm MC.`)
     );
     for (const p of tour.phrases) {
-      card.append(modelSentence(p.en, { vi: p.vi, npcId: TOUR_GUIDE, scene: `tour:${tour.id}` }, p.vi, () => void Voice.speak(p.en, { npcId: TOUR_GUIDE })));
+      card.append(modelSentence(p.en, { vi: p.vi, npcId: GUIDE, scene: `tour:${tour.id}` }, p.vi, () => void Voice.speak(p.en, { npcId: GUIDE })));
     }
     return card;
   }
