@@ -90,7 +90,8 @@ async function main() {
     } else if (v && typeof v === 'object') {
       if (seen.has(v)) return;
       seen.add(v);
-      Object.values(v).forEach(walk);
+      // Bỏ qua danh sách nguồn kiểm chứng (tên bài và link), không phải nội dung để học
+      for (const [k, x] of Object.entries(v)) if (k !== 'sources') walk(x);
     }
   };
   walk(mod);

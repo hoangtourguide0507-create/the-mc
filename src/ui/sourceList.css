@@ -1,0 +1,6 @@
+/* Khung "Nguồn kiểm chứng" ở cuối lời thoại Podcast và Đi tour */
+.src-box { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.src-box summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--ink); }
+.src-box ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.src-box li { font-size: 16px; line-height: 1.45; }
+.src-box a { color: var(--accent); overflow-wrap: anywhere; }

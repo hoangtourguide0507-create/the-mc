@@ -40,6 +40,12 @@ for (const ep of PODCASTS) {
     assert.ok(!/[“”‘’]/.test(l.en), `${at}: dùng dấu nháy thẳng trong câu tiếng Anh: ${l.en}`);
     assert.ok(l.en.length <= 330, `${at}: câu quá dài để nghe một hơi: ${l.en.slice(0, 60)}…`);
   }
+  // Quy tắc 2026-11-30: nội dung phải có nguồn kiểm chứng
+  assert.ok(Array.isArray(ep.sources) && ep.sources.length >= 2, `${at}: cần ít nhất 2 nguồn kiểm chứng`);
+  for (const src of ep.sources) {
+    assert.ok(src.title && src.title.trim(), `${at}: nguồn thiếu tên`);
+    assert.ok(/^https:\/\/[^\s]+\.[^\s]+/.test(src.url), `${at}: nguồn phải là link https: ${src.url}`);
+  }
   const words = P.wordCount(ep);
   totalWords += words;
   assert.ok(words >= 1120 && words <= 1400, `${at}: ${words} từ (cần 1120–1400 để dài 8–10 phút)`);

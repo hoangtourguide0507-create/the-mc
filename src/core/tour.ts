@@ -7,7 +7,7 @@
  */
 import { containsTokenSequence, normalizeText } from './evaluator';
 import { findGrammarIssues, grammarErrors, type GrammarIssue } from './grammar';
-import { POD_WPM, type PodLevel, type PodQuestion, type QuizSource } from './podcast';
+import { POD_WPM, type PodLevel, type PodQuestion, type PodSource, type QuizSource } from './podcast';
 
 /** Vai giọng: hướng dẫn viên và khách (người học khi bấm chọn câu hỏi gợi ý) */
 export const TOUR_GUIDE = 'linh';
@@ -50,6 +50,8 @@ export interface Tour {
   stops: TourStop[];
   /** Cụm câu dẫn tour đáng học, hiện ở thẻ tổng kết cuối tour */
   phrases: TourLine[];
+  /** Nguồn đã dùng để kiểm chứng nội dung tour (quy tắc 2026-11-30: chỉ thông tin có thật, truyền thuyết phải nói rõ) */
+  sources: PodSource[];
 }
 
 /* ---------- Độ dài ---------- */

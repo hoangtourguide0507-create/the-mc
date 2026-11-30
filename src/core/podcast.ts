@@ -45,6 +45,13 @@ export interface PodEpisode {
   hookVi: string;
   lines: PodLine[];
   questions: PodQuestion[];
+  /** Nguồn đã dùng để kiểm chứng nội dung tập (quy tắc 2026-11-30: chỉ thông tin có thật, đã kiểm chứng) */
+  sources: PodSource[];
+}
+
+export interface PodSource {
+  title: string;
+  url: string;
 }
 
 /** Thứ tối thiểu để chấm một bộ câu hỏi nghe hiểu: lời thoại và câu hỏi (tập podcast, điểm dừng của tour đều dùng được). */

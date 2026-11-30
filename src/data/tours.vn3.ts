@@ -95,7 +95,7 @@ export const TOURS_VN3: Tour[] = [
         ],
         asks: [
           ask('How old is the cave?', 'Hang bao nhiêu tuổi?', [['how'], ['old', 'age', 'long ago']],
-            g('The rock itself is hundreds of millions of years old. The cave was carved much later, when sea levels went up and down many times.', 'Bản thân đá đã hàng trăm triệu năm tuổi. Hang được tạo ra muộn hơn nhiều, khi mực nước biển lên xuống nhiều lần.'),
+            g("The rock itself is hundreds of millions of years old. The cave was carved much later, when sea levels went up and down many times. The shapes inside grow incredibly slowly, often less than a centimetre in a hundred years. So please do not touch them.", "Bản thân lớp đá đã hàng trăm triệu năm tuổi. Hang được tạo ra muộn hơn nhiều, khi mực nước biển lên xuống nhiều lần. Các khối thạch nhũ bên trong lớn cực kỳ chậm, thường chưa tới một xăng-ti-mét trong một trăm năm. Nên bạn đừng chạm vào nhé."),
             g('The shapes inside grow incredibly slowly, maybe one centimetre in a hundred years. So please do not touch them.', 'Những nhũ đá bên trong lớn lên cực kỳ chậm, có khi một xăng-ti-mét trong một trăm năm. Nên bạn đừng chạm vào nhé.')),
           ask('Why is the cave called Surprise Cave?', 'Sao hang lại tên là Sửng Sốt?', [['why'], ['surprise', 'name', 'called']],
             g('Because of the feeling when you walk in. The entrance is small and low, and then suddenly you are in a huge hall.', 'Vì cảm giác khi bạn bước vào. Cửa hang nhỏ và thấp, rồi đột nhiên bạn đứng giữa một gian sảnh khổng lồ.'),
@@ -177,7 +177,7 @@ export const TOURS_VN3: Tour[] = [
           g("Look at this worker at her table. She's opening a live oyster, just a little, with a special tool, like a tiny pair of pliers.", "Nhìn chị công nhân bên bàn kia. Chị đang hé mở một con trai sống, chỉ một chút, bằng một dụng cụ đặc biệt, như một chiếc kìm tí hon."),
           g("Now, very carefully, she puts a small round bead inside, together with a tiny piece of tissue from another oyster. It takes only a few seconds, but her hands must be very steady.", "Giờ, thật cẩn thận, chị đặt một hạt nhân tròn nhỏ vào bên trong, cùng một mẩu mô nhỏ xíu từ một con trai khác. Chỉ mất vài giây, nhưng tay chị phải rất vững."),
           g("Then the oyster goes back into the sea. To protect itself, it covers the bead with layer after layer of a shiny material called nacre, or mother-of-pearl.", "Rồi con trai được thả lại xuống biển. Để tự bảo vệ, nó phủ lên hạt nhân lớp này đến lớp khác một chất óng ánh gọi là xà cừ."),
-          g("How long does that take? Usually two or three years. And during that time, the workers lift the baskets and clean the shells by hand, again and again.", "Mất bao lâu ư? Thường là hai đến ba năm. Và trong thời gian đó, công nhân nhấc giỏ lên và chùi vỏ bằng tay, hết lần này đến lần khác."),
+          g("How long does that take? Often two or three years. And during that time, the workers lift the baskets and clean the shells by hand, again and again.", "Mất bao lâu? Thường là hai hoặc ba năm. Và trong thời gian đó, công nhân nhấc giỏ lên và làm sạch vỏ bằng tay, hết lần này tới lần khác."),
           g("And not every oyster makes a beautiful pearl. Some die, some push the bead out, and some make pearls with strange shapes. Only a few become perfect.", "Và không phải con trai nào cũng cho ngọc đẹp. Có con chết, có con đẩy hạt nhân ra, có con tạo ngọc méo mó. Chỉ một số ít trở nên hoàn hảo."),
           g("Now watch. She's opening an oyster that has been in the water for three years. And there it is, a round, shining pearl, sitting in the middle of the shell like a little moon.", "Giờ hãy xem. Chị đang mở một con trai đã ở dưới nước ba năm. Và nó đây, một viên ngọc tròn, sáng lấp lánh, nằm giữa vỏ như một vầng trăng nhỏ."),
           g("Look at the colour. It isn't just white. Hold it in the light, and you can see pink, silver and even a little green, depending on the angle.", "Nhìn màu sắc xem. Không chỉ là màu trắng. Đưa ra ánh sáng, bạn sẽ thấy hồng, bạc, thậm chí chút xanh lục, tuỳ theo góc nhìn."),
@@ -194,7 +194,7 @@ export const TOURS_VN3: Tour[] = [
         ],
         quiz: [
           { q: "What does the oyster cover the bead with?", qVi: "Con trai phủ lên hạt nhân bằng gì?", options: ["Sand", "Mother-of-pearl", "Salt", "Seaweed"], answer: 1, find: "called nacre", whyVi: "Để tự bảo vệ, con trai phủ lên hạt nhân lớp này đến lớp khác chất xà cừ." },
-          { q: "How long does it usually take to grow a pearl?", qVi: "Thường mất bao lâu để nuôi một viên ngọc?", options: ["A few weeks", "About six months", "Two or three years", "Ten years"], answer: 2, find: "Usually two or three years", whyVi: "Thường hai đến ba năm, trong thời gian đó công nhân chùi vỏ bằng tay." },
+          { q: "How long does it usually take to grow a pearl?", qVi: "Thường mất bao lâu để nuôi một viên ngọc?", options: ["A few weeks", "About six months", "Two or three years", "Ten years"], answer: 2, find: "Often two or three years", whyVi: "Thường hai đến ba năm, trong thời gian đó công nhân chùi vỏ bằng tay." },
         ],
       },
       {
@@ -236,6 +236,15 @@ export const TOURS_VN3: Tour[] = [
       g('I strongly recommend the climb.', 'Tôi rất khuyên bạn leo.'),
       g('Please be back at the pier when you hear the boat horn.', 'Khi nghe còi tàu, bạn quay lại cầu tàu nhé.'),
       g('Thank you for spending this day on the bay with me.', 'Cảm ơn bạn đã dành ngày hôm nay trên vịnh cùng tôi.'),
+    ],
+    sources: [
+      { title: "UNESCO: Ha Long Bay (1994)", url: "https://whc.unesco.org/en/list/672" },
+      { title: "Wikipedia: Hạ Long Bay (1,969 islands, legend of the descending dragon, Sửng Sốt Cave, floating villages)", url: "https://en.wikipedia.org/wiki/H%E1%BA%A1_Long_Bay" },
+      { title: "Vietnam Tourism: Ti Top among Lonely Planet's 100 most incredible beaches (2024), Titov and Ho Chi Minh in January 1962", url: "https://vietnamtourism.vn/en/index.php/news/items/17973" },
+      { title: "Thế giới và Việt Nam: Ti Top renamed on 22 January 1962", url: "https://en.baoquocte.vn/ti-top-beach-is-one-of-100-best-beaches-in-the-world-259745.html" },
+      { title: "Vietnam Tourism: Ti Top island, Titov monument erected in 2015", url: "https://www.vietnamtourism.com/en/ti-top-island-the-climb-to-ha-long-bay-s-viewpoint" },
+      { title: "Wikipedia: Gherman Titov (second person to orbit the Earth)", url: "https://en.wikipedia.org/wiki/Gherman_Titov" },
+      { title: "Wikipedia: Cultured pearl (bead and tissue graft, nacre)", url: "https://en.wikipedia.org/wiki/Cultured_pearl" },
     ],
   },
 
@@ -292,8 +301,8 @@ export const TOURS_VN3: Tour[] = [
           g('Look for the river on the old map, and try to find where we are standing now. The city has grown enormously since then.', 'Bạn tìm con sông trên tấm bản đồ cũ, và thử xem chúng ta đang đứng ở đâu. Thành phố đã lớn lên khổng lồ từ đó đến nay.'),
           g('Along the sides, there are old wooden telephone booths. Today, they are used as ATMs and small counters.', 'Dọc hai bên là những buồng điện thoại gỗ cũ. Ngày nay chúng được dùng làm máy rút tiền và quầy nhỏ.'),
           g('For many years, a man named Duong Van Ngo sat at a small table in this hall. He was known as the last public letter writer in Vietnam.', 'Nhiều năm liền, một người đàn ông tên Dương Văn Ngộ ngồi bên một chiếc bàn nhỏ trong sảnh này. Ông được biết đến là người viết thư thuê cuối cùng ở Việt Nam.'),
-          g("At the end of the hall, under a big portrait, there's a counter where you can buy stamps for collectors. Some are very old, with pictures of birds, flowers and boats.", "Cuối sảnh, dưới một bức chân dung lớn, có một quầy bán tem cho người sưu tập. Có những con tem rất cũ, in hình chim, hoa và thuyền."),
           g('People who could not write in French or English brought him their letters, and he wrote or translated them by hand. He worked here from 1990 until 2021.', 'Những người không biết viết tiếng Pháp hay tiếng Anh mang thư đến nhờ ông, và ông viết hoặc dịch bằng tay. Ông làm việc ở đây từ năm 1990 đến năm 2021.'),
+          g("At the end of the hall, under a big portrait, there's a counter where you can buy stamps for collectors. Some are very old, with pictures of birds, flowers and boats.", "Cuối sảnh, dưới một bức chân dung lớn, có một quầy bán tem cho người sưu tập. Có những con tem rất cũ, in hình chim, hoa và thuyền."),
         ],
         asks: [
           ask('Can I send a postcard from here?', 'Tôi gửi bưu thiếp từ đây được không?', [['can', 'could', 'how'], ['send', 'post', 'mail'], ['postcard', 'postcards', 'letter', 'card']],
@@ -381,7 +390,7 @@ export const TOURS_VN3: Tour[] = [
           g('Try a glass of che. It is a sweet dessert with beans, jelly, coconut milk and crushed ice. Every glass is like a small rainbow.', 'Thử một ly chè đi. Đó là món tráng miệng ngọt có đậu, thạch, nước cốt dừa và đá bào. Mỗi ly như một cầu vồng nhỏ.'),
           g("Now, an important tip. In this market, most prices are not fixed. You are expected to bargain, but always with a smile.", 'Giờ là một mẹo quan trọng. Ở chợ này, hầu hết giá không cố định. Người ta mong bạn trả giá, nhưng luôn kèm nụ cười.'),
           g('Ask for the price, offer a little more than half, and then meet somewhere in the middle. If you cannot agree, say thank you and walk away politely.', 'Hỏi giá, trả hơn một nửa một chút, rồi gặp nhau ở khoảng giữa. Nếu không thoả thuận được, cảm ơn và lịch sự rời đi.'),
-          g("Look at the clock tower once more as we leave. It has four faces, one on each side, so people coming from any direction could check the time.", "Nhìn lại tháp đồng hồ một lần nữa khi ta rời đi. Nó có bốn mặt, mỗi mặt một phía, để người đến từ hướng nào cũng xem được giờ."),
+          g("Look at the clock tower once more as we leave. For more than a hundred years, it has been the picture that people take home from Saigon.", "Bạn ngắm tháp đồng hồ thêm lần nữa khi ta ra về. Suốt hơn một trăm năm, đó là hình ảnh người ta mang về từ Sài Gòn."),
           g('Sometimes the seller will call you back with a better price. That is part of the game. Have fun with it.', 'Đôi khi người bán sẽ gọi bạn lại với giá tốt hơn. Đó là một phần của cuộc chơi. Cứ vui vẻ thôi.'),
         ],
         asks: [
@@ -466,6 +475,16 @@ export const TOURS_VN3: Tour[] = [
       g('Stay close, because it is crowded and the walkways are narrow.', 'Đi sát tôi, vì đông người và lối đi hẹp.'),
       g('Now, an important tip.', 'Giờ là một mẹo quan trọng.'),
       g('Thank you so much for walking with me today.', 'Cảm ơn bạn rất nhiều vì đã đi cùng tôi hôm nay.'),
+    ],
+    sources: [
+      { title: "Wikipedia: Notre-Dame Cathedral Basilica of Saigon (1863 to 1880, bricks from Toulouse, tiles from Marseille, statue 1959)", url: "https://en.wikipedia.org/wiki/Notre-Dame_Cathedral_Basilica_of_Saigon" },
+      { title: "Wikipedia: Saigon Central Post Office (1886 to 1891, Alfred Foulhoux, maps, Dương Văn Ngộ 1990 to 2021)", url: "https://en.wikipedia.org/wiki/Saigon_Central_Post_Office" },
+      { title: "Al Jazeera: Vietnam's last public letter writer (2019)", url: "https://www.aljazeera.com/features/2019/3/21/vietnams-last-public-letter-writer-a-witness-of-saigon" },
+      { title: "Wikipedia: Independence Palace (1966, Ngô Viết Thụ, 30 April 1975)", url: "https://en.wikipedia.org/wiki/Independence_Palace" },
+      { title: "Wikipedia: Bến Thành Market (1914)", url: "https://en.wikipedia.org/wiki/B%E1%BA%BFn_Th%C3%A0nh_Market" },
+      { title: "Wikipedia: Saigon Opera House (1900)", url: "https://en.wikipedia.org/wiki/Saigon_Opera_House" },
+      { title: "Wikipedia: Nguyễn Huệ Boulevard (walking street, City Hall)", url: "https://en.wikipedia.org/wiki/Nguy%E1%BB%85n_Hu%E1%BB%87_Boulevard" },
+      { title: "Wikipedia: Landmark 81 (461 m, tallest building in Vietnam)", url: "https://en.wikipedia.org/wiki/Landmark_81" },
     ],
   },
 ];

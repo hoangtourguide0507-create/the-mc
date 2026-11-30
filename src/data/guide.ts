@@ -313,6 +313,7 @@ export const GUIDE: GuideEntry[] = [
       'Bấm "Nghe tập này". Không có chữ: chưa rõ thì bấm "Lùi lại" hoặc "Lặp câu".',
       'Nghe xong, trả lời 10 câu hỏi. Chọn sai thì máy phát lại đúng đoạn có đáp án để bạn chọn lại.',
       'Xong thì đọc lời thoại, chạm vào từ hay để ghi Sổ tay, bấm "Dịch" ở câu chưa hiểu.',
+      'Cuối lời thoại có mục "Nguồn kiểm chứng": mọi chi tiết đều là thông tin có thật, đối chiếu với các nguồn đó. Chuyện truyền thuyết hay lời đồn thì người dẫn nói rõ ("legend says", "people say").',
     ],
     scoring: [
       'Đúng ngay lần đầu: 2 điểm. Đúng sau khi nghe lại: 1 điểm. Sai lần hai: máy hiện đáp án, 0 điểm.',
@@ -324,7 +325,7 @@ export const GUIDE: GuideEntry[] = [
       'Chép lại các câu tả cảnh hay (ánh sáng, âm thanh, mùi) để dùng khi dẫn tiệc cưới hay sự kiện theo chủ đề.',
     ],
     target: { tab: 'listen', section: 'podcast' },
-    keys: 'podcast du lich nghe hieu trung quoc dia danh ta canh hidden corners',
+    keys: 'podcast du lich nghe hieu trung quoc dia danh ta canh hidden corners nguon kiem chung truyen thuyet',
   },
   {
     id: 'tour',
@@ -338,6 +339,7 @@ export const GUIDE: GuideEntry[] = [
       'Ở mục "Hỏi hướng dẫn viên", chạm một câu hỏi để nghe khách hỏi và Linh trả lời.',
       'Hoặc bấm "Tự hỏi Linh bằng giọng" và tự đặt câu hỏi bằng tiếng Anh. Máy nhận ra ý thì Linh trả lời, kèm câu hỏi mẫu để bạn so.',
       'Trả lời 2–3 câu hỏi nghe hiểu của điểm dừng, rồi bấm "Đi tiếp" sang điểm sau.',
+      'Cuối lời thuyết minh có mục "Nguồn kiểm chứng" của cả tour. Chuyện truyền thuyết hay lời đồn thì Linh nói rõ ("the story goes", "legend says").',
     ],
     scoring: [
       'Câu hỏi nghe hiểu chấm như Podcast: đúng ngay 2 điểm, đúng sau khi nghe lại đoạn có đáp án 1 điểm, sai lần hai 0 điểm.',
@@ -349,7 +351,7 @@ export const GUIDE: GuideEntry[] = [
       'Để ý cách Linh dẫn khách: "Look up.", "Mind your head.", "Take your time." Đây là những câu bạn dùng được ngay khi dẫn đoàn hay dẫn sự kiện.',
     ],
     target: { tab: 'listen', section: 'tour' },
-    keys: 'di tour huong dan vien du lich viet nam ho guom van mieu hoi an hue ha long sai gon hoi dap ban do',
+    keys: 'di tour huong dan vien du lich viet nam ho guom van mieu hoi an hue ha long sai gon hoi dap ban do nguon kiem chung',
   },
   {
     id: 'register',

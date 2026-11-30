@@ -35,6 +35,12 @@ for (const t of TOURS) {
   assert.ok(mins >= 14 && mins <= 16.5, `${at}: ước tính ${mins.toFixed(1)} phút (cần 14–16,5)`);
   assert.ok(t.phrases.length >= 5 && t.phrases.length <= 8, `${at}: cần 5–8 cụm dẫn tour`);
   for (const p of t.phrases) assert.ok(p.en.trim() && p.vi.trim(), `${at}: cụm thiếu chữ`);
+  // Quy tắc 2026-11-30: nội dung phải có nguồn kiểm chứng
+  assert.ok(Array.isArray(t.sources) && t.sources.length >= 2, `${at}: cần ít nhất 2 nguồn kiểm chứng`);
+  for (const src of t.sources) {
+    assert.ok(src.title && src.title.trim(), `${at}: nguồn thiếu tên`);
+    assert.ok(/^https:\/\/[^\s]+\.[^\s]+/.test(src.url), `${at}: nguồn phải là link https: ${src.url}`);
+  }
 
   const stopIds = new Set();
   for (const s of t.stops) {

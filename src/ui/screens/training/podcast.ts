@@ -28,6 +28,7 @@ import { PODCASTS } from '../../../data/podcasts';
 import { append, clear, h } from '../../dom';
 import { closeWordSheet, fillPickable } from '../../wordpick';
 import { speedPicker } from '../../speedPicker';
+import { sourceList } from '../../sourceList';
 
 const BEST_KEY = 'mclife.podcast.best';
 
@@ -279,6 +280,7 @@ export function mountPodcast(root: HTMLElement): () => void {
         lineEls.push(el);
         transcript.append(el);
       });
+      transcript.append(sourceList(ep.sources));
     }
 
     const peekBtn = h(

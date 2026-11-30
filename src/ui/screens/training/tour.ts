@@ -41,6 +41,7 @@ import { answerBar, type AnswerBar } from '../../answer';
 import { append, clear, h } from '../../dom';
 import { grammarNote } from '../../grammarNote';
 import { closeWordSheet, fillPickable, modelSentence } from '../../wordpick';
+import { sourceList } from '../../sourceList';
 import { speedPicker } from '../../speedPicker';
 
 const PROGRESS_KEY = 'mclife.tour.progress';
@@ -423,6 +424,7 @@ export function mountTour(root: HTMLElement): () => void {
         lineEls.push(el);
         transcript.append(el);
       });
+      transcript.append(sourceList(tour.sources));
     }
     const peekBtn = h(
       'button',
