@@ -1,13 +1,4 @@
-import {
-  LookConfig,
-  NpcData,
-  SceneData,
-  ScheduleSlot,
-  ShopItem,
-  StreetTalkItem,
-  TurnData,
-  WorldLocation,
-} from '../types/game';
+import type { NpcData, SceneData, ShopItem, StreetTalkItem, TurnData } from '../types/game';
 import { STREET_TALK_EXTRA } from './streetTalkExtra';
 import { STREET_TALK_EXTRA_2 } from './streetTalkExtra2';
 import { STREET_TALK_EXTRA_3 } from './streetTalkExtra3';
@@ -23,49 +14,9 @@ import { SHOW_GENERATORS } from './showGen';
 import { SCENARIOS, type Scenario } from './scenarios';
 import { EVENT_NPCS, EVENT_SCENES } from './events';
 
-export const APP_VERSION = '2026.11.08-3d2';
-
 export const GIG_ORDER = ['backstage', 'wedding', 'beach', 'gala', 'interview'] as const;
-export const DAILY_ID = 'coffee';
-
-export const SCHEDULE: Record<string, ScheduleSlot> = {
-  coffee: { type: 'daily', open: 420, close: 660 }, // 07:00 - 11:00
-  market: { type: 'daily', open: 480, close: 1260 }, // 08:00 - 21:00
-  backstage: { type: 'show', start: 900 }, // 15:00
-  beach: { type: 'show', start: 1050 }, // 17:30
-  wedding: { type: 'show', start: 1110 }, // 18:30
-  gala: { type: 'show', start: 1140 }, // 19:00
-  interview: { type: 'show', start: 1200 }, // 20:00
-};
-
+/** Món đồ của cửa hàng bản cũ: không mua được nữa, nhưng bản lưu cũ còn giữ và vẫn được tính thưởng (`bonusOf`). */
 export const SHOP: ShopItem[] = [
-  {
-    id: 'icecoffee',
-    name: 'Cà phê sữa đá',
-    sub: 'Tỉnh táo tức thì trước giờ lên sân khấu',
-    type: 'consumable',
-    price: 15,
-    icon: '🧋',
-    energy: 20,
-  },
-  {
-    id: 'pho',
-    name: 'Tô phở bò tái',
-    sub: 'Ấm bụng, nạp năng lượng bền bỉ cả buổi',
-    type: 'consumable',
-    price: 35,
-    icon: '🍜',
-    energy: 45,
-  },
-  {
-    id: 'spa',
-    name: 'Massage cổ vai gáy',
-    sub: 'Phục hồi 100% năng lượng sau lịch chạy show',
-    type: 'consumable',
-    price: 90,
-    icon: '💆‍♀️',
-    energy: 100,
-  },
   {
     id: 'goldmic',
     name: 'Micro Vàng',
@@ -94,41 +45,6 @@ export const SHOP: ShopItem[] = [
     bonus: { xp: 0.2, inear: true },
   },
 ];
-
-/**
- * Mô hình VRM anime (tạo bằng VRoid Studio) cho từng nhân vật.
- * Đặt file vào public/vrm/ rồi điền đường dẫn, ví dụ: mc: 'vrm/mc.vrm', emma: 'vrm/emma.vrm'.
- * Để trống = dùng nhân vật anime chibi dựng bằng code.
- */
-export const VRM_MODELS: Record<string, string> = {
-  mc: 'vrm/mc.vrm',
-  // leo: 'vrm/leo.vrm',
-  // alex: 'vrm/alex.vrm',
-  // emma: 'vrm/emma.vrm',
-  // liam: 'vrm/liam.vrm',
-  // victoria: 'vrm/victoria.vrm',
-  // sam: 'vrm/sam.vrm',
-  // tom: 'vrm/tom.vrm',
-  // ivy: 'vrm/ivy.vrm',
-  // david: 'vrm/david.vrm',
-};
-
-export function getPlayerLook(items: Record<string, boolean>): LookConfig {
-  return {
-    vrmUrl: VRM_MODELS.mc || undefined,
-    skin: '#FAD2B8',
-    hair: '#231829',
-    eye: '#2A1E3F',
-    cloth: items.gown ? '#9E1946' : '#1E2952',
-    accent: items.gown ? '#FBBF24' : '#38BDF8',
-    lip: '#E15B7E',
-    hairStyle: 'swoop',
-    outfit: items.gown ? 'velvet' : 'tux',
-    acc: items.inear ? ['inear', 'earrings'] : ['earrings'],
-    lashes: true,
-    propArt: items.goldmic ? 'goldmic' : 'mic',
-  };
-}
 
 export const NPCS: Record<string, NpcData> = {
   leo: {
@@ -367,145 +283,7 @@ export const NPCS: Record<string, NpcData> = {
   },
 };
 
-// Gắn mô hình VRM (nếu có) cho NPC
-for (const [id, npc] of Object.entries(NPCS)) {
-  if (VRM_MODELS[id]) npc.look = { ...npc.look, vrmUrl: VRM_MODELS[id] };
-  if (npc.coupleLooks) {
-    if (VRM_MODELS.emma) npc.coupleLooks.emma = { ...npc.coupleLooks.emma, vrmUrl: VRM_MODELS.emma };
-    if (VRM_MODELS.liam) npc.coupleLooks.liam = { ...npc.coupleLooks.liam, vrmUrl: VRM_MODELS.liam };
-  }
-}
-
-export const WORLD_LOCS: Record<string, WorldLocation> = {
-  home: {
-    id: 'home',
-    name: 'Nhà MC Thiên Ân',
-    icon: '🏠',
-    at: [7, 7],
-    district: 'center',
-    doorFace: 'front-left',
-    doorTile: [8, 10],
-    scenes: [],
-    color: '#6366F1',
-    neonColor: '#FF4FD8',
-    roofColor: '#4338CA',
-  },
-  cafe: {
-    id: 'cafe',
-    name: 'Quán Cà Phê',
-    icon: '☕',
-    at: [6, 0],
-    district: 'center',
-    doorFace: 'front-left',
-    doorTile: [7, 3],
-    scenes: ['coffee'],
-    color: '#D97706',
-    neonColor: '#FBBF24',
-    roofColor: '#92400E',
-  },
-  market: {
-    id: 'market',
-    name: 'Siêu Thị FreshMart',
-    icon: '🛒',
-    at: [0, 13],
-    district: 'center',
-    doorFace: 'front-right',
-    doorTile: [3, 14],
-    scenes: ['market'],
-    color: '#10B981',
-    neonColor: '#7CFF6B',
-    roofColor: '#047857',
-  },
-  theater: {
-    id: 'theater',
-    name: 'Nhà Hát Thành Phố',
-    icon: '🎭',
-    at: [9, 0],
-    district: 'center',
-    doorFace: 'front-left',
-    doorTile: [10, 3],
-    scenes: ['backstage'],
-    color: '#8B5CF6',
-    neonColor: '#C084FC',
-    roofColor: '#5B21B6',
-  },
-  wedding: {
-    id: 'wedding',
-    name: 'Sảnh Tiệc Cưới Hoàng Gia',
-    icon: '💍',
-    at: [16, 14],
-    district: 'night',
-    doorFace: 'front-left',
-    doorTile: [17, 17],
-    scenes: ['wedding'],
-    color: '#F43F5E',
-    neonColor: '#FF4FD8',
-    roofColor: '#BE123C',
-  },
-  hotel: {
-    id: 'hotel',
-    name: 'Khách Sạn VIP Gala',
-    icon: '🥂',
-    at: [16, 7],
-    district: 'night',
-    doorFace: 'front-left',
-    doorTile: [17, 10],
-    scenes: ['gala'],
-    color: '#EAB308',
-    neonColor: '#FDE047',
-    roofColor: '#A16207',
-  },
-  beach: {
-    id: 'beach',
-    name: 'Bãi Biển Hoàng Hôn',
-    icon: '🏖️',
-    at: [16, 22],
-    district: 'coast',
-    doorFace: 'front-right',
-    doorTile: [19, 23],
-    scenes: ['beach'],
-    color: '#06B6D4',
-    neonColor: '#22D3EE',
-    roofColor: '#0E7490',
-  },
-  tv: {
-    id: 'tv',
-    name: 'Đài Truyền Hình',
-    icon: '📺',
-    at: [15, 0],
-    district: 'night',
-    doorFace: 'front-left',
-    doorTile: [16, 3],
-    scenes: ['interview'],
-    color: '#3B82F6',
-    neonColor: '#22D3EE',
-    roofColor: '#1D4ED8',
-  },
-};
-
-export const PASSER_LOOKS: LookConfig[] = [
-  { skin: '#FAD2B8', hair: '#2A1E3F', cloth: '#EC4899', hairStyle: 'long', outfit: 'blouse', lashes: true },
-  { skin: '#E8B490', hair: '#4A3222', cloth: '#3B82F6', hairStyle: 'crew', outfit: 'hoodie' },
-  { skin: '#FCE0CE', hair: '#D97706', cloth: '#10B981', hairStyle: 'updo', outfit: 'jacket', lashes: true },
-  { skin: '#D9A17C', hair: '#18181B', cloth: '#8B5CF6', hairStyle: 'curly', outfit: 'crew', acc: ['glasses'] },
-  { skin: '#F5CBA7', hair: '#7C2D12', cloth: '#F59E0B', hairStyle: 'side', outfit: 'suit' },
-  { skin: '#F2C19E', hair: '#1E293B', cloth: '#06B6D4', hairStyle: 'swoop', outfit: 'blouse', lashes: true },
-  { skin: '#EBC19D', hair: '#3B281E', cloth: '#EF4444', hairStyle: 'beanie', hat: '#EF4444', outfit: 'hoodie' },
-  { skin: '#F8D5C2', hair: '#9A3412', cloth: '#6366F1', hairStyle: 'long', outfit: 'velvet', lashes: true },
-];
-
 export const WM_NAMES = ['Mia', 'Noah', 'Chloe', 'Ethan', 'Sophia', 'Lucas', 'Zoe', 'Mason', 'Lily', 'Oliver', 'Ava', 'Leo'];
-
-export const BLESSINGS = [
-  'eternal love',
-  'endless laughter',
-  'a lifetime of happiness',
-  'unbreakable bond',
-  'warmth and harmony',
-  'sweet memories',
-  'joyful adventures',
-  'forever and always',
-];
 
 export const STARTER = [
   {
@@ -538,14 +316,6 @@ export const STARTER = [
     vi: 'Không để quý vị chờ lâu hơn nữa, hãy cùng chào đón diễn giả chính lên sân khấu!',
     cat: 'Cơ bản',
   },
-];
-
-export const TIPS = [
-  '💡 Nhấn mạnh vào các động từ và tính từ cảm xúc (warm, thrilled, honored) để giọng dẫn truyền cảm hơn!',
-  '🎧 Không bấm "Hiện chữ" ở lượt đầu giúp bạn nhận gấp đôi (×2) điểm Listening XP!',
-  '⏰ Các show mở cửa trước 60 phút. Đến trễ quá 5 phút sẽ bị trừ cát-xê 1,2% mỗi phút!',
-  '🎙️ Mua Tai nghe In-ear ở Cửa hàng giúp bạn xem chữ ở lượt Quiz mà không bị giới hạn 2 sao.',
-  '☕ Hai hoạt động Daily (Cà phê sáng & Siêu thị) hoàn toàn miễn phí và giúp hồi lại Năng lượng!',
 ];
 
 const rawScenes: Record<string, SceneData> = {

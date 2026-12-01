@@ -167,10 +167,6 @@ button:disabled { cursor: default; opacity: 0.45; }
 .pill.warn { background: var(--bad-bg); color: var(--bad-ink); }
 .who { font-size: 13px; color: var(--muted); }
 .who b { color: var(--ink); font-weight: 600; }
-.hidden-line {
-  min-height: 56px; width: 100%; border: 1px dashed var(--line); border-radius: 14px; background: var(--panel-2);
-  display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--muted); font-size: 14.5px;
-}
 .wave { display: flex; align-items: center; gap: 3px; height: 22px; }
 .wave i { width: 3px; height: 8px; border-radius: 2px; background: var(--accent); opacity: 0.5; }
 .wave.on i { animation: wave 0.9s ease-in-out infinite; opacity: 1; }

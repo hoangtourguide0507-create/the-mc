@@ -7,7 +7,7 @@
  * riêng (không nằm trong tiến độ học).
  */
 import './guide.css';
-import { GUIDE, GUIDE_BY_ID, GUIDE_GROUPS, isStrongMatch, searchGuide, type GuideEntry, type GuideTab } from '../data/guide';
+import { GUIDE_BY_ID, GUIDE_GROUPS, isStrongMatch, searchGuide, type GuideEntry, type GuideTab } from '../data/guide';
 import { clear, h } from './dom';
 
 const SEEN_KEY = 'mclife.guide.seen';
@@ -182,5 +182,3 @@ export function helpStrip(id: string): HTMLElement | null {
   return box;
 }
 
-/** Số bài hướng dẫn, để hiện trên nút mở. */
-export const GUIDE_COUNT = GUIDE.length;

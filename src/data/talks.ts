@@ -442,8 +442,4 @@ const BASE_TALKS: Talk[] = [
   },
 ];
 
-export function talkById(id: string): Talk | undefined {
-  return TALKS.find((t) => t.id === id);
-}
-
 export const TALKS: Talk[] = [...BASE_TALKS, ...TALKS_MORE_1, ...TALKS_MORE_2, ...TALKS_MORE_3];

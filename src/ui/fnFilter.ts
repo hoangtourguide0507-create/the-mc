@@ -8,10 +8,6 @@ import { h } from './dom';
 
 let picked = 'all';
 
-export function pickedFn(): string {
-  return picked;
-}
-
 /** Lọc danh sách theo chức năng đang chọn; chức năng đang chọn không có bài nào thì coi như "Tất cả". */
 export function byFn<T extends { fn?: string }>(items: T[]): T[] {
   if (picked === 'all' || !items.some((i) => i.fn === picked)) return items;

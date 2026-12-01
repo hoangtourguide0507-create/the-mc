@@ -108,4 +108,3 @@ export const REGISTER_SETS: InterpSet[] = [
   },
 ];
 
-export const REGISTER_BY_ID: Record<string, InterpSet> = Object.fromEntries(REGISTER_SETS.map((s) => [s.id, s]));

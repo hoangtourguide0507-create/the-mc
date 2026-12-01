@@ -52,6 +52,7 @@ export function mountTalk(root: HTMLElement): () => void {
     cleanupView?.();
     cleanupView = null;
     Voice.stop();
+    closeWordSheet();
     clear(box);
     view();
   };
@@ -322,6 +323,7 @@ export function mountTalk(root: HTMLElement): () => void {
     disposed = true;
     cleanupView?.();
     Voice.stop();
+    closeWordSheet();
     box.remove();
   };
 }

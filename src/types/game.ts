@@ -1,8 +1,5 @@
-export type ViewName = 'welcome' | 'hub' | 'world' | 'stage';
-
 export type DayPeriod = 'morning' | 'afternoon' | 'evening' | 'night';
 
-export type NpcMood = 'idle' | 'listening' | 'happy' | 'confused';
 export type VisemeType = 'a' | 'e' | 'o' | 'm' | 'rest';
 
 export type HairStyle = 'side' | 'swoop' | 'crew' | 'curly' | 'long' | 'updo' | 'veil' | 'beanie';
@@ -27,8 +24,6 @@ export interface LookConfig {
   lashes?: boolean;
   propArt?: PropArtType;
   prop?: string;
-  glbUrl?: string; // Optional external .glb model override
-  vrmUrl?: string; // Mô hình VRM anime (VRoid Studio), ví dụ 'vrm/mc.vrm' trong thư mục public/
 }
 
 export interface VoiceConfig {
@@ -125,21 +120,6 @@ export interface SceneData {
   turns: TurnData[];
 }
 
-export interface ScheduleSlot {
-  type: 'daily' | 'show';
-  open?: number;
-  close?: number;
-  start?: number;
-}
-
-export type SceneTimeState = 'open' | 'closed' | 'early' | 'late' | 'missed' | 'done';
-
-export interface SceneStatusResult {
-  state: SceneTimeState;
-  minutesLate: number;
-  label: string;
-}
-
 export interface WeakWord {
   key: string;
   word: string;
@@ -186,8 +166,6 @@ export interface QuestState {
 
 export interface GameState {
   v: number;
-  energy: number;
-  maxEnergy: number;
   charisma: {
     lv: number;
     pts: number;
@@ -198,18 +176,15 @@ export interface GameState {
     n: number;
   };
   xp: number;
-  cash: number;
   day: number;
   dayDate: string;
-  clock: number;
-  loc: string;
   doneToday: Record<string, boolean>;
-  dayFresh: boolean;
   streak: {
     count: number;
     best: number;
     last: string;
   };
+  /** Món đồ đã mua ở bản cũ (còn tính thưởng). */
   items: Record<string, boolean>;
   gigsDone: Record<string, number>;
   stats: {
@@ -221,9 +196,6 @@ export interface GameState {
   learned: string[];
   weak: WeakWord[];
   quests: QuestState;
-  /** Hướng dẫn chỉ điểm ngày đầu: bước đã xác nhận và cờ đã tắt hướng dẫn. */
-  tour: { acked: Record<string, boolean>; skipped: boolean };
-  muted: boolean;
   voiceURI: string | null;
   /** Bắt lỗi phát âm: số lần thử/đạt từng bài và các bài vừa luyện (để không lặp lại ngay) */
   pron: {
@@ -246,52 +218,12 @@ export interface ShopItem {
   type: 'consumable' | 'upgrade';
   price: number;
   icon: string;
-  energy?: number;
   bonus?: {
     cash?: number;
     cha?: number;
     xp?: number;
     inear?: boolean;
   };
-}
-
-export interface WorldLocation {
-  id: string;
-  name: string;
-  icon: string;
-  at: [number, number]; // Top corner of the building footprint
-  size?: number; // Footprint (tiles per side), default 3
-  district: 'center' | 'night' | 'coast';
-  doorFace: 'front-left' | 'front-right';
-  doorTile: [number, number]; // Absolute walkable door tile
-  scenes: string[];
-  color: string;
-  neonColor: string;
-  roofColor: string;
-}
-
-export type TileKind = 'grass' | 'road-x' | 'road-y' | 'cross' | 'walk' | 'park' | 'sand' | 'plaza' | 'water';
-
-export interface WorldProp {
-  kind:
-    | 'tree'
-    | 'palm'
-    | 'lamp'
-    | 'bench'
-    | 'bush'
-    | 'flower'
-    | 'hydrant'
-    | 'fountain'
-    | 'umbrella'
-    | 'kiosk'
-    | 'lighthouse'
-    | 'boat';
-  c: number;
-  r: number;
-  color?: string;
-  dir?: 'u' | 'v';
-  /** Chặn ô (không đi qua được) */
-  blocks?: boolean;
 }
 
 export interface StreetTalkOption {

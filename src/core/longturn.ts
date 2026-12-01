@@ -251,4 +251,3 @@ export interface SpeakProgress {
   register?: Record<string, { stars: number; tries: number }>;
 }
 
-export const EMPTY_SPEAK: SpeakProgress = { long: {}, interp: {} };

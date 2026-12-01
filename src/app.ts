@@ -3,7 +3,7 @@
  * 3D chỉ làm nền: một sân khấu tối đổi bối cảnh theo tình huống; nội dung học là HTML phủ lên.
  */
 import './ui/base.css';
-import { Ambience, SpeechEngine, Voice } from './audio/audioSystem';
+import { SpeechEngine, Voice } from './audio/audioSystem';
 import { gameStore } from './core/store';
 import { Engine } from './engine/Engine';
 import { LiveStage } from './scenes/LiveStage';
@@ -88,7 +88,6 @@ function onHide() {
   gameStore.getState().saveNow();
   Voice.stop();
   SpeechEngine.abort();
-  Ambience.stop();
 }
 window.addEventListener('pagehide', onHide);
 
@@ -106,13 +105,11 @@ async function refreshIfStale() {
     // mất mạng: giữ bản đang chạy
   }
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') void refreshIfStale();
-});
 void refreshIfStale();
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') onHide();
-  else if (!gameStore.getState().activeSceneId) gameStore.getState().rollLessonDay();
+  if (document.visibilityState === 'hidden') return onHide();
+  void refreshIfStale();
+  if (!gameStore.getState().activeSceneId) gameStore.getState().rollLessonDay();
 });
 gameStore.getState().rollLessonDay();
 
@@ -152,7 +149,6 @@ const tabs: [string, string][] = [
 ];
 type TabId = 'home' | 'train' | 'listen' | 'notebook' | 'quests';
 const TAB_IDS: TabId[] = ['home', 'train', 'listen', 'notebook', 'quests'];
-let activeTab: TabId = 'home';
 const tabButtons = tabs.map(([label, d], i) => h('button', { class: 'tab', onclick: () => showTab(TAB_IDS[i]) }, icon(d), label));
 const tabbar = h('nav', { class: 'panel tabbar' }, ...tabButtons);
 
@@ -174,7 +170,6 @@ function showTab(tab: TabId) {
   closeGuide();
   quiet();
   unmount?.();
-  activeTab = tab;
   tabbar.style.display = '';
   tabButtons.forEach((b, i) => (TAB_IDS[i] === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   void engine.show('backdrop');

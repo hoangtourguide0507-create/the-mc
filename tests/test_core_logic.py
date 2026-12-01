@@ -12,10 +12,6 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def clamp(val, low, high):
-    return max(low, min(high, val))
-
-
 CHA_TABLE = [60, 90, 200, 260, 380, 460, 600, 700, 900]
 MAX_LV = 10
 REP_WEIGHT = 0.25
@@ -32,43 +28,6 @@ def next_rep(avg: float, n: int, show_avg: float):
     """Danh tiếng: show đầu đặt thẳng, các show sau trung bình trượt 25%."""
     new = show_avg if n <= 0 else avg * (1 - REP_WEIGHT) + show_avg * REP_WEIGHT
     return math.floor(new * 100 + 0.5) / 100, n + 1  # giống Math.round của JS
-
-
-def travel_minutes(tiles: int) -> int:
-    if tiles <= 0:
-        return 0
-    return max(2, round(tiles * 2.5))
-
-
-def late_penalty(late: int) -> float:
-    if late <= 5:
-        return 0.0
-    return clamp((late - 5) * 0.012, 0.0, 0.5)
-
-
-def finish_scene_rewards(
-    scene_type: str,
-    reward_cash: int,
-    reward_cha: int,
-    reward_energy: int,
-    avg_stars: float,
-    bonus_cash: float,
-    bonus_cha: float,
-    minutes_late: int,
-    is_repeat_daily: bool,
-):
-    mult = 0.6 + 0.15 * avg_stars
-    pen = late_penalty(minutes_late) if scene_type == "show" else 0.0
-    raw_cash = round(reward_cash * (0.8 + 0.1 * avg_stars) * (1 + bonus_cash))
-    cash = round(raw_cash * (1 - pen)) if scene_type == "show" else 0
-    k = (1 + bonus_cha) if scene_type == "show" else (0.5 if is_repeat_daily else 1.0)
-    charisma = round(reward_cha * mult * k)
-    energy = (
-        round(reward_energy * mult)
-        if (scene_type == "daily" and not is_repeat_daily)
-        else 0
-    )
-    return {"cash": cash, "charisma": charisma, "energy": energy}
 
 
 class TestGameFormulas(unittest.TestCase):
@@ -111,41 +70,6 @@ class TestGameFormulas(unittest.TestCase):
                 self.assertIn(f"minRep: {rep},", block, sid)
             else:
                 self.assertNotIn("minRep", block, sid)
-
-    def test_travel_minutes(self):
-        self.assertEqual(travel_minutes(0), 0)
-        self.assertEqual(travel_minutes(1), 2)
-        self.assertEqual(travel_minutes(24), 60)
-
-    def test_late_penalty(self):
-        self.assertEqual(late_penalty(0), 0.0)
-        self.assertEqual(late_penalty(5), 0.0)
-        self.assertAlmostEqual(late_penalty(15), 0.12)
-        self.assertEqual(late_penalty(60), 0.5)
-
-    def test_finish_scene_rewards_show_vs_daily(self):
-        # Wedding show (cash=220, cha=45), 3 stars, 15 min late (-12%), goldmic (+15% cash)
-        res = finish_scene_rewards(
-            scene_type="show",
-            reward_cash=220,
-            reward_cha=45,
-            reward_energy=0,
-            avg_stars=3.0,
-            bonus_cash=0.15,
-            bonus_cha=0.0,
-            minutes_late=15,
-            is_repeat_daily=False,
-        )
-        self.assertEqual(res["cash"], round(round(220 * 1.1 * 1.15) * 0.88))
-        self.assertEqual(res["charisma"], round(45 * 1.05))
-        self.assertEqual(res["energy"], 0)
-
-        # Daily coffee first time vs repeat
-        d1 = finish_scene_rewards("daily", 0, 8, 25, 3.0, 0, 0, 0, False)
-        d2 = finish_scene_rewards("daily", 0, 8, 25, 3.0, 0, 0, 0, True)
-        self.assertEqual(d1["energy"], round(25 * 1.05))
-        self.assertEqual(d2["energy"], 0)
-        self.assertEqual(d2["charisma"], round(8 * 1.05 * 0.5))
 
     def test_source_files_exist_and_complete(self):
         required_files = [

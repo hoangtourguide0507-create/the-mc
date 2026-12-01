@@ -24,8 +24,6 @@ interface Rule {
   kind?: 'grammar' | 'style';
 }
 
-const BE_ADJ =
-  'happy|glad|ready|sure|sorry|excited|proud|honored|honoured|delighted|pleased|grateful|thankful|here|late|busy|tired|nervous|free|available|afraid|able|interested|right|wrong|fine|okay|good|sad|surprised|confident|responsible|aware|correct|welcome';
 const SUBJ_BE: Record<string, string> = { i: 'am', you: 'are', we: 'are', they: 'are', he: 'is', she: 'is', it: 'is' };
 const PAST_TO_BASE: Record<string, string> = {
   went: 'go', came: 'come', saw: 'see', took: 'take', gave: 'give', made: 'make', had: 'have', did: 'do',
@@ -287,6 +285,3 @@ export function grammarErrors(issues: GrammarIssue[] | undefined): GrammarIssue[
 export function capForGrammar<T extends number>(stars: T, issues: GrammarIssue[] | undefined): T {
   return (grammarErrors(issues).length > 0 && stars > 2 ? 2 : stars) as T;
 }
-
-/* Giữ hằng để các nơi khác dùng chung danh sách tính từ "to be" nếu cần */
-export const BE_ADJECTIVES = BE_ADJ.split('|');

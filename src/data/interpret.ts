@@ -137,4 +137,3 @@ export const INTERP_SETS: InterpSet[] = [
   },
 ];
 
-export const INTERP_BY_ID: Record<string, InterpSet> = Object.fromEntries(INTERP_SETS.map((s) => [s.id, s]));

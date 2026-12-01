@@ -407,9 +407,6 @@ class SoundSystem {
       case 'page':
         this.tone(340, 0.09, 'sine', 0.14, 0, 620);
         break;
-      case 'whoosh':
-        this.tone(240, 0.28, 'sine', 0.16, 0, 95);
-        break;
       case 'ting':
         this.tone(880, 0.22, 'sine', 0.25);
         this.tone(1320, 0.32, 'triangle', 0.18, 0.05);
@@ -422,10 +419,6 @@ class SoundSystem {
       case 'star':
         this.tone(660, 0.14, 'sine', 0.25, 0);
         this.tone(990, 0.28, 'triangle', 0.26, 0.07);
-        break;
-      case 'coin':
-        this.tone(987.77, 0.08, 'sine', 0.22, 0);
-        this.tone(1318.5, 0.26, 'sine', 0.24, 0.07);
         break;
       case 'levelUp':
         [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
@@ -452,30 +445,8 @@ class SoundSystem {
         this.tone(1680, 0.04, 'square', 0.08, 0);
         this.tone(1120, 0.05, 'square', 0.08, 0.045);
         break;
-      case 'step': {
-        const pitchJitter = 150 + Math.random() * 45;
-        this.tone(pitchJitter, 0.04, 'triangle', 0.07, 0, 85);
-        break;
-      }
-      case 'door':
-        this.tone(310, 0.1, 'triangle', 0.2, 0, 460);
-        this.tone(620, 0.18, 'sine', 0.2, 0.09);
-        break;
-      case 'tick':
-        this.tone(800, 0.03, 'sine', 0.09);
-        break;
-      case 'night':
-        this.tone(440, 0.35, 'sine', 0.14, 0);
-        this.tone(554.37, 0.45, 'sine', 0.12, 0.15);
-        break;
       case 'chat':
         this.tone(587.33, 0.09, 'sine', 0.18, 0, 740);
-        break;
-      case 'sleep':
-      case 'nap':
-        [523.25, 440, 349.23, 261.63].forEach((f, idx) => {
-          this.tone(f, 0.32, 'sine', 0.15, idx * 0.18);
-        });
         break;
       default:
         break;
@@ -484,132 +455,6 @@ class SoundSystem {
 }
 
 export const SFX = new SoundSystem();
-
-class AmbienceSystem {
-  mode: 'day' | 'night' | null = null;
-  running = false;
-  timer: number | null = null;
-  private gateTimer: number | null = null;
-  // Brown-noise "distant traffic" bed. Created lazily once the AudioContext exists.
-  private bed: {
-    src: AudioBufferSourceNode;
-    swell: GainNode;
-    lfo: OscillatorNode;
-    gate: GainNode;
-  } | null = null;
-
-  /** Builds the brown-noise chain: looped noise → lowpass → slow swell → gate → master. */
-  private ensureBed(): boolean {
-    if (this.bed) return true;
-    const ctx = SFX.ctx;
-    const master = SFX.master;
-    if (!ctx || !master || !SFX.unlocked) return false;
-
-    // Brown noise = integrated white noise (random walk), 6 s loop
-    const len = Math.floor(ctx.sampleRate * 6);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    let last = 0;
-    let peak = 0;
-    for (let i = 0; i < len; i++) {
-      const white = Math.random() * 2 - 1;
-      last = (last + 0.02 * white) / 1.02;
-      data[i] = last;
-      peak = Math.max(peak, Math.abs(last));
-    }
-    if (peak > 0) {
-      for (let i = 0; i < len; i++) data[i] = (data[i] / peak) * 0.9;
-    }
-
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 420;
-    lp.Q.value = 0.7;
-
-    // Slow LFO (0.07 Hz) swells the rumble by ±25%, like traffic passing in the distance
-    const swell = ctx.createGain();
-    swell.gain.value = 1;
-    const lfo = ctx.createOscillator();
-    lfo.frequency.value = 0.07;
-    const lfoDepth = ctx.createGain();
-    lfoDepth.gain.value = 0.25;
-    lfo.connect(lfoDepth);
-    lfoDepth.connect(swell.gain);
-
-    // Gate controls the audible level; it is driven by gateTick()
-    const gate = ctx.createGain();
-    gate.gain.value = 0;
-
-    src.connect(lp);
-    lp.connect(swell);
-    swell.connect(gate);
-    gate.connect(master);
-    src.start();
-    lfo.start();
-    this.bed = { src, swell, lfo, gate };
-    return true;
-  }
-
-  /** Every 200 ms: silent while muted or while the mic is open, half level while TTS speaks. */
-  private gateTick() {
-    if (!this.ensureBed() || !this.bed) return;
-    const ctx = SFX.ctx;
-    if (!ctx) return;
-    const base = this.mode === 'night' ? 0.018 : 0.03;
-    let target = base;
-    if (!this.running || SFX.muted) target = 0;
-    else if (AudioBus.state === 'arming' || AudioBus.state === 'listening') target = 0;
-    else if (AudioBus.state === 'speaking') target = base * 0.5;
-    this.bed.gate.gain.setTargetAtTime(target, ctx.currentTime, 0.12);
-  }
-
-  start(newMode: 'day' | 'night') {
-    if (this.running && this.mode === newMode) return;
-    this.mode = newMode;
-    this.running = true;
-    if (this.timer) window.clearInterval(this.timer);
-
-    // Subtle procedural ambient chirps/crickets when active and not muted/recording
-    this.timer = window.setInterval(() => {
-      if (!this.running || SFX.muted || !SFX.unlocked || AudioBus.state !== 'idle') return;
-      if (Math.random() > 0.38) return;
-      if (this.mode === 'day') {
-        // Gentle bird chirp
-        SFX['tone'](1760 + Math.random() * 400, 0.07, 'sine', 0.025, 0, 2200);
-      } else {
-        // Gentle night cricket
-        SFX['tone'](3200 + Math.random() * 200, 0.04, 'sine', 0.015, 0);
-        SFX['tone'](3200 + Math.random() * 200, 0.04, 'sine', 0.015, 0.06);
-      }
-    }, 2400);
-
-    if (this.gateTimer) window.clearInterval(this.gateTimer);
-    this.gateTimer = window.setInterval(() => this.gateTick(), 200);
-    this.gateTick();
-  }
-
-  stop() {
-    this.running = false;
-    this.mode = null;
-    if (this.timer) {
-      window.clearInterval(this.timer);
-      this.timer = null;
-    }
-    if (this.gateTimer) {
-      window.clearInterval(this.gateTimer);
-      this.gateTimer = null;
-    }
-    if (this.bed && SFX.ctx) {
-      this.bed.gate.gain.setTargetAtTime(0, SFX.ctx.currentTime, 0.1);
-    }
-  }
-}
-
-export const Ambience = new AmbienceSystem();
 
 type StateListener = (st: AudioBusState) => void;
 

@@ -19,8 +19,4 @@
 .warmup-result.miss { background: var(--bad-bg); color: var(--bad-ink); }
 .warmup-result .vi { color: inherit; }
 .warmup-verdict { margin: 0; font-size: 16px; font-weight: 700; }
-.warmup-sample {
-  width: 100%; justify-content: flex-start; text-align: left; white-space: normal;
-  font-size: 16px; font-weight: 600; color: var(--ink); background: var(--panel);
-}
 .warmup-next { margin-top: 2px; }

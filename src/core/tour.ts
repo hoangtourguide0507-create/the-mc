@@ -9,8 +9,7 @@ import { containsTokenSequence, normalizeText } from './evaluator';
 import { findGrammarIssues, grammarErrors, type GrammarIssue } from './grammar';
 import { POD_WPM, type PodLevel, type PodQuestion, type PodSource, type QuizSource } from './podcast';
 
-/** Vai giọng: hướng dẫn viên mặc định (tour Việt Nam) và khách (người học khi bấm chọn câu hỏi gợi ý) */
-export const TOUR_GUIDE = 'linh';
+/** Vai giọng của khách (người học khi bấm chọn câu hỏi gợi ý) */
 export const TOUR_GUEST = 'tourist';
 
 /** Các hướng dẫn viên: vai giọng (khoá trong voices.kokoro.json) và tên hiện trên màn */

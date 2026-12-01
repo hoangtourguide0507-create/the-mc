@@ -1,7 +1,7 @@
 # Hướng dẫn làm việc cho dự án MC Life · English Stage (3D)
 
 Đọc file này trước khi sửa code. Tài liệu kỹ thuật chi tiết hơn nằm ở `AI_HANDOVER_SPEC.md` và `README.md`.
-Lưu ý: hai file đó còn ghi Vite 5, trong khi repo đang dùng Vite 8 (`package.json`).
+Lưu ý: hai file đó còn ghi Vite 5 (repo đang dùng Vite 8) và còn mô tả thành phố, đồng hồ, năng lượng, tiền, shop của bản cũ; phần đó đã xoá khỏi code (2026-12-01).
 
 ## Stack
 - Vite 8, TypeScript 5 (strict), three.js r169 thuần, Zustand (vanilla), CSS thuần (`src/ui/base.css`). Không còn React, react-three-fiber hay Tailwind.
@@ -53,7 +53,7 @@ Lưu ý: hai file đó còn ghi Vite 5, trong khi repo đang dùng Vite 8 (`pack
   - Giọng: phase `tour` trong `tools/voice-lines.mjs` và `tools/voices.kokoro.json` (chỉ Kokoro); giọng trình duyệt dự phòng trong `EXTRA_VOICES`.
 - **Chức năng lời nói** (2026-11-17): `src/data/functions.ts` có 10 chức năng (mở màn, giới thiệu, thông báo, xử lý sự cố, cảm ơn, hỏi đáp, bế mạc, hậu trường, khách hàng, xã giao). Mọi bài Trò chuyện, Nói dài, Dịch, Văn phong phải có `fn` hợp lệ, mỗi chức năng ít nhất 3 bài (`npm run test:longturn` kiểm). Hàng nút lọc dùng chung ở `src/ui/fnFilter.ts`. 144 bài trên Sân khấu chưa gắn chức năng.
 - **Hướng dẫn sử dụng** (2026-11-17): nội dung một nguồn ở `src/data/guide.ts` (19 bài, 4 nhóm), hiện ở hai nơi bằng `src/ui/guide.ts`: trang Hướng dẫn tra cứu (`openGuide`, nút "?" ở màn chính và thanh trên màn bài học; tìm không dấu; nút "Thử ngay" chuyển tới đúng tab và mục qua `setGuideNavigator` và `setPageSection`) và gợi ý tại chỗ ở đầu mỗi mục (`helpStrip`, do `mountPage` tự chèn theo `Section.help` hoặc id mục). "Đã hiểu" lưu ở `localStorage['mclife.guide.seen']`, ngoài tiến độ học. **Thêm mục Luyện tập mới hoặc đổi luật chấm thì phải viết hoặc sửa bài tương ứng** (`npm run test:guide` đọc danh sách mục từ `app.ts` và báo mục thiếu hướng dẫn).
-- "Phản xạ nhanh" thay cho trò chuyện với người đi đường: không gọi `openStreetTalk` (sẽ mở hộp thoại của bản React), nhưng vẫn gọi `markStreetTalkUsed` để nhiệm vụ loại `street` được tính.
+- "Phản xạ nhanh" thay cho trò chuyện với người đi đường: gọi `markStreetTalkUsed` để nhiệm vụ loại `street` được tính.
 
 ## Lệnh thường dùng
 - `npm ci` (cài đặt đúng theo lockfile), `npm run dev`, `npm run build` (gồm `tsc -b` và `vite build`).
@@ -62,7 +62,7 @@ Lưu ý: hai file đó còn ghi Vite 5, trong khi repo đang dùng Vite 8 (`pack
   - `npm run test:quests`
   - `npm run test:evaluator`
   - `npm run test:difficulty`
-- Ảnh QA: `npm run build && npx vite preview --port 4173 &` rồi `python3 tools/qa_shot.py world hub stage`.
+- Ảnh QA: `npm run build && npx vite preview --port 4173 &` rồi `python3 tools/qa_shot.py home train listen notebook quests lesson` (chạm từng tab và mục, mở một bài Tập; báo lỗi JS).
 - Có thể mở game với `?qa=1` để truy cập store qua `window.__mc`.
 
 ## Quy trình đưa code lên
@@ -90,15 +90,16 @@ Lưu ý: hai file đó còn ghi Vite 5, trong khi repo đang dùng Vite 8 (`pack
 - Thêm test cho mọi thay đổi logic trong `src/core/`. Logic chấm điểm nằm ở `evaluator.ts`, mở khoá nội dung nằm ở `difficulty.ts` và `quests.ts`.
 - Nội dung theo ngày: ngày 1 dùng kịch bản gốc trong `content.ts`; từ ngày 2 mỗi cảnh xoay vòng qua các **bộ tình huống** trong `src/data/scenarios/<cảnh>.ts` (50 bộ, mỗi bộ là một tình huống khác hẳn), cuối vòng là một ngày bộ sinh (`dailyGen.ts`, `showGen.ts`). Chọn bộ ở `scenarioForDay` trong `content.ts`. Viết bộ mới bằng các hàm `say`, `grab`, `fill`, `pick`, `improv` trong `scenarios/helpers.ts`. Ràng buộc (`npm run test:scenarios`): số lượt bằng kịch bản gốc của cảnh (nhiệm vụ đánh số theo vị trí lượt), từ cần bắt phải có trong câu NPC, câu mẫu phải đạt 3★ với `evaluator.ts`, mỗi bộ có ít nhất 3 kiểu bài.
 - **Gói sự kiện** (`src/data/events/`, `npm run test:events`): mỗi thể loại sự kiện là một file tự chứa tình huống, nhân vật, mục tiêu CEFR và 2 cụm mang về (mẫu: `launch.ts`; khai báo ở `index.ts`). Hiện có 16 gói: khai trương, ra mắt sản phẩm, tiệc tất niên, team building, giao lưu thần tượng, triển lãm, sự kiện thương hiệu, thời trang, tiệc cưới sang trọng, lễ ký kết, sự kiện quốc tế, lễ cưới truyền thống, hội nghị khách hàng, họp báo, đấu giá từ thiện, lễ trao giải. Bốn gói triển lãm, sự kiện thương hiệu, tiệc cưới sang trọng và lễ cưới truyền thống bám theo công việc thật của người học. Nhân vật mới phải có giọng trong `tools/voices.kokoro.json`. Mỗi gói có thêm 8 bài bổ sung trong `<id>.more.ts` và `<id>.more2.ts` (kiểu `EventScript`, cùng số lượt với bài gốc, khai báo trong `MORE` ở `index.ts`). Màn chính cho người học tự chọn bài bất kỳ của một tình huống (`scriptList` trong `content.ts`, `startLesson(sceneId, scriptKey)`), không còn phụ thuộc ngày. Kiểm riêng: `node tests/events.test.mjs src/data/events/<tên>.ts [src/data/events/<tên>.more.ts]`.
-- Dữ liệu nội dung: `src/data/content.ts` (scene, shop, lịch, thế giới), `src/data/streetTalkExtra*.ts` (tình huống trò chuyện trên đường), `src/data/pronunciation.ts` (luyện phát âm), `src/data/quests.ts`.
+- Dữ liệu nội dung: `src/data/content.ts` (scene, NPC, câu mẫu Sổ tay, món đồ cũ còn tính thưởng), `src/data/streetTalkExtra*.ts` (tình huống trò chuyện trên đường), `src/data/pronunciation.ts` (luyện phát âm), `src/data/quests.ts`.
 
-## Hằng số trò chơi quan trọng (`src/core/clock.ts`)
-- Một ngày từ 07:00 (`DAY_START = 420`) đến 24:00 (`DAY_END = 1440`).
-- Mỗi show tốn 20 năng lượng. Đi ngủ hồi 100%, ngất lúc 24:00 hồi 60%.
-- Đến trễ: 5 phút đầu không phạt, sau đó trừ 1,2% mỗi phút, tối đa 50%. Quá 45 phút là lỡ show.
+## Hằng số trò chơi quan trọng
+- Ngày học là **ngày thật** (`dayKey` trong `src/core/clock.ts`); sang ngày mới thì `rollLessonDay` tăng `state.day` và xoá `doneToday`. Làm lại tình huống khởi động trong cùng ngày chỉ được nửa Charisma (`DAILY_REPEAT_CHA`).
 - Tầng tình huống trò chuyện: A2 mở từ Lv 1, B1 từ Lv 3, B2 từ Lv 5 (`src/core/difficulty.ts`).
+- Bản lưu (`localStorage['mclife.v2']`): `loadInitialState` trong `store.ts` bỏ các trường của bản cũ (`LEGACY_KEYS`: năng lượng, tiền, đồng hồ, vị trí, tắt tiếng, chỉ điểm). `state.items` (món đã mua ở bản cũ) vẫn giữ vì còn tính thưởng qua `bonusOf` và `items.inear`.
+- `tsconfig.json` bật `noUnusedLocals` và `noUnusedParameters`: biến, import hoặc tham số không dùng sẽ làm `tsc -b` báo lỗi.
 
 ## Đã thử và bỏ
+- **Thành phố, đồng hồ trong ngày, năng lượng, tiền, shop, chỉ điểm ngày đầu** của bản React cũ: phạm vi đã bỏ từ 2026-11-11, phần code còn sót (hành động store, `clock.ts`, `onboarding.ts`, dữ liệu thế giới, tiếng phố) đã xoá ngày 2026-12-01. Muốn xem lại thì xem lịch sử git trước commit dọn dẹp đó.
 - **Hậu trường** (hội thoại mở với AI qua Groq, giọng Kokoro chạy trong trình duyệt bằng `kokoro-js`), thử ngày 2026-11-13 rồi gỡ theo yêu cầu người học vì quá chậm và nhiều lỗi trên iPhone: WebGPU làm Safari hết bộ nhớ và tự tải lại trang; WASM phải tải khoảng 90 MB và mất nhiều giây cho mỗi câu; WAV số thực 32-bit của thư viện không phát ra tiếng trên iOS. Đừng làm lại giọng tạo ngay trên máy cho iPhone. Mã cũ nằm ở các commit `9fc4378..bb4642c`.
 
 ## Việc chưa làm và nên ưu tiên xem

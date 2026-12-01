@@ -25,14 +25,6 @@ export function questMet(def: QuestDef, st: GameState): boolean {
   return def.objectives.every((o) => objectiveMet(o, st));
 }
 
-/** Số mục tiêu đã đạt trên tổng số mục tiêu của quest. */
-export function questProgress(def: QuestDef, st: GameState): { met: number; total: number } {
-  return {
-    met: def.objectives.filter((o) => objectiveMet(o, st)).length,
-    total: def.objectives.length,
-  };
-}
-
 /** Nhãn hiển thị cho một mục tiêu. */
 export function objectiveLabel(o: QuestObjective, st: GameState): string {
   switch (o.kind) {
@@ -52,11 +44,6 @@ export function objectiveLabel(o: QuestObjective, st: GameState): string {
       return `Trò chuyện với người đi đường: ${Math.min(n, o.count)}/${o.count}`;
     }
   }
-}
-
-/** Quest đầu tiên chưa hoàn thành, theo thứ tự chương. */
-export function currentQuest(st: GameState): QuestDef | null {
-  return QUESTS.find((q) => !st.quests.done[q.id]) ?? null;
 }
 
 export interface QuestProgressResult {

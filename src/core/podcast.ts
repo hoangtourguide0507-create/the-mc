@@ -5,20 +5,7 @@
  * Phần chấm câu hỏi nghe hiểu và tốc độ nghe dùng cho Đi tour (core/tour.ts). Test: npm run test:podcast.
  */
 
-/** Hai người dẫn, cả hai giọng Mỹ (người học yêu cầu 2026-11-29): Nora (nữ), Owen (nam). Tên cũng là vai giọng trong tools/voices.kokoro.json. */
-export type PodHost = 'nora' | 'owen';
 export type PodLevel = 'B1' | 'B1+' | 'B2';
-
-export const POD_HOSTS: Record<PodHost, { name: string; accentVi: string }> = {
-  nora: { name: 'Nora', accentVi: 'giọng Mỹ' },
-  owen: { name: 'Owen', accentVi: 'giọng Mỹ' },
-};
-
-export interface PodLine {
-  who: PodHost;
-  en: string;
-  vi: string;
-}
 
 export interface PodQuestion {
   /** Câu hỏi tiếng Anh (người học đọc), kèm bản dịch */
@@ -33,28 +20,12 @@ export interface PodQuestion {
   whyVi: string;
 }
 
-export interface PodEpisode {
-  id: string;
-  /** Tên địa danh tiếng Anh, như người dẫn gọi */
-  place: string;
-  placeVi: string;
-  /** Tỉnh hoặc thành phố, tiếng Việt */
-  region: string;
-  level: PodLevel;
-  /** Câu mời nghe: chuyện ít người biết của tập này */
-  hookVi: string;
-  lines: PodLine[];
-  questions: PodQuestion[];
-  /** Nguồn đã dùng để kiểm chứng nội dung tập (quy tắc 2026-11-30: chỉ thông tin có thật, đã kiểm chứng) */
-  sources: PodSource[];
-}
-
 export interface PodSource {
   title: string;
   url: string;
 }
 
-/** Thứ tối thiểu để chấm một bộ câu hỏi nghe hiểu: lời thoại và câu hỏi (tập podcast, điểm dừng của tour đều dùng được). */
+/** Thứ tối thiểu để chấm một bộ câu hỏi nghe hiểu: lời thoại và câu hỏi (điểm dừng của tour). */
 export interface QuizSource {
   lines: { en: string }[];
   questions: PodQuestion[];
@@ -62,24 +33,8 @@ export interface QuizSource {
 
 /* ---------- Đo độ dài ---------- */
 
+/** Tốc độ nói dùng để ước tính độ dài lời thuyết minh (từ/phút). */
 export const POD_WPM = 140;
-
-const words = (s: string) => s.match(/[A-Za-z0-9]+(?:['’][A-Za-z]+)?/g) ?? [];
-
-export function wordCount(ep: PodEpisode): number {
-  return ep.lines.reduce((n, l) => n + words(l.en).length, 0);
-}
-
-/** Thời lượng ước tính (giây) ở tốc độ nói của podcast */
-export function estSeconds(ep: PodEpisode, wpm = POD_WPM): number {
-  return Math.round((wordCount(ep) / wpm) * 60);
-}
-
-export function durationLabel(ep: PodEpisode): string {
-  const s = estSeconds(ep);
-  const m = Math.max(1, Math.round(s / 60));
-  return `~${m} phút`;
-}
 
 /* ---------- Đoạn chứa đáp án ---------- */
 

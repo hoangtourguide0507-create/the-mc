@@ -221,4 +221,3 @@ export const LONG_TASKS: LongTask[] = [
   },
 ];
 
-export const LONG_BY_ID: Record<string, LongTask> = Object.fromEntries(LONG_TASKS.map((t) => [t.id, t]));

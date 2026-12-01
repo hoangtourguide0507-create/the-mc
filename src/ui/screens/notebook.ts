@@ -2,8 +2,7 @@
  * Sổ tay mẫu câu và từ yếu (bản HTML thuần của PhrasebookSheet cũ).
  * Giữ nguyên logic: cụm mẫu mở khoá theo `state.learned`, từ yếu xếp theo lịch ôn SRS (core/srs),
  * đọc từ bằng mic so với từ gốc (wordSim), nút "Chuẩn" ghi nhận đọc đúng, nghe mẫu 1x và 0.8x.
- * Khác bản cũ: không có khung hộp thoại, không có cờ mở/đóng trong store (chỉ đọc bookInitialTab),
- * duyệt cả mọi tình huống trong SCENES (kể cả gói sự kiện), tab tạo theo thể loại có thực.
+ * Duyệt cả mọi tình huống trong SCENES (kể cả gói sự kiện), tab tạo theo thể loại có thực.
  */
 import './notebook.css';
 import { SFX, SpeechEngine, Voice } from '../../audio/audioSystem';
@@ -91,7 +90,7 @@ export function mountNotebook(root: HTMLElement): () => void {
 
   let disposed = false;
   // Có mục trong sổ từ đến hạn ôn thì mở thẳng tab đó
-  let activeTab = Object.values(store().state.notes ?? {}).some((n) => isNoteDue(n, realDay())) ? TAB_NOTES : store().bookInitialTab;
+  let activeTab = Object.values(store().state.notes ?? {}).some((n) => isNoteDue(n, realDay())) ? TAB_NOTES : TAB_ALL;
   let practicingKey: string | null = null;
 
   const wrap = h('div', { class: 'notebook' });
@@ -125,7 +124,7 @@ export function mountNotebook(root: HTMLElement): () => void {
     }
   };
 
-  const weakCard = (w: WeakWord, day: number, state: GameStore['state']) => {
+  const weakCard = (w: WeakWord, day: number) => {
     const practicing = practicingKey === w.key;
     const dueText = isDue(w, day) ? 'ôn hôm nay' : `ôn sau ${dueOf(w, day) - day} ngày`;
     const isBad = w.status === 'bad';
@@ -454,7 +453,7 @@ export function mountNotebook(root: HTMLElement): () => void {
       }
       return [
         h('div', { class: 'note-box' }, `Hôm nay cần ôn: ${dueCount(state.weak, state.day)} từ · Tổng ${state.weak.length} từ`),
-        ...sortForReview(state.weak, state.day).map((w) => weakCard(w, state.day, state)),
+        ...sortForReview(state.weak, state.day).map((w) => weakCard(w, state.day)),
       ];
     }
     const learned = state.learned;
@@ -480,14 +479,6 @@ export function mountNotebook(root: HTMLElement): () => void {
     watch((s) => s.state.learned, () => render(), false),
     watch((s) => s.state.day, () => render(), false),
     watch((s) => s.state.stats.mastered, () => render(), false),
-    watch(
-      (s) => s.bookInitialTab,
-      (tab) => {
-        activeTab = tab;
-        render();
-      },
-      false
-    ),
   ];
 
   render();
