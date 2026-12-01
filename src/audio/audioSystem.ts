@@ -171,6 +171,32 @@ class ClipPlayer {
       this.done('stopped');
     }
   }
+
+  /**
+   * Trả hẳn phiên phát tiếng trước khi mở micro. Trên iPhone/iPad, một clip đang tạm dừng giữa chừng
+   * (nhất là khi phát chậm 0,85× hoặc 0,7×) vẫn giữ phiên phát nhạc của hệ thống; khi đó nhận giọng nói
+   * mở được (có tiếng bíp) nhưng không nhận được tiếng. Bỏ nguồn và trả tốc độ về 1× để giải phóng.
+   */
+  release() {
+    this.stop();
+    const el = this.el;
+    // Clip đã phát hết ở tốc độ thường thì không cần (giữ nguyên cách các màn khác vẫn chạy tốt)
+    if (!el || !el.getAttribute('src') || (el.ended && el.playbackRate === 1)) return;
+    try {
+      el.pause();
+      el.defaultPlaybackRate = 1;
+      el.playbackRate = 1;
+      el.removeAttribute('src');
+      el.load();
+    } catch {
+      // ignore
+    }
+    try {
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+    } catch {
+      // ignore
+    }
+  }
 }
 
 export const ClipAudio = new ClipPlayer();
@@ -639,7 +665,7 @@ class HalfDuplexAudioBus {
 
   async armMic(): Promise<boolean> {
     this.setState('arming');
-    ClipAudio.stop();
+    ClipAudio.release();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const startWait = Date.now();
