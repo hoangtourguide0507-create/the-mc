@@ -144,7 +144,9 @@ button:disabled { cursor: default; opacity: 0.45; }
 .seg-btn { flex: 1 0 auto; min-height: var(--tap); padding: 8px 14px; border: 0; border-radius: 10px; background: none; font-size: 14px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .seg-btn[aria-selected='true'] { background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
 .page-body { display: flex; flex-direction: column; gap: 12px; }
-.answer { display: grid; gap: 8px; }
+.answer { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.answer-note { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.answer-type { justify-self: start; padding-left: 0; }
 .answer-form { display: flex; gap: 8px; }
 .answer-form input, .text-input { flex: 1; min-width: 0; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-size: 16px; -webkit-user-select: text; user-select: text; }
 .empty { padding: 28px 18px; text-align: center; color: var(--muted); }

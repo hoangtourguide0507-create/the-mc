@@ -383,6 +383,11 @@ export function mountTour(root: HTMLElement, cfg: TourListConfig = VN_CONFIG): (
 
     bar = answerBar({
       label: `🎤 Tự hỏi ${GNAME} bằng giọng`,
+      // Bấm mic thì dừng hẳn lời thuyết minh, để Owen/Linh không nói tiếp khi đang nghe
+      onBegin: () => {
+        if (!playing) token++;
+        else pause();
+      },
       onAnswer: (cands) => {
         const m = matchAsk(stop.asks, cands);
         if (!m) {
