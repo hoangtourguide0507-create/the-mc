@@ -3,7 +3,7 @@
 .quests-card { padding: 16px; display: grid; gap: 12px; }
 .quests-cefr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
 .quests-lv { border-radius: 14px; padding: 10px 6px; background: var(--panel-2); display: grid; gap: 2px; }
-.quests-lv b { font: 700 18px/1.2 var(--display); }
+.quests-lv b { font: 800 19px/1.2 var(--display); color: var(--accent); }
 .quests-lv small { font-size: 13px; color: var(--muted); }
 
 .quests-chapter { display: grid; gap: 10px; }
@@ -18,7 +18,7 @@
 .quests-tag.ready { background: var(--near-bg); color: var(--near-ink); }
 
 .quests-quest { padding: 14px 16px; display: grid; gap: 10px; }
-.quests-quest.done { border-color: var(--ok-ink); }
+.quests-quest.done { border-color: var(--ok-ink); background: linear-gradient(0deg, var(--ok-bg), var(--ok-bg)) padding-box; }
 .quests-qhead { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; }
 .quests-qname { font-weight: 600; font-size: 16px; color: var(--ink); }
 .quests-reward { font-size: 13px; font-weight: 600; color: var(--accent); white-space: nowrap; }

@@ -10,7 +10,7 @@ import { EVENT_UI } from '../../data/events';
 import { watch } from '../../engine/watch';
 import type { StageTheme } from '../../scenes/StageBackdrop';
 import type { SceneData } from '../../types/game';
-import { clear, h } from '../dom';
+import { clear, h, svgIcon } from '../dom';
 import { helpStrip, openGuide } from '../guide';
 import { syncButton } from '../sync';
 
@@ -87,13 +87,17 @@ function plainSub(sub: string): string {
   return sub.replace(/^\s*\d{1,2}:\d{2}(\s*[–-]\s*\d{1,2}:\d{2})?\s*·\s*/, '');
 }
 
+const ICON_MIC = 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M9 21h6';
+const ICON_MOON = 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
+const ICON_SUN = 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4';
+
 function stars(n: number): HTMLElement {
   const full = Math.round(Math.max(0, Math.min(3, n)));
   return h('span', { class: 'stars', ariaLabel: `${full} trên 3 sao` }, '★'.repeat(full), h('span', { class: 'off' }, '★'.repeat(3 - full)));
 }
 
 export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
-  const career = h('section', { class: 'panel career' });
+  const career = h('section', { class: 'panel career hero' });
   // Hàng poster vuốt ngang; danh sách bài của poster đang chọn nằm bên dưới
   const list = h('div', { class: 'posters' });
   const scriptsBox = h('div', { class: 'col', style: { gap: '12px' } });
@@ -123,10 +127,18 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
     }
   };
   const sync = syncButton();
-  const themeBtn = h('button', { class: 'link' }, opts.themeLabel());
+  // Nút đổi nền: biểu tượng mặt trăng (đang sáng, chạm để sang tối) hoặc mặt trời; nhãn đọc màn hình là "Nền tối"/"Nền sáng"
+  const themeBtn = h('button', { class: 'icon-btn theme-btn' });
+  const paintThemeBtn = () => {
+    const label = opts.themeLabel();
+    themeBtn.replaceChildren(svgIcon(/tối/i.test(label) ? ICON_MOON : ICON_SUN));
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.title = label;
+  };
+  paintThemeBtn();
   themeBtn.onclick = () => {
     opts.onToggleTheme();
-    themeBtn.textContent = opts.themeLabel();
+    paintThemeBtn();
   };
 
   const screen = h(
@@ -137,9 +149,15 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
       { class: 'col' },
       h(
         'header',
-        { class: 'brand' },
-        h('div', null, h('div', { class: 'eyebrow' }, 'Tiếng Anh sân khấu'), h('h1', null, 'MC Life ', h('em', null, 'English Stage'))),
-        h('div', { class: 'home-actions' }, h('button', { class: 'gd-q', ariaLabel: 'Mở hướng dẫn sử dụng', title: 'Hướng dẫn', onclick: () => openGuide() }, '?'), sync.el, themeBtn)
+        { class: 'home-head' },
+        h(
+          'div',
+          { class: 'home-top' },
+          h('span', { class: 'home-mark' }, svgIcon(ICON_MIC)),
+          h('div', { class: 'home-actions' }, sync.el, h('button', { class: 'icon-btn gd-q', ariaLabel: 'Mở hướng dẫn sử dụng', title: 'Hướng dẫn', onclick: () => openGuide() }, '?'), themeBtn)
+        ),
+        h('div', { class: 'eyebrow' }, 'Tiếng Anh sân khấu'),
+        h('h1', { class: 'home-title' }, 'MC Life ', h('em', null, 'English Stage'))
       ),
       helpStrip('start'),
       h('div', { class: 'spacer-hero' }),
@@ -165,9 +183,9 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
       h(
         'div',
         { class: 'meta stats' },
-        h('span', null, 'Danh tiếng ', h('b', null, fmtRep(rep) === '—' ? 'chưa có' : `${fmtRep(rep)} ★`)),
-        h('span', null, 'Show đã dẫn ', h('b', null, String(stats.shows))),
-        h('span', null, 'Chuỗi ngày ', h('b', null, String(streak.count)))
+        h('span', null, h('b', null, fmtRep(rep) === '—' ? '—' : `${fmtRep(rep)}★`), 'Danh tiếng'),
+        h('span', null, h('b', null, String(stats.shows)), 'Show đã dẫn'),
+        h('span', null, h('b', null, `${streak.count}🔥`), 'Chuỗi ngày')
       )
     );
   }

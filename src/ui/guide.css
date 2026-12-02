@@ -1,20 +1,20 @@
 /* Trang Hướng dẫn (phủ toàn màn hình) và gợi ý tại chỗ ở đầu mỗi mục. Màu lấy từ biến của base.css. */
 .gd-veil {
   position: fixed; inset: 0; z-index: 70; display: flex; justify-content: center;
-  background: rgba(30, 26, 20, 0.28);
+  background: rgba(24, 14, 52, 0.34); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
 .gd-panel {
   width: min(100%, 640px); height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  background: var(--bg); display: flex; flex-direction: column; gap: 12px;
+  background: var(--bg); display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-lg);
   padding: calc(14px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
   animation: gd-in 0.18s ease-out;
 }
 @keyframes gd-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .gd-panel { animation: none; } }
 .gd-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.gd-head h2 { margin: 0; font: 700 26px/1.1 var(--display); }
+.gd-head h2 { margin: 0; font: 800 28px/1.1 var(--display); letter-spacing: -0.02em; }
 .gd-search {
-  width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line);
+  width: 100%; min-height: 48px; padding: 10px 16px; border-radius: 99px; border: 1px solid var(--line);
   background: var(--panel); color: var(--ink); font: inherit; font-size: 16px;
 }
 .gd-list { display: grid; gap: 10px; }
@@ -26,9 +26,9 @@
 }
 .gd-entry > summary::-webkit-details-marker { display: none; }
 .gd-entry > summary::after {
-  content: '+'; position: absolute; right: 16px; top: 12px; font: 600 22px/1 var(--body); color: var(--accent);
+  content: '+'; position: absolute; right: 14px; top: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); font: 700 18px/1 var(--body); color: var(--accent); transition: transform 0.2s;
 }
-.gd-entry[open] > summary::after { content: '−'; }
+.gd-entry[open] > summary::after { content: '−'; transform: rotate(180deg); }
 .gd-entry > summary b { font: 700 17px/1.35 var(--display); color: var(--ink); }
 .gd-entry > summary span { font-size: 15px; line-height: 1.5; color: var(--muted); }
 .gd-body { display: grid; gap: 8px; padding: 0 16px 16px; font-size: 16px; line-height: 1.55; }
@@ -47,6 +47,10 @@
 /* Nút "?" tròn ở thanh trên màn bài học và màn chính */
 .gd-q {
   flex: none; width: var(--tap); height: var(--tap); border-radius: 50%; border: 1px solid var(--line);
-  background: var(--panel); color: var(--ink); font: 700 18px/1 var(--display);
+  background: var(--panel); color: var(--accent); font: 800 18px/1 var(--display); box-shadow: var(--shadow);
 }
-.home-actions { display: flex; align-items: center; gap: 10px; }
+.home-actions { display: flex; align-items: center; gap: 8px; }
+.home-actions .sync-btn {
+  min-height: var(--tap); padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--glass);
+  color: var(--ink); font-weight: 600; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}

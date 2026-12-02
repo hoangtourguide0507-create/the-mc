@@ -1,7 +1,7 @@
 /* Đồng bộ nhiều máy (src/ui/sync.ts). Khung thẻ dùng chung .wp-veil/.wp-card của wordpick.css, ô nhập dùng .ask-* của askAi.css. */
 .sync-btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
-.sync-dot[data-phase='idle'] { background: #4f8a4b; }
+.sync-dot[data-phase='idle'] { background: #2fbf71; box-shadow: 0 0 0 3px rgba(47, 191, 113, 0.2); }
 .sync-dot[data-phase='busy'] { background: var(--accent); animation: sync-pulse 1s ease-in-out infinite; }
 .sync-dot[data-phase='waiting'] { background: var(--accent); }
 .sync-dot[data-phase='error'] { background: var(--bad-ink); }

@@ -21,7 +21,7 @@ interface Look {
 }
 
 const LOOKS: Record<StageTheme, Look> = {
-  lounge: { accent: '#C9A86A', drape: '#EFE6D6', guest: '#8C6F4E', decor: loungeDecor },
+  lounge: { accent: '#A98BF0', drape: '#ECE6F6', guest: '#6E5A9E', decor: loungeDecor },
   conference: { accent: '#7FA3D9', drape: '#E6EBF2', guest: '#4F6788', decor: bannersDecor },
   runway: { accent: '#A9A6B8', drape: '#ECEAF0', guest: '#6E6A7C', decor: runwayDecor },
   concert: { accent: '#B79AD0', drape: '#EDE6F2', guest: '#7B6496', decor: concertDecor },
@@ -49,8 +49,8 @@ export class LiveStage implements GameScene {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(58, 1, 0.1, 80);
 
-  private bg = new THREE.Color('#F3EEE5');
-  private hemi = new THREE.HemisphereLight('#ffffff', '#E6D9C4', 2.1);
+  private bg = new THREE.Color('#F2EFF8');
+  private hemi = new THREE.HemisphereLight('#ffffff', '#E3DAF0', 2.1);
   private sun = new THREE.DirectionalLight('#FFF4E2', 1.5);
   private decor = new THREE.Group();
   private led: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
@@ -103,9 +103,9 @@ export class LiveStage implements GameScene {
     this.scene.add(this.hemi, this.sun);
 
     // Sàn và thảm lối đi giữa
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 50), new THREE.MeshLambertMaterial({ color: '#E9E0D0' }));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 50), new THREE.MeshLambertMaterial({ color: '#E7E1F0' }));
     floor.rotation.x = -Math.PI / 2;
-    const aisle = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 14), new THREE.MeshLambertMaterial({ color: '#DCCDB6' }));
+    const aisle = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 14), new THREE.MeshLambertMaterial({ color: '#D8CBF0' }));
     aisle.rotation.x = -Math.PI / 2;
     aisle.position.set(0, 0.01, 1);
     this.scene.add(floor, aisle);
@@ -124,7 +124,7 @@ export class LiveStage implements GameScene {
     }
 
     // Bục sân khấu, bậc thềm và viền
-    const deckMat = new THREE.MeshLambertMaterial({ color: '#FBF7EF' });
+    const deckMat = new THREE.MeshLambertMaterial({ color: '#FCFAFF' });
     const deck = new THREE.Mesh(new THREE.BoxGeometry(12, 0.6, 4.4), deckMat);
     deck.position.set(0, 0.3, -6.4);
     const step = new THREE.Mesh(new THREE.BoxGeometry(3, 0.3, 0.8), deckMat);
@@ -136,7 +136,7 @@ export class LiveStage implements GameScene {
     // Màn LED: chữ tên sự kiện vẽ bằng canvas
     this.led = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.2), new THREE.MeshBasicMaterial({ fog: false }));
     this.led.position.set(0, 3.5, -9.4);
-    const frame = new THREE.Mesh(new THREE.PlaneGeometry(9.3, 4.5), new THREE.MeshLambertMaterial({ color: '#D8C7A8' }));
+    const frame = new THREE.Mesh(new THREE.PlaneGeometry(9.3, 4.5), new THREE.MeshLambertMaterial({ color: '#D6CBEA' }));
     frame.position.set(0, 3.5, -9.45);
     this.scene.add(frame, this.led);
 
@@ -403,7 +403,7 @@ export class LiveStage implements GameScene {
 
   private applyMode(): void {
     const light = this.mode === 'light';
-    this.bg.set(light ? '#F3EEE5' : '#1B1C21');
+    this.bg.set(light ? '#F2EFF8' : '#15121F');
     (this.scene.fog as THREE.Fog).color.copy(this.bg);
     this.hemi.intensity = light ? 2.1 : 0.75;
     this.sun.intensity = light ? 1.5 : 0.9;
@@ -601,21 +601,21 @@ function ledTexture(accent: string, title: string): THREE.CanvasTexture {
   c.height = 480;
   const x = c.getContext('2d')!;
   const g = x.createLinearGradient(0, 0, 1024, 480);
-  g.addColorStop(0, '#FBF6EC');
-  g.addColorStop(1, `#${new THREE.Color(accent).lerp(new THREE.Color('#FBF6EC'), 0.45).getHexString()}`);
+  g.addColorStop(0, '#FBF9FF');
+  g.addColorStop(1, `#${new THREE.Color(accent).lerp(new THREE.Color('#FBF9FF'), 0.45).getHexString()}`);
   x.fillStyle = g;
   x.fillRect(0, 0, 1024, 480);
   x.strokeStyle = accent;
   x.lineWidth = 3;
   x.strokeRect(28, 28, 968, 424);
-  x.fillStyle = '#4A3F33';
+  x.fillStyle = '#2E2350';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   let size = 64;
-  x.font = `italic 700 ${size}px "Playfair Display", Georgia, serif`;
+  x.font = `800 ${size}px "Be Vietnam Pro", system-ui, sans-serif`;
   while (size > 40 && x.measureText(title).width > 880) {
     size -= 6;
-    x.font = `italic 700 ${size}px "Playfair Display", Georgia, serif`;
+    x.font = `800 ${size}px "Be Vietnam Pro", system-ui, sans-serif`;
   }
   x.fillText(title, 512, 96);
   const t = new THREE.CanvasTexture(c);
