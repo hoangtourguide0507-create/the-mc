@@ -7,7 +7,7 @@
  * không đang giữa một mục luyện tập); chưa an toàn thì chờ lần sau, không đẩy gì lên để khỏi mất tiến độ của máy kia.
  * Token, mã Gist và bản gốc lần đồng bộ trước nằm ở localStorage `mclife.sync.*`, không bao giờ nằm trong mã nguồn.
  */
-import { SYNC_FILE, SYNC_KEYS, isEqual, mergeData, parseDoc, readData, type SyncData, type SyncDoc } from './sync';
+import { SYNC_FILE, SYNC_KEYS, isEqual, mergeData, parseDoc, readData, withLocalFields, type SyncData, type SyncDoc } from './sync';
 
 const TOKEN_KEY = 'mclife.sync.token';
 const LOGIN_KEY = 'mclife.sync.login';
@@ -181,10 +181,10 @@ function readBase(): SyncData | null {
   }
 }
 
-function writeData(data: SyncData) {
+function writeData(data: Partial<Record<(typeof SYNC_KEYS)[number], unknown>>) {
   for (const k of SYNC_KEYS) {
     if (data[k] === undefined) ls.del(k);
-    else ls.set(k, JSON.stringify(data[k]));
+    else ls.set(k, JSON.stringify(withLocalFields(k, data[k], ls.get(k))));
   }
 }
 
@@ -249,9 +249,10 @@ export async function syncNow(trigger: SyncTrigger): Promise<void> {
         again = trigger;
         return;
       }
-      const state = hooks.load(merged['mclife.v2'] ?? {});
-      merged = { ...merged, 'mclife.v2': JSON.parse(JSON.stringify(state)) };
-      writeData(merged);
+      // Nạp vào store kèm trường riêng của máy này (giọng đã chọn); bản gửi lên vẫn không có các trường đó
+      const state = hooks.load(withLocalFields('mclife.v2', merged['mclife.v2'] ?? {}, ls.get('mclife.v2')));
+      writeData({ ...merged, 'mclife.v2': state });
+      merged = readData(ls.get);
       applied = true;
     }
     if (!remote || !isEqual(merged, remote.data)) {

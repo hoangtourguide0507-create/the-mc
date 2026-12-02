@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const bundle = async (entry, name) => {
   const outfile = path.join(os.tmpdir(), `mc-${name}-${process.pid}.mjs`);
-  await build({ entryPoints: [path.join(root, entry)], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'silent', define: { __APP_BUILD__: '"test"' }, loader: { '.css': 'empty' } });
+  await build({ entryPoints: [path.join(root, entry)], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'silent', define: { __APP_BUILD__: '"test"', 'import.meta.env': '{"BASE_URL":"/","PROD":false,"DEV":false}' }, loader: { '.css': 'empty' } });
   return outfile;
 };
 const S = await import(pathToFileURL(await bundle('src/core/sync.ts', 'sync')).href);
@@ -51,9 +51,18 @@ assert.deepEqual(cha({ lv: 2, pts: 10 }, { lv: 2, pts: 40 }), { lv: 2, pts: 40 }
 assert.deepEqual(S.merge3({ avg: 2, n: 4 }, { avg: 2.5, n: 6 }, { avg: 1, n: 5 }, false, 'mclife.v2.rep'), { avg: 2.5, n: 6 }, 'danh tiếng lấy bên tính nhiều show hơn');
 assert.deepEqual(
   S.merge3({ count: 3, best: 3, last: '2026-11-30' }, { count: 4, best: 4, last: '2026-12-01' }, { count: 1, best: 6, last: '2026-12-02' }, true, 'mclife.v2.streak'),
-  { count: 1, best: 6, last: '2026-12-02' },
-  'chuỗi ngày theo ngày học gần nhất, kỷ lục giữ lớn nhất'
+  { count: 5, best: 6, last: '2026-12-02' },
+  'hai máy học ngày liền kề: nối chuỗi (4 tới hôm qua + học hôm nay = 5), kỷ lục giữ lớn nhất'
 );
+const streak = (l, r) => S.merge3(undefined, l, r, true, 'mclife.v2.streak');
+assert.deepEqual(streak({ count: 1, best: 1, last: '2026-12-02' }, { count: 30, best: 30, last: '2026-12-01' }), { count: 31, best: 31, last: '2026-12-02' }, 'máy mới học hôm nay không làm chuỗi 30 ngày tụt về 1');
+assert.deepEqual(streak({ count: 1, best: 1, last: '2026-12-02' }, { count: 30, best: 30, last: '2026-12-02' }), { count: 30, best: 30, last: '2026-12-02' }, 'cùng ngày: giữ chuỗi dài hơn');
+assert.deepEqual(streak({ count: 2, best: 2, last: '2026-12-02' }, { count: 30, best: 30, last: '2026-11-20' }), { count: 2, best: 30, last: '2026-12-02' }, 'đã đứt chuỗi thật thì không nối');
+assert.deepEqual(streak({ count: 0, best: 0, last: '' }, { count: 9, best: 12, last: '2026-12-01' }), { count: 9, best: 12, last: '2026-12-01' }, 'máy chưa học bao giờ');
+
+// Giọng trình duyệt là riêng từng máy: không gửi lên, không đè
+assert.deepEqual(S.readData((k) => (k === 'mclife.v2' ? '{"xp":1,"voiceURI":"Samantha"}' : null)), { 'mclife.v2': { xp: 1 } });
+assert.deepEqual(S.withLocalFields('mclife.v2', { xp: 9, voiceURI: 'PC voice' }, '{"voiceURI":"Samantha"}'), { xp: 9, voiceURI: 'Samantha' });
 
 /* ---------- giới hạn mảng ---------- */
 const pronSrc = readFileSync(path.join(root, 'src/data/pronunciation.ts'), 'utf8');
@@ -106,12 +115,12 @@ const makeStorage = () => {
 globalThis.document = { visibilityState: 'visible', addEventListener() {}, documentElement: { dataset: {} } };
 const svcFile = await bundle('src/core/syncService.ts', 'syncsvc');
 let loadN = 0;
-async function openDevice(storage) {
+async function openDevice(storage, load = (raw) => raw) {
   globalThis.localStorage = storage;
   globalThis.window = { localStorage: storage, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, location: { search: '' }, addEventListener() {} };
   const mod = await import(`${pathToFileURL(svcFile).href}?n=${loadN++}`);
   let applied = 0;
-  mod.initSync({ canApply: () => true, onApplied: () => (applied += 1), save() {}, load: (raw) => raw });
+  mod.initSync({ canApply: () => true, onApplied: () => (applied += 1), save() {}, load });
   for (let i = 0; i < 200 && mod.syncStatus().phase === 'busy'; i++) await new Promise((r) => setTimeout(r, 1));
   return { mod, applied: () => applied };
 }
@@ -173,5 +182,68 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = async () => ({ ok: false, status: 401, headers: new Map(), json: async () => ({}) });
 await assert.rejects(dev.mod.connectSync(token), /không đúng hoặc đã hết hạn/);
 globalThis.fetch = realFetch;
+
+/* ---------- Kịch bản thật của người học: một máy đã học rất xa, một máy trắng ----------
+ * Máy trắng là bản lưu mặc định thật của game (hydrateState({})) sau khi mở game hôm nay. Thử cả hai thứ tự kết nối;
+ * tiến độ của máy học xa không được mất hay tụt ở bất kỳ trường nào. */
+const Store = await import(pathToFileURL(await bundle('src/core/store.ts', 'store')).href);
+const today = '2026-12-02';
+function farState() {
+  const st = Store.hydrateState({});
+  st.xp = 48210;
+  st.charisma = { lv: 9, pts: 140 };
+  st.rep = { avg: 2.71, n: 186 };
+  st.day = 87;
+  st.dayDate = '2026-12-01';
+  st.streak = { count: 41, best: 41, last: '2026-12-01' };
+  st.stats = { shows: 412, daily: 160, mastered: 133, bestStars: Object.fromEntries(Array.from({ length: 140 }, (_, i) => [`scene${i}`, 1 + (i % 3)])) };
+  st.learned = Array.from({ length: 300 }, (_, i) => `phrase${i}`);
+  st.notes = Object.fromEntries(Array.from({ length: 90 }, (_, i) => [`word${i}`, { key: `word${i}`, text: `word${i}`, vocab: true, pron: i % 2 === 0, ctx: 'c', day: 100 + i, at: i, box: i % 5, due: 200 + i }]));
+  st.learn.exposure = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`s${i}`, 3]));
+  st.speak = { long: { l1: { best: 3, tries: 9 } }, interp: { i1: { best: 2, tries: 4 } } };
+  st.quests.done = { q1: true, q2: true, q3: true };
+  st.pron.progress = { p1: { tries: 40, ok: 33 } };
+  st.voiceURI = 'Samantha';
+  return st;
+}
+function freshState() {
+  const st = Store.hydrateState({});
+  st.day = 1;
+  st.dayDate = today;
+  return st;
+}
+const farExtra = { 'mclife.tour.progress': { hoguom: { s1: 3, s2: 2 } }, 'mclife.talk.best': { t1: 10, t2: 8 }, 'mclife.guide.seen': ['start', 'lesson'] };
+function checkFar(st, label) {
+  const want = farState();
+  for (const f of ['xp', 'charisma', 'rep', 'stats', 'learned', 'notes', 'speak', 'quests', 'pron']) assert.deepEqual(st[f], want[f], `${label}: ${f} giữ nguyên như máy học xa`);
+  assert.deepEqual(st.learn.exposure, want.learn.exposure, `${label}: learn.exposure`);
+  assert.equal(st.streak.count, 41, `${label}: chuỗi ngày không tụt`);
+  assert.ok(st.day >= 87, `${label}: số ngày học không tụt`);
+}
+for (const order of ['far-first', 'fresh-first']) {
+  gist.id = null;
+  gist.content = null;
+  const farLs = makeStorage();
+  const freshLs = makeStorage();
+  farLs.setItem('mclife.v2', JSON.stringify(farState()));
+  for (const [k, v] of Object.entries(farExtra)) farLs.setItem(k, JSON.stringify(v));
+  freshLs.setItem('mclife.v2', JSON.stringify({ ...freshState(), voiceURI: 'Google UK English Female' }));
+  const steps = order === 'far-first' ? [farLs, freshLs] : [freshLs, farLs];
+  for (const ls of steps) {
+    const d = await openDevice(ls, (raw) => Store.hydrateState(raw));
+    await d.mod.connectSync(token);
+  }
+  // Mỗi máy mở lại một lần nữa để nhận bản cuối
+  for (const ls of [farLs, freshLs]) await openDevice(ls, (raw) => Store.hydrateState(raw));
+  for (const [ls, who] of [[farLs, 'máy học xa'], [freshLs, 'máy mới']]) {
+    const st = JSON.parse(ls.getItem('mclife.v2'));
+    checkFar(st, `${order} / ${who}`);
+    for (const [k, v] of Object.entries(farExtra)) assert.deepEqual(JSON.parse(ls.getItem(k)), v, `${order} / ${who}: ${k}`);
+  }
+  assert.equal(JSON.parse(farLs.getItem('mclife.v2')).voiceURI, 'Samantha', `${order}: máy học xa giữ giọng của mình`);
+  assert.equal(JSON.parse(freshLs.getItem('mclife.v2')).voiceURI, 'Google UK English Female', `${order}: máy mới giữ giọng của mình`);
+  assert.ok(!gist.content.includes('Samantha'), 'giọng riêng của máy không nằm trên Gist');
+  checkFar(JSON.parse(gist.content).data['mclife.v2'], `${order} / Gist`);
+}
 
 console.log('sync: OK');

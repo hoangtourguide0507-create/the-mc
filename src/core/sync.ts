@@ -15,6 +15,9 @@ export const SYNC_KEYS = ['mclife.v2', 'mclife.tour.progress', 'mclife.talk.best
 export type SyncKey = (typeof SYNC_KEYS)[number];
 export type SyncData = Partial<Record<SyncKey, unknown>>;
 
+/** Trường trong bản lưu game thuộc riêng từng máy (giọng trình duyệt đã chọn): không gửi lên, không ghi đè. */
+export const LOCAL_FIELDS: Partial<Record<SyncKey, string[]>> = { 'mclife.v2': ['voiceURI'] };
+
 /** Tên file trong Gist riêng tư của người học. */
 export const SYNC_FILE = 'mclife-sync.json';
 
@@ -63,14 +66,25 @@ const WHOLE_RULES: Record<string, (local: Obj, remote: Obj, localNewer: boolean)
   'mclife.v2.charisma': (l, r) => (num(l.lv) !== num(r.lv) ? (num(l.lv) > num(r.lv) ? l : r) : num(l.pts) >= num(r.pts) ? l : r),
   // Danh tiếng là trung bình trượt: lấy bên đã tính nhiều show hơn
   'mclife.v2.rep': (l, r, newer) => (num(l.n) !== num(r.n) ? (num(l.n) > num(r.n) ? l : r) : newer ? l : r),
-  // Chuỗi ngày: lấy bên học gần đây hơn, giữ kỷ lục lớn nhất
+  // Chuỗi ngày: lấy bên học gần đây hơn, giữ kỷ lục lớn nhất. Hai máy học nối tiếp nhau (cùng ngày hoặc ngày liền kề)
+  // thì nối chuỗi: máy cũ 30 ngày tới hôm qua + máy mới học hôm nay (đếm 1) = 31, không tụt về 1.
   'mclife.v2.streak': (l, r, newer) => {
     const ll = String(l.last ?? '');
     const rl = String(r.last ?? '');
     const pick = ll !== rl ? (ll > rl ? l : r) : num(l.count) !== num(r.count) ? (num(l.count) > num(r.count) ? l : r) : newer ? l : r;
-    return { ...pick, best: Math.max(num(l.best), num(r.best), num(pick.count)) };
+    const other = pick === l ? r : l;
+    const gap = dayGap(String(other.last ?? ''), String(pick.last ?? ''));
+    const count = gap !== null && gap <= 1 ? Math.max(num(pick.count), num(other.count) + gap) : num(pick.count);
+    return { ...pick, count, best: Math.max(num(l.best), num(r.best), count) };
   },
 };
+
+/** Số ngày từ `a` tới `b` (dạng YYYY-MM-DD); null nếu thiếu hoặc sai dạng. */
+function dayGap(a: string, b: string): number | null {
+  const t = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) : NaN);
+  const d = Math.round((t(b) - t(a)) / 86_400_000);
+  return Number.isFinite(d) ? d : null;
+}
 
 const keyOf = (v: unknown) => JSON.stringify(v);
 
@@ -159,12 +173,30 @@ export function readData(get: (k: string) => string | null): SyncData {
     const raw = get(k);
     if (raw == null) continue;
     try {
-      data[k] = JSON.parse(raw);
+      const v = JSON.parse(raw);
+      const own = LOCAL_FIELDS[k];
+      if (own && isObj(v)) for (const f of own) delete v[f];
+      data[k] = v;
     } catch {
       // bỏ khoá hỏng
     }
   }
   return data;
+}
+
+/** Ghép lại trường riêng của máy (LOCAL_FIELDS) vào giá trị sắp ghi xuống máy. */
+export function withLocalFields(k: SyncKey, value: unknown, currentRaw: string | null): unknown {
+  const own = LOCAL_FIELDS[k];
+  if (!own || !isObj(value) || !currentRaw) return value;
+  try {
+    const cur = JSON.parse(currentRaw);
+    if (!isObj(cur)) return value;
+    const out: Obj = { ...value };
+    for (const f of own) if (f in cur) out[f] = cur[f];
+    return out;
+  } catch {
+    return value;
+  }
 }
 
 /** Nhận dạng sơ bộ token GitHub dán vào (classic `ghp_`, fine-grained `github_pat_`). */
