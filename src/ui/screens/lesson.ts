@@ -714,9 +714,19 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
       );
       return;
     }
+    // Cùng kiểu bảng điều khiển với lượt thường: mic tròn ở giữa, Gõ bên phải
+    const gap = () => h('span', { class: 'dock-gap', ariaHidden: 'true' });
     micEl.append(
-      h('button', { class: `btn main${it.phase === 'rec' ? ' rec' : ''}`, style: { width: '100%' }, onclick: () => void incidentMic() }, it.phase === 'rec' ? 'Dừng và chấm' : 'Chạm để ứng biến'),
-      h('div', { class: 'row' }, h('button', { class: 'btn quiet', ariaLabel: 'Gõ thay mic', onclick: () => { showFallback = !showFallback; render(); } }, 'Gõ'), h('span', { class: 'grow' }))
+      h('div', { class: `mic-hint${it.phase === 'rec' ? ' rec' : ''}` }, it.phase === 'rec' ? 'Đang nghe · chạm để dừng và chấm' : 'Chạm mic để ứng biến'),
+      h(
+        'div',
+        { class: 'dock' },
+        gap(),
+        gap(),
+        h('button', { class: `mic-btn${it.phase === 'rec' ? ' rec' : ''}`, ariaLabel: it.phase === 'rec' ? 'Dừng và chấm' : 'Chạm để ứng biến', onclick: () => void incidentMic() }, icon(it.phase === 'rec' ? 'stop' : 'mic')),
+        gap(),
+        dockBtn('keyboard', 'Gõ', () => { showFallback = !showFallback; render(); }, { pressed: showFallback })
+      )
     );
     if (showFallback) {
       micEl.append(
