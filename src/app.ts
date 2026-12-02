@@ -2,6 +2,14 @@
  * Điểm vào của bản three.js thuần (không React).
  * 3D chỉ làm nền: một sân khấu tối đổi bối cảnh theo tình huống; nội dung học là HTML phủ lên.
  */
+// Font đóng gói cùng game (không cần Google Fonts): Be Vietnam Pro cho chữ, Space Grotesk cho tiêu đề và số
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/be-vietnam-pro/800.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/700.css';
 import './ui/base.css';
 import { SpeechEngine, Voice } from './audio/audioSystem';
 import { gameStore, hydrateState } from './core/store';
@@ -42,7 +50,7 @@ try {
   // chế độ riêng tư: dùng mặc định
 }
 document.documentElement.dataset.theme = uiTheme;
-document.querySelector('meta[name="theme-color"]')?.setAttribute('content', uiTheme === 'light' ? '#F4F2F9' : '#110F1A');
+document.querySelector('meta[name="theme-color"]')?.setAttribute('content', uiTheme === 'light' ? '#ECEFF5' : '#0B1020');
 
 /* ---------- iOS (web app ở Màn hình chính): vùng hiển thị bị hụt đúng bằng thanh trạng thái ----------
  * Với thanh trạng thái trong suốt, iOS báo chiều cao cửa sổ thấp hơn màn hình thật, để lại một dải trống ở đáy.
@@ -76,7 +84,7 @@ engine.start();
 function setUiTheme(next: UiTheme) {
   uiTheme = next;
   document.documentElement.dataset.theme = next;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#F4F2F9' : '#110F1A');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#ECEFF5' : '#0B1020');
   backdrop.setMode(next);
   live?.setMode(next);
   try {

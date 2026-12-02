@@ -31,7 +31,7 @@ function careerCard(st: GameState): HTMLElement {
   const repText = rep.n > 0 ? `${fmtRep(rep)} ★` : 'chưa có';
   return h(
     'section',
-    { class: 'panel career hero' },
+    { class: 'panel career' },
     h(
       'div',
       { class: 'row' },

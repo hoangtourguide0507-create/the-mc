@@ -146,7 +146,10 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
   const meterEl = h('div', { class: 'l-meter' }, h('div', { class: 'top' }, moodEl, streakEl, scoreEl), h('div', { class: 'heat' }, heatFill));
   const fxEl = h('div', { class: 'l-fx', ariaHidden: 'true' });
   const bubbleEl = h('div', { class: 'l-bubble' });
-  const stageEl = h('div', { class: 'l-stage' }, topEl, meterEl, fxEl, bubbleEl);
+  // Khung ngắm máy quay phủ lên cảnh 3D: bốn góc và đèn ON AIR (sáng khi đang thu tiếng, luôn sáng khi Diễn)
+  const airEl = h('span', { class: `onair${perform ? ' lit' : ''}` }, h('i'), perform ? 'LIVE' : 'ON AIR');
+  const vfEl = h('div', { class: 'l-vf', ariaHidden: 'true' }, airEl);
+  const stageEl = h('div', { class: 'l-stage' }, topEl, meterEl, vfEl, fxEl, bubbleEl);
   const sheetEl = h('div', { class: 'l-sheet' }, bodyEl, micEl);
   const screen = h('div', { class: 'lesson live' }, stageEl, sheetEl);
   root.append(screen);
@@ -156,6 +159,7 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
     const mood = moodOf(show.heat);
     meterEl.dataset.mood = mood;
     heatFill.style.width = `${show.heat}%`;
+    heatFill.style.setProperty('--h', `${show.heat}%`);
     moodEl.textContent = MOOD_LABEL[mood];
     streakEl.textContent = show.streak >= 2 ? `Chuỗi ${show.streak} · ×${multiplier(show.streak).toFixed(1)}` : '';
     streakEl.classList.toggle('on', show.streak >= 2);
@@ -723,9 +727,9 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
         { class: 'dock' },
         gap(),
         gap(),
-        h('button', { class: `mic-btn${it.phase === 'rec' ? ' rec' : ''}`, ariaLabel: it.phase === 'rec' ? 'Dừng và chấm' : 'Chạm để ứng biến', onclick: () => void incidentMic() }, icon(it.phase === 'rec' ? 'stop' : 'mic')),
+        h('button', { class: `mic-btn${it.phase === 'rec' ? ' rec' : ''}`, ariaLabel: it.phase === 'rec' ? 'Dừng và chấm' : 'Chạm để ứng biến', onclick: () => void incidentMic() }, icon(it.phase === 'rec' ? 'stop' : 'mic'), h('span', null, it.phase === 'rec' ? 'DỪNG' : 'NÓI')),
         gap(),
-        dockBtn('keyboard', 'Gõ', () => { showFallback = !showFallback; render(); }, { pressed: showFallback })
+        dockBtn('keyboard', 'Gõ', () => { showFallback = !showFallback; render(); }, { pressed: showFallback, c: 'navy' })
       )
     );
     if (showFallback) {
@@ -779,25 +783,25 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
   /* ---------- Vẽ ---------- */
   const starsEl = (n: number) => h('span', { class: 'stars' }, '★'.repeat(n), h('span', { class: 'off' }, '★'.repeat(3 - n)));
 
+  /** Thanh trên: nút rời, tên bài, thanh tiến độ chia đoạn theo lượt (màu theo số sao), số lượt, hướng dẫn */
   function renderTop() {
     clear(topEl);
-    const played = turnStars.filter((s) => s > 0);
-    const avg = played.length ? Math.round(played.reduce((a, b) => a + b, 0) / played.length) : 0;
+    const segColor = (i: number) => {
+      if (i === turnIdx) return 'now';
+      if (i > turnIdx) return '';
+      const st = turnStars[i] || 0;
+      return st >= 3 ? 's3' : st === 2 ? 's2' : st === 1 ? 's1' : 's0';
+    };
     topEl.append(
-      h('button', { class: 'btn quiet', onclick: leave }, leaveArmed ? 'Chạm lần nữa để rời' : 'Rời'),
-      h('button', { class: 'gd-q', ariaLabel: 'Hướng dẫn các kiểu lượt', title: 'Hướng dẫn', onclick: () => openGuide({ focus: perform ? 'perform' : 'lesson', jump: false }) }, '?'),
+      h('button', { class: `icon-btn x-btn${leaveArmed ? ' armed' : ''}`, ariaLabel: leaveArmed ? 'Chạm lần nữa để rời' : 'Rời bài', title: 'Rời bài', onclick: leave }, leaveArmed ? 'Rời?' : icon('close')),
       h(
         'div',
         { class: 'info' },
         h('div', { class: 'ttl' }, h('span', { class: `mode${perform ? ' live' : ''}` }, perform ? 'Diễn' : 'Tập'), dayScript.title || baseScene.title),
-        h(
-          'div',
-          { class: 'prog' },
-          h('div', { class: 'bar' }, h('i', { style: { width: `${Math.round(((turnIdx + 1) / turns.length) * 100)}%` } })),
-          `Lượt ${turnIdx + 1}/${turns.length}`
-        )
+        h('div', { class: 'segs', role: 'progressbar', ariaValueNow: String(turnIdx + 1), ariaValueMax: String(turns.length) }, ...turns.map((_, i) => h('i', { class: segColor(i) })))
       ),
-      starsEl(avg)
+      h('span', { class: 'tc' }, h('small', null, 'LƯỢT'), `${turnIdx + 1}/${turns.length}`),
+      h('button', { class: 'icon-btn gd-q', ariaLabel: 'Hướng dẫn các kiểu lượt', title: 'Hướng dẫn', onclick: () => openGuide({ focus: perform ? 'perform' : 'lesson', jump: false }) }, '?')
     );
   }
 
@@ -833,6 +837,11 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
     return p;
   }
 
+  /** Nút công cụ nhỏ có icon màu kênh (Nghe lại, Nghe chậm, Hiện chữ, Dịch) */
+  function toolBtn(ic: IconName, label: string, c: string, onclick: () => void, title = ''): HTMLButtonElement {
+    return h('button', { class: 'tool', dataset: { c }, title: title || label, onclick }, icon(ic), label);
+  }
+
   function listenCard(): HTMLElement {
     const t = turn();
     return h(
@@ -841,7 +850,7 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
       h(
         'div',
         { class: 'head' },
-        h('span', { class: 'who' }, t.channel === 'inear' ? 'Tai nghe · ' : 'Nghe · ', h('b', null, npcName())),
+        h('span', { class: 'l3' }, h('span', { class: 'l3-ch' }, t.channel === 'inear' ? 'TAI NGHE' : 'NGHE'), h('span', { class: 'l3-name' }, npcName())),
         h('span', { class: `wave${npcSpeaking ? ' on' : ''}` }, ...[1, 2, 3, 4, 5, 6, 7].map(() => h('i')))
       ),
       // Chưa hiện chữ thì bong bóng chỉ có tên và sóng âm: nghe trước, đọc sau (×2 XP nghe)
@@ -849,15 +858,15 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
       revealed && translated && support.npcToggle ? h('p', { class: 'vi' }, t.npcVi) : null,
       h(
         'div',
-        { class: 'chips' },
-        h('button', { class: 'btn quiet', onclick: () => playNpc(false) }, 'Nghe lại'),
-        h('button', { class: 'btn quiet', onclick: () => playNpc(true) }, 'Nghe chậm'),
+        { class: 'tools' },
+        toolBtn('volume', 'Nghe lại', 'blue', () => playNpc(false)),
+        toolBtn('slow', 'Chậm', 'cyan', () => playNpc(true)),
         perform
           ? null
           : !revealed
-          ? h('button', { class: 'btn quiet', title: 'Giữ ẩn chữ để được ×2 XP nghe', onclick: () => { SFX.play('page'); revealed = true; render(); } }, 'Hiện chữ')
+          ? toolBtn('eye', 'Hiện chữ', 'yellow', () => { SFX.play('page'); revealed = true; render(); }, 'Giữ ẩn chữ để được ×2 XP nghe')
           : support.npcToggle
-          ? h('button', { class: 'btn quiet', onclick: () => { SFX.play('tap'); translated = !translated; render(); } }, translated ? 'Ẩn dịch' : 'Dịch')
+          ? toolBtn('translate', translated ? 'Ẩn dịch' : 'Dịch', 'magenta', () => { SFX.play('tap'); translated = !translated; render(); })
           : null
       )
     );
@@ -1042,10 +1051,10 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
   }
 
   /** Nút tròn có icon và nhãn nhỏ của thanh mic */
-  function dockBtn(ic: IconName, label: string, onclick: () => void, opt: { disabled?: boolean; title?: string; cls?: string; pressed?: boolean } = {}): HTMLButtonElement {
+  function dockBtn(ic: IconName, label: string, onclick: () => void, opt: { disabled?: boolean; title?: string; cls?: string; pressed?: boolean; c?: string } = {}): HTMLButtonElement {
     return h(
       'button',
-      { class: `dock-btn${opt.cls ? ' ' + opt.cls : ''}`, disabled: opt.disabled, title: opt.title || label, ariaLabel: label, ariaPressed: opt.pressed == null ? null : String(opt.pressed), onclick },
+      { class: `dock-btn${opt.cls ? ' ' + opt.cls : ''}`, dataset: { c: opt.c ?? 'blue' }, disabled: opt.disabled, title: opt.title || label, ariaLabel: label, ariaPressed: opt.pressed == null ? null : String(opt.pressed), onclick },
       h('span', { class: 'ic' }, icon(ic)),
       h('span', { class: 'lb' }, label)
     );
@@ -1084,26 +1093,28 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
         : 'Chạm mic để nói';
     micEl.append(h('div', { class: `mic-hint${micPhase === 'rec' ? ' rec' : ''}` }, hint));
 
-    const nextBtn = dockBtn(last ? 'finish' : 'next', last ? 'Kết thúc' : 'Tiếp', () => nextTurn(false), { disabled: !got, cls: got ? 'go' : '' });
-    const moreBtn = dockBtn('more', 'Thêm', () => { moreOpen = !moreOpen; renderMic(); }, { pressed: moreOpen });
+    const nextBtn = dockBtn(last ? 'finish' : 'next', last ? 'Kết thúc' : 'Tiếp', () => nextTurn(false), { disabled: !got, cls: got ? 'go' : '', c: 'green' });
+    const moreBtn = dockBtn('more', 'Thêm', () => { moreOpen = !moreOpen; renderMic(); }, { pressed: moreOpen, c: 'navy' });
+    airEl.classList.toggle('lit', perform || micPhase === 'rec');
     const spacer = () => h('span', { class: 'dock-gap', ariaHidden: 'true' });
     let center: HTMLElement;
     if (isQuiz) {
-      center = h('button', { class: `mic-btn${got ? '' : ' wait'}`, disabled: !got, ariaLabel: last ? 'Kết thúc' : 'Sang lượt sau', onclick: () => nextTurn(false) }, icon(last ? 'finish' : 'next'));
+      center = h('button', { class: `mic-btn go${got ? '' : ' wait'}`, disabled: !got, ariaLabel: last ? 'Kết thúc' : 'Sang lượt sau', onclick: () => nextTurn(false) }, icon(last ? 'finish' : 'next'), h('span', null, last ? 'XONG' : 'TIẾP'));
     } else {
       const phase = micPhase === 'rec' ? ' rec' : micPhase === 'arming' || micPhase === 'locked' ? ' wait' : got ? ' got' : '';
       center = h(
         'button',
         { class: `mic-btn${phase}`, disabled: locked, ariaLabel: micPhase === 'rec' ? 'Dừng và chấm điểm' : 'Chạm để nói', onclick: () => void micPress() },
-        icon(micPhase === 'rec' ? 'stop' : 'mic')
+        icon(micPhase === 'rec' ? 'stop' : 'mic'),
+        h('span', null, locked ? 'XONG' : micPhase === 'rec' ? 'DỪNG' : phase === ' wait' ? 'CHỜ' : got ? 'NÓI LẠI' : 'NÓI')
       );
     }
     const sampleTitle = noSample ? 'Nói thử trước, rồi mới nghe câu mẫu' : '';
     const dock = h(
       'div',
       { class: 'dock' },
-      !isQuiz && !perform ? dockBtn('volume', 'Mẫu', () => playSample(false), { disabled: noSample, title: sampleTitle || 'Nghe câu mẫu' }) : spacer(),
-      !isQuiz && !perform ? dockBtn('slow', 'Chậm', () => playSample(true), { disabled: noSample, title: sampleTitle || 'Nghe câu mẫu chậm' }) : spacer(),
+      !isQuiz && !perform ? dockBtn('volume', 'Mẫu', () => playSample(false), { disabled: noSample, title: sampleTitle || 'Nghe câu mẫu', c: 'blue' }) : spacer(),
+      !isQuiz && !perform ? dockBtn('slow', 'Chậm', () => playSample(true), { disabled: noSample, title: sampleTitle || 'Nghe câu mẫu chậm', c: 'cyan' }) : spacer(),
       center,
       isQuiz ? spacer() : nextBtn,
       !isQuiz || !perform ? moreBtn : spacer()

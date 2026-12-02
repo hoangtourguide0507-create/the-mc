@@ -138,12 +138,6 @@ function lockReason(sc: SceneData, lv: number, rep: { avg: number; n: number }):
   return lock.kind === 'level' ? `Mở ở Lv.${lock.need} · ${levelTitle(lock.need)}` : `Cần danh tiếng ${lock.need.toFixed(1)} sao`;
 }
 
-/** Bỏ giờ diễn ở đầu mô tả ("18:30 · ..."): bản mới không còn đồng hồ trong ngày */
-function plainSub(sub: string): string {
-  return sub.replace(/^\s*\d{1,2}:\d{2}(\s*[–-]\s*\d{1,2}:\d{2})?\s*·\s*/, '');
-}
-
-const ICON_MIC = 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M9 21h6';
 const ICON_MOON = 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
 const ICON_SUN = 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4';
 
@@ -152,37 +146,27 @@ function stars(n: number): HTMLElement {
   return h('span', { class: 'stars', ariaLabel: `${full} trên 3 sao` }, '★'.repeat(full), h('span', { class: 'off' }, '★'.repeat(3 - full)));
 }
 
-/** Vòng tiến độ SVG (0–1) cho thẻ Hôm nay */
-function ring(frac: number, label: string): SVGSVGElement {
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 64 64');
-  svg.setAttribute('class', 'ring');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', label);
-  const c = (cls: string) => {
-    const el = document.createElementNS(NS, 'circle');
-    el.setAttribute('cx', '32');
-    el.setAttribute('cy', '32');
-    el.setAttribute('r', '27');
-    el.setAttribute('class', cls);
-    return el;
-  };
-  const track = c('ring-track');
-  const fill = c('ring-fill');
-  const len = 2 * Math.PI * 27;
-  fill.setAttribute('stroke-dasharray', `${len}`);
-  fill.setAttribute('stroke-dashoffset', `${len * (1 - Math.max(0, Math.min(1, frac)))}`);
-  svg.append(track, fill);
-  return svg;
+/** Dải sọc màu chuẩn sóng truyền hình, dùng làm đường viền trang trí */
+const colorBars = () => h('div', { class: 'color-bars', ariaHidden: 'true' });
+
+/** Ngày hôm nay dạng "THỨ TƯ · 02.12" cho dòng trạng thái ở đầu màn chính */
+function todayLabel(): string {
+  const d = new Date();
+  const wd = ['CHỦ NHẬT', 'THỨ HAI', 'THỨ BA', 'THỨ TƯ', 'THỨ NĂM', 'THỨ SÁU', 'THỨ BẢY'][d.getDay()];
+  return `${wd} · ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
+/**
+ * Màn chính kiểu phòng điều khiển truyền hình (2026-12-02): dòng ON AIR + ngày, dải chữ chạy với số liệu hôm nay,
+ * thẻ "CUE tiếp theo" (bài kế, mục tiêu ngày, chuỗi, nhiệm vụ), thẻ thang nghề, rồi "kịch bản chương trình":
+ * mỗi sự kiện một hàng có màu kênh riêng, chạm để mở các bài ngay bên dưới.
+ */
 export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
-  const today = h('section', { class: 'panel today' });
-  const career = h('section', { class: 'panel career hero' });
-  // Hàng poster vuốt ngang; danh sách bài của poster đang chọn nằm bên dưới
-  const list = h('div', { class: 'posters' });
-  const scriptsBox = h('div', { class: 'col', style: { gap: '12px' } });
+  const ticker = h('div', { class: 'ticker', ariaHidden: 'true' });
+  const today = h('section', { class: 'cue' });
+  const career = h('section', { class: 'panel career' });
+  const list = h('div', { class: 'rundown' });
+  const scriptsBox = h('div', { class: 'rd-scripts' });
   let selected: string | null = selectedScene && SCENES[selectedScene] ? selectedScene : null;
   const filters = h('div', { class: 'filters', role: 'group', ariaLabel: 'Lọc theo nhóm sự kiện' });
   const paintFilters = () => {
@@ -194,6 +178,7 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
           'button',
           {
             class: 'filter',
+            dataset: { g: g.id },
             ariaPressed: String(activeGroup === g.id),
             onclick: () => {
               activeGroup = g.id;
@@ -203,7 +188,8 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
               renderList();
             },
           },
-          `${g.label} · ${n}`
+          h('span', null, g.label),
+          h('b', null, String(n))
         )
       );
     }
@@ -225,7 +211,8 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
 
   const screen = h(
     'div',
-    { class: 'screen' },
+    { class: 'screen home' },
+    ticker,
     h(
       'div',
       { class: 'col' },
@@ -235,20 +222,19 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
         h(
           'div',
           { class: 'home-top' },
-          h('span', { class: 'home-mark' }, svgIcon(ICON_MIC)),
+          h('span', { class: 'onair lit' }, h('i'), 'ON AIR'),
+          h('span', { class: 'tc' }, todayLabel()),
           h('div', { class: 'home-actions' }, sync.el, h('button', { class: 'icon-btn gd-q', ariaLabel: 'Mở hướng dẫn sử dụng', title: 'Hướng dẫn', onclick: () => openGuide() }, '?'), themeBtn)
         ),
-        h('div', { class: 'eyebrow' }, 'Tiếng Anh sân khấu'),
-        h('h1', { class: 'home-title' }, 'MC Life ', h('em', null, 'English Stage'))
+        h('h1', { class: 'home-title' }, h('span', null, 'MC Life'), h('em', null, 'English Stage')),
+        colorBars()
       ),
       helpStrip('start'),
-      h('div', { class: 'spacer-hero' }),
       today,
       career,
-      h('div', { class: 'section-title eyebrow' }, 'Tình huống'),
+      h('div', { class: 'section-title eyebrow' }, 'Kịch bản chương trình'),
       filters,
       list,
-      scriptsBox,
       h('p', { class: 'footnote' }, opts.footnote?.() ?? '')
     )
   );
@@ -260,21 +246,25 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
     const pct = charisma.lv >= MAX_LV ? 100 : Math.min(100, (charisma.pts / need) * 100);
     clear(career);
     career.append(
-      h('div', { class: 'row' }, h('span', { class: 'lv' }, `CẤP ${charisma.lv} / ${MAX_LV}`), h('span', { class: 'meta' }, charisma.lv >= MAX_LV ? 'Cấp cao nhất' : `${charisma.pts} / ${need} điểm`)),
-      h('div', { class: 'title' }, levelTitle(charisma.lv)),
-      h('div', { class: 'bar', role: 'progressbar', ariaValueNow: String(Math.round(pct)) }, h('i', { style: { width: `${pct}%` } })),
       h(
         'div',
-        { class: 'meta stats' },
-        h('span', null, h('b', null, fmtRep(rep) === '—' ? '—' : `${fmtRep(rep)}★`), 'Danh tiếng'),
-        h('span', null, h('b', null, String(stats.shows)), 'Show đã dẫn'),
-        h('span', null, h('b', null, `${streak.count}🔥`), 'Chuỗi ngày')
+        { class: 'row' },
+        h('span', { class: 'lv' }, h('small', null, 'CẤP'), h('b', null, String(charisma.lv))),
+        h('div', { class: 'lv-txt' }, h('div', { class: 'title' }, levelTitle(charisma.lv)), h('span', { class: 'meta' }, charisma.lv >= MAX_LV ? 'Cấp cao nhất' : `${charisma.pts} / ${need} điểm lên cấp ${charisma.lv + 1}`))
+      ),
+      h('div', { class: 'vu', role: 'progressbar', ariaValueNow: String(Math.round(pct)), style: { ['--h' as any]: `${pct}%` } }, h('i')),
+      h(
+        'div',
+        { class: 'stats' },
+        h('span', { dataset: { c: 'yellow' } }, h('b', null, fmtRep(rep) === '—' ? '—' : `${fmtRep(rep)}★`), 'Danh tiếng'),
+        h('span', { dataset: { c: 'cyan' } }, h('b', null, String(stats.shows)), 'Show đã dẫn'),
+        h('span', { dataset: { c: 'orange' } }, h('b', null, String(streak.count)), 'Ngày liên tiếp')
       )
     );
   }
 
   function renderToday() {
-    const { doneToday, streak, quests } = gameStore.getState().state;
+    const { doneToday, streak, quests, charisma, rep } = gameStore.getState().state;
     const done = Object.keys(doneToday).length;
     const t = continueTarget();
     const questDone = QUESTS.filter((q) => quests.done[q.id]).length;
@@ -282,31 +272,34 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
     append(today, [
       h(
         'div',
-        { class: 'today-top' },
-        h('div', { class: 'ring-box' }, ring(done / DAILY_GOAL, `Hôm nay ${done} trên ${DAILY_GOAL} tình huống`), h('b', null, `${Math.min(done, 99)}/${DAILY_GOAL}`)),
-        h(
-          'div',
-          { class: 'today-txt' },
-          h('h2', null, done >= DAILY_GOAL ? 'Đạt mục tiêu hôm nay' : 'Hôm nay'),
-          h('p', null, done >= DAILY_GOAL ? 'Học thêm nếu còn sức, chuỗi ngày đã được giữ.' : `Học ${DAILY_GOAL - Math.min(done, DAILY_GOAL)} tình huống nữa để đạt mục tiêu ngày.`)
-        )
+        { class: 'cue-top' },
+        h('span', { class: 'cue-k' }, t?.resume ? 'CUE · HỌC TIẾP BÀI ĐANG DỞ' : 'CUE TIẾP THEO'),
+        h('span', { class: 'goal', ariaLabel: `Hôm nay ${done} trên ${DAILY_GOAL} tình huống` }, ...Array.from({ length: DAILY_GOAL }, (_, i) => h('i', { class: i < done ? 'on' : '' })), h('b', null, `${done}/${DAILY_GOAL}`))
       ),
+      t ? h('h2', null, t.title) : h('h2', null, 'Chọn một tiết mục bên dưới'),
+      t ? h('p', null, t.sceneTitle) : null,
       t
-        ? h(
-            'button',
-            { class: 'today-go', onclick: () => opts.onStart(t.sceneId, t.scriptKey, false) },
-            art('clapper', 44),
-            h('span', { class: 'go-txt' }, h('small', null, t.resume ? 'Học tiếp bài đang dở' : 'Bài kế tiếp'), h('b', null, t.title), h('small', null, t.sceneTitle)),
-            h('span', { class: 'go-play' }, icon('play'))
-          )
+        ? h('button', { class: 'go-live', onclick: () => opts.onStart(t.sceneId, t.scriptKey, false) }, icon('play'), 'Lên sóng')
         : null,
       h(
         'div',
-        { class: 'today-chips' },
-        h('span', { class: 'chip-stat', dataset: { hue: 'amber' } }, art('warmup', 24), `${streak.count} ngày`),
-        h('button', { class: 'chip-stat', dataset: { hue: 'violet' }, onclick: () => opts.onQuests() }, art('trophy', 24), h('span', null, `Nhiệm vụ ${questDone}/${QUESTS.length}`), icon('chevron'))
+        { class: 'cue-chips' },
+        h('span', { class: 'chip-stat', dataset: { c: 'orange' } }, art('warmup', 22), `${streak.count} ngày`),
+        h('button', { class: 'chip-stat', dataset: { c: 'yellow' }, onclick: () => opts.onQuests() }, art('trophy', 22), h('span', null, `Nhiệm vụ ${questDone}/${QUESTS.length}`), icon('chevron'))
       ),
     ]);
+    // Dải chữ chạy: số liệu hôm nay, lặp hai lần để chạy liền
+    const items = [
+      `HÔM NAY ${done}/${DAILY_GOAL} TÌNH HUỐNG`,
+      `CHUỖI ${streak.count} NGÀY`,
+      `CẤP ${charisma.lv} · ${levelTitle(charisma.lv).toUpperCase()}`,
+      `NHIỆM VỤ ${questDone}/${QUESTS.length}`,
+      `DANH TIẾNG ${fmtRep(rep) === '—' ? 'CHƯA CÓ' : fmtRep(rep) + '★'}`,
+      t ? `KẾ TIẾP: ${t.title.toUpperCase()}` : '',
+    ].filter(Boolean);
+    const run = () => h('span', { class: 'tk-run' }, ...items.flatMap((x) => [h('span', null, x), h('i', null, '◆')]));
+    clear(ticker);
+    ticker.append(h('span', { class: 'tk-tag' }, 'TRỰC TIẾP'), h('div', { class: 'tk-track' }, run(), run()));
   }
 
   function renderList() {
@@ -314,49 +307,54 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
     clear(list);
     clear(scriptsBox);
     const group = GROUPS.find((g) => g.id === activeGroup);
+    let no = 0;
     for (const id of ORDER) {
       const sc = SCENES[id];
       if (!sc) continue;
       if (group && group.id !== 'all' && !group.scenes.includes(id)) continue;
+      no++;
       const info = SCENE_INFO[id] ?? { kind: 'Tình huống', theme: 'lounge' as StageTheme };
       const locked = lockReason(sc, charisma.lv, rep);
       const open = selected === id;
-      const card = h(
+      const best = stats.bestStars[id] ?? 0;
+      const row = h(
         'button',
         {
-          class: `poster${locked ? ' locked' : ''}`,
-          ariaPressed: String(open),
+          class: `rd-row${locked ? ' locked' : ''}${open ? ' open' : ''}`,
+          ariaExpanded: String(open),
           dataset: { theme: info.theme, scene: id },
           onclick: () => {
             selected = selectedScene = open ? null : id;
             opts.onTheme(selected ? info.theme : 'lounge');
-            const keep = list.scrollLeft;
             renderList();
-            list.scrollLeft = keep;
-            if (selected) scriptsBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            if (selected) list.querySelector<HTMLElement>(`[data-scene="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
           },
         },
-        h('span', { class: 'tag' }, info.kind),
-        h('span', { class: 'name' }, sc.title),
-        h('span', { class: 'sub' }, plainSub(sc.sub)),
-        h('span', { class: 'foot' }, stars(stats.bestStars[id] ?? 0), h('span', null, locked ?? `${sc.level} · ${scriptList(id).length} bài`))
+        h('span', { class: 'rd-no' }, String(no).padStart(2, '0')),
+        h('span', { class: 'rd-main' }, h('small', null, info.kind), h('b', null, sc.title), h('small', null, locked ?? `${sc.level} · ${scriptList(id).length} bài`)),
+        h(
+          'span',
+          { class: 'rd-side' },
+          locked ? h('span', { class: 'rd-tag lock' }, icon('lock'), 'KHOÁ') : h('span', { class: `rd-tag${open ? ' live' : ''}` }, open ? 'ĐANG MỞ' : best > 0 ? 'ĐÃ DIỄN' : 'SẴN SÀNG'),
+          stars(best)
+        )
       );
-      list.append(card);
+      list.append(row);
       if (open && !locked) {
         // Mỗi bài có hai cách chơi. Diễn mở sau khi đã Tập bài đó ít nhất một lần.
         const scripts = scriptList(id);
-        const box = h('div', { class: 'panel scripts' });
-        box.append(h('p', { class: 'hint' }, 'Tập: nói lại thoải mái, có gợi ý. Diễn: mỗi lượt một lần, không gợi ý, tính danh tiếng.'));
+        scriptsBox.dataset.theme = info.theme;
+        scriptsBox.append(h('p', { class: 'hint' }, 'Tập: nói lại thoải mái, có gợi ý. Diễn: mỗi lượt một lần, không gợi ý, tính danh tiếng.'));
         const just = justPlayed?.sceneId === id ? justPlayed : null;
         const justIdx = just ? scripts.findIndex((x) => x.key === just.scriptKey) : -1;
         scripts.forEach((sc, i) => {
           const seen = learn.exposure[sc.key] || 0;
           const isJust = i === justIdx;
           const isNext = justIdx >= 0 && i === justIdx + 1;
-          box.append(
+          scriptsBox.append(
             h(
               'div',
-              { class: `script${isJust ? ' just' : ''}${isNext ? ' next' : ''}`, dataset: { key: sc.key } },
+              { class: `script${isJust ? ' just' : ''}${isNext ? ' next' : ''}${seen > 0 ? ' seen' : ''}`, dataset: { key: sc.key } },
               h('span', { class: 'num' }, isJust ? '✓' : String(i + 1)),
               h(
                 'span',
@@ -369,15 +367,15 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
                 'span',
                 { class: 'acts' },
                 h('button', { class: 'btn quiet', onclick: () => opts.onStart(id, sc.key, false) }, 'Tập'),
-                h('button', { class: 'btn', disabled: seen < 1, title: seen < 1 ? 'Tập bài này một lần trước khi Diễn' : '', onclick: () => opts.onStart(id, sc.key, true) }, 'Diễn')
+                h('button', { class: 'btn live', disabled: seen < 1, title: seen < 1 ? 'Tập bài này một lần trước khi Diễn' : '', onclick: () => opts.onStart(id, sc.key, true) }, 'Diễn')
               )
             )
           );
         });
-        scriptsBox.append(box);
+        list.append(scriptsBox);
       }
     }
-    if (!selected) scriptsBox.append(h('p', { class: 'empty' }, 'Chạm một poster để xem các bài của sự kiện đó.'));
+    if (no === 0) list.append(h('p', { class: 'empty' }, 'Nhóm này chưa có tiết mục.'));
   }
 
   const offs = [
@@ -390,13 +388,11 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
   renderList();
   if (selected) {
     opts.onTheme(sceneTheme(selected));
-    // Quay về sau một bài: đưa poster vào giữa hàng và cuộn tới bài vừa học
+    // Quay về sau một bài: cuộn tới bài vừa học trong tiết mục đang mở
     const sceneId = selected;
     requestAnimationFrame(() => {
-      const card = list.querySelector<HTMLElement>(`[data-scene="${sceneId}"]`);
-      if (card) list.scrollLeft = Math.max(0, card.offsetLeft - (list.clientWidth - card.offsetWidth) / 2);
       const row = justPlayed?.sceneId === sceneId ? scriptsBox.querySelector<HTMLElement>(`[data-key="${CSS.escape(justPlayed.scriptKey)}"]`) : null;
-      (row ?? scriptsBox).scrollIntoView({ block: 'center' });
+      (row ?? list.querySelector<HTMLElement>(`[data-scene="${sceneId}"]`))?.scrollIntoView({ block: 'center' });
     });
   }
 

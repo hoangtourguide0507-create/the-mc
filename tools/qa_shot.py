@@ -52,7 +52,7 @@ def main():
                     shots.append(mode)
                 else:
                     if TABS[mode] < 0:
-                        page.locator('.today-chips button.chip-stat').first.click()
+                        page.locator('.cue-chips button.chip-stat').first.click()
                     else:
                         page.locator('nav.tabbar .tab').nth(TABS[mode]).click()
                     page.wait_for_timeout(args.wait)

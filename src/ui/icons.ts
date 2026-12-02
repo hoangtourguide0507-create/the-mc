@@ -23,6 +23,10 @@ export const ICON = {
   skip: 'M5 5l8 7-8 7zM17 5v14',
   back: 'M15 5l-7 7 7 7',
   chevron: 'M9 5l7 7-7 7',
+  close: 'M6 6l12 12M18 6 6 18',
+  eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  translate: 'M4 5h8M8 3v2M5.5 5c1 3.5 3.5 6 6.5 7M10.5 5c-1 3.5-3.5 6-6.5 7M13 21l4-10 4 10M14.5 17h5',
+  lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
 } as const;
 
 export type IconName = keyof typeof ICON;

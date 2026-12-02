@@ -30,9 +30,9 @@ const GOLD = '#E8C98A';
 
 const THEMES: Record<StageTheme, ThemeSpec> = {
   lounge: {
-    wall: ['#5A3A9A', '#0A0712'],
-    beams: ['#C9B2FF', '#FFD3E2', '#C9B2FF'],
-    bokeh: '#E8D9FF',
+    wall: ['#24408F', '#070B18'],
+    beams: ['#7FE3FF', '#FF9DCB', '#FFE680'],
+    bokeh: '#BFE9FF',
     sway: 0.12,
     props: (g) => bulbs(g, 14, GOLD, 5.2, 9),
   },
@@ -145,7 +145,7 @@ export class StageBackdrop implements GameScene {
   private sway = 0.25;
   private portrait = true;
   private mode: 'light' | 'dark' = 'light';
-  private bg = new THREE.Color('#EFEBF7');
+  private bg = new THREE.Color('#E9ECF3');
   private ambient = new THREE.AmbientLight('#ffffff', 2.2);
   private floorMat = new THREE.MeshStandardMaterial({ color: '#E4DEF0', roughness: 0.9, metalness: 0 });
   /** 1 = sáng đủ (màn chính), thấp hơn = dịu lại khi đang đọc bài */
@@ -235,11 +235,11 @@ export class StageBackdrop implements GameScene {
 
   private applyMode(): void {
     const light = this.mode === 'light';
-    this.bg.set(light ? '#EFEBF7' : '#110F1A');
+    this.bg.set(light ? '#E9ECF3' : '#0B1020');
     (this.scene.fog as THREE.Fog).color.copy(this.bg);
     this.ambient.color.set(light ? '#ffffff' : '#2A2430');
     this.ambient.intensity = light ? 2.2 : 0.9;
-    this.floorMat.color.set(light ? '#E4DEF0' : '#17142A');
+    this.floorMat.color.set(light ? '#DDE2EC' : '#121933');
     this.floorMat.roughness = light ? 0.9 : 0.5;
     this.floorMat.metalness = light ? 0 : 0.4;
     // Nền sáng: không cộng sáng (additive) vì sẽ cháy trắng; đèn và hạt chỉ là lớp màu rất nhạt

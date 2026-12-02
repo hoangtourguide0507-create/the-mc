@@ -49,7 +49,7 @@ export class LiveStage implements GameScene {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(58, 1, 0.1, 80);
 
-  private bg = new THREE.Color('#F2EFF8');
+  private bg = new THREE.Color('#EDF0F6');
   private hemi = new THREE.HemisphereLight('#ffffff', '#E3DAF0', 2.1);
   private sun = new THREE.DirectionalLight('#FFF4E2', 1.5);
   private decor = new THREE.Group();
@@ -403,7 +403,7 @@ export class LiveStage implements GameScene {
 
   private applyMode(): void {
     const light = this.mode === 'light';
-    this.bg.set(light ? '#F2EFF8' : '#15121F');
+    this.bg.set(light ? '#EDF0F6' : '#0E1428');
     (this.scene.fog as THREE.Fog).color.copy(this.bg);
     this.hemi.intensity = light ? 2.1 : 0.75;
     this.sun.intensity = light ? 1.5 : 0.9;
