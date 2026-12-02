@@ -33,6 +33,7 @@
     "test:guide": "node tests/guide.test.mjs",
     "test:podcast": "node tests/podcast.test.mjs",
     "test:tour": "node tests/tour.test.mjs",
+    "test:sync": "node tests/sync.test.mjs",
     "glossary": "node tools/build-glossary.mjs"
   },
   "dependencies": {

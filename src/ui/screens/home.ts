@@ -12,6 +12,7 @@ import type { StageTheme } from '../../scenes/StageBackdrop';
 import type { SceneData } from '../../types/game';
 import { clear, h } from '../dom';
 import { helpStrip, openGuide } from '../guide';
+import { syncButton } from '../sync';
 
 /** Nhãn thể loại và bối cảnh 3D của các tình huống gốc; sự kiện mới tự khai trong gói (EVENT_UI) */
 const SCENE_INFO: Record<string, { kind: string; theme: StageTheme }> = {
@@ -121,6 +122,7 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
       );
     }
   };
+  const sync = syncButton();
   const themeBtn = h('button', { class: 'link' }, opts.themeLabel());
   themeBtn.onclick = () => {
     opts.onToggleTheme();
@@ -137,7 +139,7 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
         'header',
         { class: 'brand' },
         h('div', null, h('div', { class: 'eyebrow' }, 'Tiếng Anh sân khấu'), h('h1', null, 'MC Life ', h('em', null, 'English Stage'))),
-        h('div', { class: 'home-actions' }, h('button', { class: 'gd-q', ariaLabel: 'Mở hướng dẫn sử dụng', title: 'Hướng dẫn', onclick: () => openGuide() }, '?'), themeBtn)
+        h('div', { class: 'home-actions' }, h('button', { class: 'gd-q', ariaLabel: 'Mở hướng dẫn sử dụng', title: 'Hướng dẫn', onclick: () => openGuide() }, '?'), sync.el, themeBtn)
       ),
       helpStrip('start'),
       h('div', { class: 'spacer-hero' }),
@@ -262,6 +264,7 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
 
   return () => {
     offs.forEach((off) => off());
+    sync.dispose();
     screen.remove();
   };
 }

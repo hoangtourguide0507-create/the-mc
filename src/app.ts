@@ -4,7 +4,7 @@
  */
 import './ui/base.css';
 import { SpeechEngine, Voice } from './audio/audioSystem';
-import { gameStore } from './core/store';
+import { gameStore, hydrateState } from './core/store';
 import { Engine } from './engine/Engine';
 import { LiveStage } from './scenes/LiveStage';
 import { StageBackdrop, type StageTheme } from './scenes/StageBackdrop';
@@ -26,6 +26,7 @@ import { mountLongTurn } from './ui/screens/training/longturn';
 import { mountInterpret, mountRegister } from './ui/screens/training/interpret';
 import { mountWarmup } from './ui/screens/training/warmup';
 import { mountTour, mountTourCn } from './ui/screens/training/tour';
+import { initSync, syncNow } from './core/syncService';
 
 const canvas = document.getElementById('stage3d') as HTMLCanvasElement;
 const ui = document.getElementById('ui') as HTMLDivElement;
@@ -153,6 +154,7 @@ const tabButtons = tabs.map(([label, d], i) => h('button', { class: 'tab', oncli
 const tabbar = h('nav', { class: 'panel tabbar' }, ...tabButtons);
 
 let unmount: (() => void) | null = null;
+let currentTab: TabId = 'home';
 
 /** Dừng mọi âm thanh và lượt thu khi rời một màn */
 function quiet() {
@@ -166,7 +168,8 @@ setGuideNavigator((target) => {
   showTab(target.tab);
 });
 
-function showTab(tab: TabId) {
+function showTab(tab: TabId, fromSync = false) {
+  currentTab = tab;
   closeGuide();
   quiet();
   unmount?.();
@@ -219,6 +222,8 @@ function showTab(tab: TabId) {
   }
   // Đặt màn mới dưới thanh tab và thông báo
   ui.append(tabbar, toast);
+  // Chuyển tab là điểm an toàn để nhận tiến trình từ máy khác
+  if (!fromSync) void syncNow('tab');
 }
 
 function showLesson(sceneId: string, scriptKey: string | null = null, perform = false) {
@@ -250,7 +255,30 @@ function showLesson(sceneId: string, scriptKey: string | null = null, perform = 
 }
 
 ui.append(tabbar, toast);
-showTab('home');
+showTab('home', true);
+
+/* ---------- Đồng bộ nhiều máy (core/syncService.ts) ----------
+ * Bản từ máy khác chỉ ghi vào máy này khi không đang trong bài; khi quay lại ứng dụng thì cũng không ghi nếu đang
+ * giữa một mục Luyện tập hoặc Đi tour (vẽ lại sẽ làm mất lượt đang dở), mà chờ lần chuyển tab sau. */
+initSync({
+  save: () => gameStore.getState().saveNow(),
+  load: (raw) => {
+    const state = hydrateState(raw);
+    gameStore.setState({ state });
+    return state;
+  },
+  canApply: (trigger) => {
+    if (gameStore.getState().activeSceneId) return false;
+    if (trigger === 'start' || trigger === 'tab' || trigger === 'manual') return true;
+    if (trigger === 'resume') return currentTab !== 'train' && currentTab !== 'listen';
+    return false;
+  },
+  onApplied: () => {
+    if (gameStore.getState().activeSceneId) return;
+    showTab(currentTab, true);
+    gameStore.getState().toast('Đã cập nhật tiến trình từ máy khác', 'success');
+  },
+});
 
 // QA: ?qa=1 mở store, engine và nền sân khấu ra window để chụp ảnh tự động
 if (new URLSearchParams(window.location.search).has('qa')) {

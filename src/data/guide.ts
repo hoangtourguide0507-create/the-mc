@@ -421,15 +421,26 @@ export const GUIDE: GuideEntry[] = [
   {
     id: 'save',
     group: 'more',
-    title: 'Tiến độ được lưu ở đâu',
-    short: 'Tiến độ lưu trên trình duyệt của máy bạn đang dùng. Đổi máy hoặc xoá dữ liệu trang web sẽ không còn tiến độ.',
-    what: 'Game không có tài khoản: mọi tiến độ, sổ từ và sao đều nằm trong trình duyệt của máy này.',
+    title: 'Lưu và đồng bộ tiến độ giữa nhiều máy',
+    short: 'Tiến độ lưu trên máy. Bật Đồng bộ (nút ở đầu màn chính) để học tiếp trên iPhone, iPad, máy tính mà không mất gì.',
+    what: 'Không bật đồng bộ thì mọi tiến độ chỉ nằm trong trình duyệt của máy này. Bật đồng bộ thì game tự lưu vào một Gist riêng trên tài khoản GitHub của bạn và tự gộp tiến độ giữa các máy.',
     steps: [
-      'Học trên một máy và một trình duyệt cố định để giữ tiến độ.',
-      'Trên iPhone, nếu thêm game ra Màn hình chính, hãy luôn mở từ biểu tượng đó.',
-      'Xuất sổ từ (Sổ tay, "Xuất danh sách") định kỳ nếu muốn giữ một bản sao.',
+      'Ở màn chính, chạm "Đồng bộ" cạnh nút "?".',
+      'Máy đầu tiên: chạm "Mở trang tạo mã GitHub", chọn No expiration, bấm Generate token, sao chép mã ghp_… rồi dán vào ô và bấm Kết nối.',
+      'Máy tiếp theo: trên máy đã kết nối, mở bảng Đồng bộ, chạm "Sao chép mã cho máy khác"; dán mã đó vào bảng Đồng bộ của máy mới.',
+      'Xong. Game tự đồng bộ khi mở, khi quay lại, khi chuyển tab và vài giây sau mỗi lần tiến độ đổi. Chấm xanh cạnh chữ Đồng bộ là đã đồng bộ.',
     ],
-    keys: 'luu tien do du lieu doi may mat',
+    scoring: [
+      'Học trên hai máy lúc không có mạng vẫn được: lần sau có mạng, game gộp lại. Mỗi bài giữ số sao cao nhất, sổ từ cộng từ của cả hai máy, cấp lấy máy cao hơn.',
+      'Tiến độ từ máy khác không chen vào giữa bài đang học: game chờ bạn xong bài hoặc chuyển tab rồi mới cập nhật.',
+      'Không đồng bộ khoá AI, nền sáng/tối và tốc độ nghe; mỗi máy tự chọn.',
+    ],
+    tips: [
+      'Trên iPhone, nên thêm game ra Màn hình chính và luôn mở từ biểu tượng đó. Mở bằng tab Safari thì Safari có thể xoá dữ liệu khi lâu không vào; đã bật đồng bộ thì vẫn lấy lại được.',
+      'Giữ mã GitHub như mật khẩu. Không cần nữa thì xoá mã ở github.com/settings/tokens.',
+    ],
+    target: { tab: 'home' },
+    keys: 'luu tien do du lieu doi may mat dong bo nhieu may ipad iphone tai khoan github gist',
   },
 ];
 

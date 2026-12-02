@@ -68,16 +68,19 @@ function deepMerge<T extends Record<string, any>>(target: T, source: any): T {
   return out;
 }
 
+/** Dựng bản lưu đầy đủ từ dữ liệu thô (bản lưu trên máy hoặc bản đồng bộ từ máy khác): bù trường mặc định, bỏ trường cũ. */
+export function hydrateState(raw: unknown): GameState {
+  const merged = deepMerge(deepClone(DEFAULT_STATE), raw) as GameState & Record<string, unknown>;
+  for (const k of LEGACY_KEYS) delete merged[k];
+  return merged;
+}
+
 function loadInitialState(): GameState {
   const base = deepClone(DEFAULT_STATE);
   if (typeof window === 'undefined') return base;
   try {
     const rawV2 = window.localStorage.getItem(STORAGE_KEY_V2);
-    if (rawV2) {
-      const merged = deepMerge(base, JSON.parse(rawV2)) as GameState & Record<string, unknown>;
-      for (const k of LEGACY_KEYS) delete merged[k];
-      return merged;
-    }
+    if (rawV2) return hydrateState(JSON.parse(rawV2));
     // Chuyển bản lưu v1 (bản một file HTML) sang v2
     const rawV1 = window.localStorage.getItem(STORAGE_KEY_V1);
     if (rawV1) {
