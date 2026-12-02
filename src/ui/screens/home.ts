@@ -10,8 +10,10 @@ import { EVENT_UI } from '../../data/events';
 import { watch } from '../../engine/watch';
 import type { StageTheme } from '../../scenes/StageBackdrop';
 import type { SceneData } from '../../types/game';
-import { clear, h, svgIcon } from '../dom';
+import { append, clear, h, svgIcon } from '../dom';
 import { helpStrip, openGuide } from '../guide';
+import { art, icon } from '../icons';
+import { QUESTS } from '../../data/quests';
 import { syncButton } from '../sync';
 
 /** Nhãn thể loại và bối cảnh 3D của các tình huống gốc; sự kiện mới tự khai trong gói (EVENT_UI) */
@@ -41,7 +43,26 @@ let selectedScene: string | null = null;
 /** Bài vừa học xong: quay về thì mở đúng poster, cuộn tới bài này và đánh dấu */
 let justPlayed: { sceneId: string; scriptKey: string; perform: boolean } | null = null;
 
+/** Bài học gần nhất, lưu qua phiên để nút "Học tiếp" mở đúng bài kế (không phải tiến độ học nên không đồng bộ) */
+const LAST_KEY = 'mclife.ui.last';
+/** Mục tiêu mỗi ngày của vòng tròn ở thẻ Hôm nay: số tình huống học trong ngày */
+export const DAILY_GOAL = 3;
+
+function readLast(): { sceneId: string; scriptKey: string } | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(LAST_KEY) ?? 'null');
+    return v && typeof v.sceneId === 'string' && typeof v.scriptKey === 'string' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 export function markJustPlayed(sceneId: string, scriptKey: string, perform: boolean): void {
+  try {
+    localStorage.setItem(LAST_KEY, JSON.stringify({ sceneId, scriptKey }));
+  } catch {
+    // bỏ qua
+  }
   justPlayed = { sceneId, scriptKey, perform };
   selectedScene = sceneId;
   const group = GROUPS.find((g) => g.id === activeGroup);
@@ -60,6 +81,39 @@ const ORDER = Object.values(SCENES)
   .sort((a, b) => Number(a.type === 'show') - Number(b.type === 'show') || a.reqLv - b.reqLv || (a.minRep ?? 0) - (b.minRep ?? 0))
   .map((s) => s.id);
 
+/**
+ * Bài cho nút "Học tiếp": bài vừa rời mà chưa xong thì học lại bài đó; xong rồi thì bài kế cùng sự kiện;
+ * hết bài hoặc chưa học gì thì bài đầu tiên chưa luyện của sự kiện đầu tiên còn mở khoá.
+ */
+export function continueTarget(): { sceneId: string; scriptKey: string; title: string; sceneTitle: string; resume: boolean } | null {
+  const { charisma, rep, learn } = gameStore.getState().state;
+  const open = (id: string) => SCENES[id] && !lessonLock(SCENES[id], charisma.lv, rep);
+  const pack = (sceneId: string, key: string, resume: boolean) => {
+    const all = scriptList(sceneId);
+    const i = all.findIndex((x) => x.key === key);
+    if (i < 0) return null;
+    const kind = SCENE_INFO[sceneId]?.kind;
+    const where = all[i].title === SCENES[sceneId].title ? kind ?? 'Tình huống' : SCENES[sceneId].title;
+    return { sceneId, scriptKey: key, title: all[i].title, sceneTitle: `${where} · bài ${i + 1}/${all.length}`, resume };
+  };
+  const last = readLast();
+  if (last && open(last.sceneId)) {
+    if (!(learn.exposure[last.scriptKey] > 0)) {
+      const t = pack(last.sceneId, last.scriptKey, true);
+      if (t) return t;
+    }
+    const n = nextScript(last.sceneId, last.scriptKey);
+    if (n) return pack(last.sceneId, n.key, false);
+  }
+  for (const id of ORDER) {
+    if (!open(id)) continue;
+    const fresh = scriptList(id).find((x) => !(learn.exposure[x.key] > 0));
+    if (fresh) return pack(id, fresh.key, false);
+  }
+  const first = ORDER.find(open);
+  return first ? pack(first, scriptList(first)[0].key, false) : null;
+}
+
 /** Bối cảnh sân khấu của một tình huống (dùng cho nền màn chính và màn diễn) */
 export function sceneTheme(sceneId: string): StageTheme {
   return SCENE_INFO[sceneId]?.theme ?? 'lounge';
@@ -74,6 +128,8 @@ export interface HomeOptions {
   footnote?: () => string;
   themeLabel: () => string;
   onToggleTheme: () => void;
+  /** Mở trang Nhiệm vụ (không còn tab riêng) */
+  onQuests: () => void;
 }
 
 function lockReason(sc: SceneData, lv: number, rep: { avg: number; n: number }): string | null {
@@ -96,7 +152,33 @@ function stars(n: number): HTMLElement {
   return h('span', { class: 'stars', ariaLabel: `${full} trên 3 sao` }, '★'.repeat(full), h('span', { class: 'off' }, '★'.repeat(3 - full)));
 }
 
+/** Vòng tiến độ SVG (0–1) cho thẻ Hôm nay */
+function ring(frac: number, label: string): SVGSVGElement {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 64 64');
+  svg.setAttribute('class', 'ring');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', label);
+  const c = (cls: string) => {
+    const el = document.createElementNS(NS, 'circle');
+    el.setAttribute('cx', '32');
+    el.setAttribute('cy', '32');
+    el.setAttribute('r', '27');
+    el.setAttribute('class', cls);
+    return el;
+  };
+  const track = c('ring-track');
+  const fill = c('ring-fill');
+  const len = 2 * Math.PI * 27;
+  fill.setAttribute('stroke-dasharray', `${len}`);
+  fill.setAttribute('stroke-dashoffset', `${len * (1 - Math.max(0, Math.min(1, frac)))}`);
+  svg.append(track, fill);
+  return svg;
+}
+
 export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
+  const today = h('section', { class: 'panel today' });
   const career = h('section', { class: 'panel career hero' });
   // Hàng poster vuốt ngang; danh sách bài của poster đang chọn nằm bên dưới
   const list = h('div', { class: 'posters' });
@@ -161,6 +243,7 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
       ),
       helpStrip('start'),
       h('div', { class: 'spacer-hero' }),
+      today,
       career,
       h('div', { class: 'section-title eyebrow' }, 'Tình huống'),
       filters,
@@ -188,6 +271,42 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
         h('span', null, h('b', null, `${streak.count}🔥`), 'Chuỗi ngày')
       )
     );
+  }
+
+  function renderToday() {
+    const { doneToday, streak, quests } = gameStore.getState().state;
+    const done = Object.keys(doneToday).length;
+    const t = continueTarget();
+    const questDone = QUESTS.filter((q) => quests.done[q.id]).length;
+    clear(today);
+    append(today, [
+      h(
+        'div',
+        { class: 'today-top' },
+        h('div', { class: 'ring-box' }, ring(done / DAILY_GOAL, `Hôm nay ${done} trên ${DAILY_GOAL} tình huống`), h('b', null, `${Math.min(done, 99)}/${DAILY_GOAL}`)),
+        h(
+          'div',
+          { class: 'today-txt' },
+          h('h2', null, done >= DAILY_GOAL ? 'Đạt mục tiêu hôm nay' : 'Hôm nay'),
+          h('p', null, done >= DAILY_GOAL ? 'Học thêm nếu còn sức, chuỗi ngày đã được giữ.' : `Học ${DAILY_GOAL - Math.min(done, DAILY_GOAL)} tình huống nữa để đạt mục tiêu ngày.`)
+        )
+      ),
+      t
+        ? h(
+            'button',
+            { class: 'today-go', onclick: () => opts.onStart(t.sceneId, t.scriptKey, false) },
+            art('clapper', 44),
+            h('span', { class: 'go-txt' }, h('small', null, t.resume ? 'Học tiếp bài đang dở' : 'Bài kế tiếp'), h('b', null, t.title), h('small', null, t.sceneTitle)),
+            h('span', { class: 'go-play' }, icon('play'))
+          )
+        : null,
+      h(
+        'div',
+        { class: 'today-chips' },
+        h('span', { class: 'chip-stat', dataset: { hue: 'amber' } }, art('warmup', 24), `${streak.count} ngày`),
+        h('button', { class: 'chip-stat', dataset: { hue: 'violet' }, onclick: () => opts.onQuests() }, art('trophy', 24), h('span', null, `Nhiệm vụ ${questDone}/${QUESTS.length}`), icon('chevron'))
+      ),
+    ]);
   }
 
   function renderList() {
@@ -263,6 +382,7 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
 
   const offs = [
     watch((s) => s.state.charisma, renderCareer),
+    watch((s) => s.state, renderToday),
     watch((s) => s.state.rep, () => { renderCareer(); renderList(); }, false),
     watch((s) => s.state.stats, () => { renderCareer(); renderList(); }, false),
   ];

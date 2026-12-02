@@ -5,7 +5,8 @@ Cách dùng:
   npm run build && npx vite preview --port 4173 &
   python3 tools/qa_shot.py home train listen notebook quests lesson  [--out /tmp/qa]
 
-Chế độ: home, train, listen, notebook, quests (chạm tab ở thanh dưới; tab có nhiều mục thì chụp từng mục)
+Chế độ: home, train, listen, notebook (chạm tab ở thanh dưới), quests (nút Nhiệm vụ ở thẻ Hôm nay).
+Tab có lưới ô (Luyện tập, Đi tour) thì chụp lưới rồi mở từng ô, chụp, bấm quay lại.
 và lesson (mở poster đầu tiên còn mở khoá rồi bấm Tập).
 Mỗi chế độ chụp ở iPhone dọc (390x844) và iPad ngang (1180x820).
 Báo lỗi JS (pageerror / console.error) ra màn hình; thoát mã 1 nếu có lỗi.
@@ -21,7 +22,7 @@ DEVICES = {
     'iphone': dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True),
     'ipad': dict(viewport={'width': 1180, 'height': 820}, device_scale_factor=1, has_touch=True),
 }
-TABS = {'home': 0, 'train': 1, 'listen': 2, 'notebook': 3, 'quests': 4}
+TABS = {'home': 0, 'train': 1, 'listen': 2, 'notebook': 3, 'quests': -1}
 
 
 def main():
@@ -50,17 +51,26 @@ def main():
                     page.wait_for_timeout(args.wait + 2000)
                     shots.append(mode)
                 else:
-                    page.locator('nav.tabbar .tab').nth(TABS[mode]).click()
+                    if TABS[mode] < 0:
+                        page.locator('.today-chips button.chip-stat').first.click()
+                    else:
+                        page.locator('nav.tabbar .tab').nth(TABS[mode]).click()
                     page.wait_for_timeout(args.wait)
-                    segs = page.locator('.seg .seg-btn')
-                    if segs.count() == 0:
-                        shots.append(mode)
-                    for j in range(segs.count()):
-                        segs.nth(j).click()
+                    tiles = page.locator('.tiles .tile')
+                    n = tiles.count()
+                    shots.append(mode)
+                    if n:
+                        page.screenshot(path=os.path.join(args.out, f'{mode}-grid-{dev}.png'))
+                        print('saved', f'{mode}-grid', dev)
+                        shots.clear()
+                    for j in range(n):
+                        page.locator('.tiles .tile').nth(j).click()
                         page.wait_for_timeout(args.wait)
                         name = f'{mode}-{j + 1}'
                         page.screenshot(path=os.path.join(args.out, f'{name}-{dev}.png'))
                         print('saved', name, dev)
+                        page.locator('.back-btn').first.click()
+                        page.wait_for_timeout(400)
                 for name in shots:
                     path = os.path.join(args.out, f'{name}-{dev}.png')
                     page.screenshot(path=path)

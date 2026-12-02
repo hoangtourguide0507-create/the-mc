@@ -9,12 +9,13 @@ import { Engine } from './engine/Engine';
 import { LiveStage } from './scenes/LiveStage';
 import { StageBackdrop, type StageTheme } from './scenes/StageBackdrop';
 import { h } from './ui/dom';
+import { icon, type IconName } from './ui/icons';
 import { watch } from './engine/watch';
-import { markJustPlayed, mountHome, nextScript, sceneTheme } from './ui/screens/home';
+import { continueTarget, markJustPlayed, mountHome, nextScript, sceneTheme } from './ui/screens/home';
 import { SCENES } from './data/content';
 import { mountLesson } from './ui/screens/lesson';
 import { mountNotebook } from './ui/screens/notebook';
-import { setPageSection, mountPage } from './ui/screens/page';
+import { resetPageSection, setPageSection, mountPage } from './ui/screens/page';
 import { closeGuide, setGuideNavigator } from './ui/guide';
 import { mountQuests } from './ui/screens/quests';
 import { mountCando } from './ui/screens/training/cando';
@@ -133,26 +134,48 @@ watch(
   false
 );
 
-/* ---------- Điều hướng: màn chính ⇄ màn bài học ---------- */
-const icon = (d: string) => {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  p.setAttribute('d', d);
-  svg.append(p);
-  return svg;
-};
-const tabs: [string, string][] = [
-  ['Sân khấu', 'M4 20h16M6 20V9l6-5 6 5v11M10 20v-5h4v5'],
-  ['Luyện tập', 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],
-  ['Đi tour', 'M4 15v-3a8 8 0 0 1 16 0v3M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z'],
-  ['Sổ tay', 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11'],
-  ['Nhiệm vụ', 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z'],
-];
+/* ---------- Điều hướng: màn chính ⇄ màn bài học ----------
+ * Thanh dưới có 4 tab và nút tròn "Học tiếp" ở giữa (mở ngay bài kế, `continueTarget` trong home.ts).
+ * Nhiệm vụ không còn tab riêng: mở từ thẻ Hôm nay ở màn chính, có nút quay lại. */
 type TabId = 'home' | 'train' | 'listen' | 'notebook' | 'quests';
-const TAB_IDS: TabId[] = ['home', 'train', 'listen', 'notebook', 'quests'];
-const tabButtons = tabs.map(([label, d], i) => h('button', { class: 'tab', onclick: () => showTab(TAB_IDS[i]) }, icon(d), label));
-const tabbar = h('nav', { class: 'panel tabbar' }, ...tabButtons);
+const TABS: [TabId, string, IconName][] = [
+  ['home', 'Sân khấu', 'stage'],
+  ['train', 'Luyện tập', 'train'],
+  ['listen', 'Đi tour', 'map'],
+  ['notebook', 'Sổ tay', 'book'],
+];
+const tabButtons = TABS.map(([id, label, ic]) =>
+  h(
+    'button',
+    {
+      class: 'tab',
+      dataset: { tab: id },
+      onclick: () => {
+        // Chạm lại tab đang mở: về lưới ô của tab đó
+        if (id === currentTab) resetPageSection(id);
+        showTab(id);
+      },
+    },
+    icon(ic),
+    label
+  )
+);
+const fab = h(
+  'button',
+  {
+    class: 'tab-fab',
+    ariaLabel: 'Học tiếp bài kế',
+    title: 'Học tiếp',
+    // Gọi ngay trong thao tác chạm để mở khoá âm thanh trên iOS
+    onclick: () => {
+      const t = continueTarget();
+      if (t) showLesson(t.sceneId, t.scriptKey, false);
+    },
+  },
+  icon('play'),
+  h('span', null, 'Học tiếp')
+);
+const tabbar = h('nav', { class: 'panel tabbar' }, tabButtons[0], tabButtons[1], fab, tabButtons[2], tabButtons[3]);
 
 let unmount: (() => void) | null = null;
 let currentTab: TabId = 'home';
@@ -175,7 +198,7 @@ function showTab(tab: TabId, fromSync = false) {
   quiet();
   unmount?.();
   tabbar.style.display = '';
-  tabButtons.forEach((b, i) => (TAB_IDS[i] === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  tabButtons.forEach((b) => (b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   void engine.show('backdrop');
   backdrop.setTheme('lounge');
   // Màn chính cho thấy sân khấu; các tab đọc nhiều thì làm dịu nền
@@ -187,22 +210,29 @@ function showTab(tab: TabId, fromSync = false) {
       footnote: () => viewportInfo.text,
       themeLabel: () => (uiTheme === 'light' ? 'Nền tối' : 'Nền sáng'),
       onToggleTheme: () => setUiTheme(uiTheme === 'light' ? 'dark' : 'light'),
+      onQuests: () => showTab('quests'),
     });
   } else if (tab === 'train') {
     unmount = mountPage(ui, {
       key: 'train',
       eyebrow: 'Phòng luyện',
       title: 'Luyện tập',
+      groups: [
+        { id: 'daily', label: 'Mỗi ngày', hue: 'amber' },
+        { id: 'speak', label: 'Nói', hue: 'coral' },
+        { id: 'sound', label: 'Phát âm', hue: 'teal' },
+        { id: 'trans', label: 'Dịch và văn phong', hue: 'violet' },
+      ],
       sections: [
-        { id: 'warmup', label: 'Khởi động', mount: mountWarmup },
-        { id: 'pron', label: 'Phát âm', mount: mountPronunciation },
-        { id: 'rhythm', label: 'Nhịp', mount: mountRhythm },
-        { id: 'quick', label: 'Phản xạ nhanh', mount: mountQuickchat },
-        { id: 'talk', label: 'Trò chuyện', mount: mountTalk },
-        { id: 'long', label: 'Nói dài', mount: mountLongTurn },
-        { id: 'interp', label: 'Dịch', mount: mountInterpret },
-        { id: 'register', label: 'Văn phong', mount: mountRegister },
-        { id: 'cando', label: 'Năng lực', mount: mountCando },
+        { id: 'warmup', label: 'Khởi động', mount: mountWarmup, group: 'daily', art: 'warmup', desc: 'Ôn cụm mang về, 5 phút mỗi ngày', wide: true },
+        { id: 'talk', label: 'Trò chuyện', mount: mountTalk, group: 'speak', art: 'talk', desc: 'Hội thoại rẽ nhánh với khách, khán giả', wide: true },
+        { id: 'long', label: 'Nói dài', mount: mountLongTurn, group: 'speak', art: 'long', desc: 'Độc thoại 60–90 giây' },
+        { id: 'quick', label: 'Phản xạ nhanh', mount: mountQuickchat, group: 'speak', art: 'quick', desc: 'Đáp ngay, có đồng hồ' },
+        { id: 'cando', label: 'Năng lực', mount: mountCando, group: 'daily', art: 'cando', desc: 'Kiểm tra tuần, xem mình đã nói được gì', wide: true },
+        { id: 'pron', label: 'Phát âm', mount: mountPronunciation, group: 'sound', art: 'pron', desc: 'Âm khó, đuôi -ed' },
+        { id: 'rhythm', label: 'Nhịp', mount: mountRhythm, group: 'sound', art: 'rhythm', desc: 'Ngắt nghỉ như MC' },
+        { id: 'interp', label: 'Dịch', mount: mountInterpret, group: 'trans', art: 'interp', desc: 'Việt → Anh nối tiếp' },
+        { id: 'register', label: 'Văn phong', mount: mountRegister, group: 'trans', art: 'register', desc: 'Thân mật ⇄ trang trọng' },
       ],
     });
   } else if (tab === 'listen') {
@@ -211,15 +241,16 @@ function showTab(tab: TabId, fromSync = false) {
       key: 'listen',
       eyebrow: 'Nghe và khám phá',
       title: 'Đi tour du lịch',
+      groups: [{ id: 'dest', label: 'Chọn điểm đến', hue: 'sky' }],
       sections: [
-        { id: 'tour-cn', label: 'Trung Quốc', mount: mountTourCn },
-        { id: 'tour', label: 'Việt Nam', mount: mountTour },
+        { id: 'tour-cn', label: 'Trung Quốc', mount: mountTourCn, group: 'dest', art: 'tourcn', desc: '20 tour · hướng dẫn viên Owen', wide: true },
+        { id: 'tour', label: 'Việt Nam', mount: mountTour, group: 'dest', art: 'tourvn', desc: '6 tour · hướng dẫn viên Linh', wide: true },
       ],
     });
   } else if (tab === 'notebook') {
     unmount = mountPage(ui, { key: 'notebook', eyebrow: 'Ôn lại', title: 'Sổ tay', sections: [{ id: 'all', label: 'Sổ tay', mount: mountNotebook, help: 'notebook' }] });
   } else {
-    unmount = mountPage(ui, { key: 'quests', eyebrow: 'Thang nghề', title: 'Nhiệm vụ', sections: [{ id: 'all', label: 'Nhiệm vụ', mount: mountQuests, help: 'quests' }] });
+    unmount = mountPage(ui, { key: 'quests', eyebrow: 'Thang nghề', title: 'Nhiệm vụ', back: { label: 'Về Sân khấu', go: () => showTab('home') }, sections: [{ id: 'all', label: 'Nhiệm vụ', mount: mountQuests, help: 'quests' }] });
   }
   // Đặt màn mới dưới thanh tab và thông báo
   ui.append(tabbar, toast);
