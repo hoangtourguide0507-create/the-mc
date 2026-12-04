@@ -98,6 +98,8 @@ jobs:
         run: npm run test:sync
       - name: Dictation tests
         run: npm run test:dictation
+      - name: Life tests
+        run: npm run test:life
 
       - name: Build (typecheck + Vite)
         run: npm run build

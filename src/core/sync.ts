@@ -11,7 +11,7 @@
  */
 
 /** Khoá localStorage được đồng bộ. */
-export const SYNC_KEYS = ['mclife.v2', 'mclife.tour.progress', 'mclife.talk.best', 'mclife.guide.seen', 'mclife.dict.log'] as const;
+export const SYNC_KEYS = ['mclife.v2', 'mclife.tour.progress', 'mclife.talk.best', 'mclife.guide.seen', 'mclife.dict.log', 'mclife.life'] as const;
 export type SyncKey = (typeof SYNC_KEYS)[number];
 export type SyncData = Partial<Record<SyncKey, unknown>>;
 

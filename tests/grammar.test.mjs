@@ -28,6 +28,8 @@ const WRONG = [
   ['It is my pleasure to being your host.', 'to being', 'to be'],
   ['I am honored to introducing our speaker.', 'to introducing', 'to introduce'],
   ['You can to take photos now.', 'can to take', 'can take'],
+  ['May to ask you a question?', 'May to ask', 'May ask'],
+  ['Guests may to leave early.', 'may to leave', 'may leave'],
   ["Let's to welcome the couple.", "Let's to welcome", "Let's welcome"],
   ['This will make you to smile.', 'make you to smile', 'make you smile'],
   ['He did not came yesterday.', 'did not came', 'did not come'],
@@ -70,6 +72,7 @@ for (const [text, wrong, fix] of WRONG) {
 }
 
 const RIGHT = [
+  'We have to move the launch from May to June.',
   'Are you ready?',
   'Are you all ready for the next performance?',
   'Does everyone have a glass?',
