@@ -61,10 +61,14 @@ jobs:
       - name: Render missing clips
         run: python3 tools/render-kokoro.py --prune --minutes 300
 
+      # Chép chính tả (Đi tour) phát từng câu của clip thuyết minh: cắt clip mới theo câu
+      - name: Sentence segments for tour clips
+        run: node tools/build-segments.mjs
+
       - name: Commit audio
         id: commit
         run: |
-          git add public/audio/kokoro public/audio/manifest.kokoro.json
+          git add public/audio/kokoro public/audio/manifest.kokoro.json public/audio/segments.json
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No audio changes."
@@ -80,7 +84,8 @@ jobs:
               git checkout "origin/$GITHUB_REF_NAME" -- public/audio/kokoro
               git add public/audio/kokoro
               python3 tools/render-kokoro.py --phases none
-              git add public/audio/manifest.kokoro.json
+              node tools/build-segments.mjs
+              git add public/audio/manifest.kokoro.json public/audio/segments.json
               git commit -m "Render Kokoro voice clips"
             fi
             git push

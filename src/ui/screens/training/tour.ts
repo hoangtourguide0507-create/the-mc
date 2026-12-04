@@ -28,6 +28,7 @@ import {
   hasGrammarError,
   nextStopIndex,
   recordAsk,
+  recordDict,
   recordStopStars,
   stopDone,
   stopProgress,
@@ -66,6 +67,9 @@ import { grammarNote } from '../../grammarNote';
 import { closeWordSheet, fillPickable, modelSentence } from '../../wordpick';
 import { sourceList } from '../../sourceList';
 import { speedPicker } from '../../speedPicker';
+import { DICT_FREE_PLAYS, DICT_SET_SIZE, dictItems, dictSet, dictSetCount, splitSentences } from '../../../core/dictation';
+import { dictationRun } from '../../dictation';
+import '../../dictation.css';
 
 const PROGRESS_KEY = 'mclife.tour.progress';
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -574,6 +578,73 @@ export function mountTour(root: HTMLElement, cfg: TourListConfig = VN_CONFIG): (
       peekBtn.textContent = 'Hiện lời thuyết minh (tối đa 2★)';
       renderQuestion();
     }
+    /* Chép chính tả (mức Vừa): nghe từng câu thuyết minh rồi gõ lại cả câu */
+    const dictBox = h('section', { class: 'panel tr-dict' });
+    const dItems = dictItems(stop.lines);
+    let stopDict: (() => void) | null = null;
+    function renderDictIntro() {
+      stopDict?.();
+      stopDict = null;
+      clear(dictBox);
+      dictBox.classList.remove('running');
+      const sp = stopProgress(progress, tour.id, stop.id);
+      const count = dictSetCount(dItems);
+      const setNo = (sp.dictSets ?? 0) % count;
+      append(dictBox, [
+        h('div', { class: 'tr-row tr-between' }, h('div', { class: 'eyebrow' }, 'Chép chính tả · mức Vừa'), sp.dict != null ? starsEl(sp.dict) : null),
+        h(
+          'p',
+          { class: 'tr-lead' },
+          `Nghe từng câu ${GNAME} thuyết minh ở điểm này rồi gõ lại cả câu. Có gạch đếm số từ. Nghe tối đa ${DICT_FREE_PLAYS} lần không bị trừ sao.`
+        ),
+        h('p', { class: 'vi' }, `Nên làm sau phần câu hỏi nghe hiểu: nghe lấy ý trước, chép chi tiết sau. Điểm này có ${dItems.length} câu, chia ${count} bộ.`),
+        h(
+          'button',
+          {
+            class: 'btn',
+            type: 'button',
+            onclick: () => {
+              SFX.unlock();
+              SFX.play('page');
+              startDict(setNo);
+            },
+          },
+          `Chép bộ ${setNo + 1}/${count} (${Math.min(DICT_SET_SIZE, dItems.length)} câu)`
+        ),
+      ]);
+    }
+    function startDict(setNo: number) {
+      pause();
+      closeWordSheet();
+      stopDict?.();
+      clear(dictBox);
+      dictBox.classList.add('running');
+      const items = dictSet(dItems, setNo);
+      stopDict = dictationRun(dictBox, {
+        eyebrow: `Chép chính tả · ${stop.nameVi}`,
+        tasks: items.map((it) => {
+          const line = stop.lines[it.line];
+          const parts = it.parts > 1 ? splitSentences(line.en) : null;
+          return {
+            text: it.text,
+            vi: it.parts > 1 ? undefined : line.vi,
+            ctx: { npcId: GUIDE, scene: `tour:${tour.id}` },
+            play: (rate: number) => Voice.speak(line.en, { npcId: GUIDE, rate, part: parts ? { index: it.part, of: parts } : undefined }),
+          };
+        }),
+        onFinish: ({ setStars }) => {
+          setProgress(recordDict(progress, tour.id, stop.id, setStars));
+          return dictSetCount(dItems) > 1 ? 'Lần sau sẽ sang bộ câu kế tiếp của điểm này.' : undefined;
+        },
+        endActions: [
+          { label: 'Bộ câu khác', quiet: true, onclick: () => startDict((stopProgress(progress, tour.id, stop.id).dictSets ?? 0) % dictSetCount(dItems)) },
+          { label: 'Xong', onclick: () => { renderDictIntro(); dictBox.scrollIntoView({ block: 'nearest' }); } },
+        ],
+        onExit: () => renderDictIntro(),
+      });
+      dictBox.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+
     function refreshMap() {
       const old = head.querySelector('svg.tr-map');
       if (old) old.replaceWith(routeMap(tour, progress, si, (i) => { if (i !== si) go(() => renderTour(tour, i)); }));
@@ -585,12 +656,15 @@ export function mountTour(root: HTMLElement, cfg: TourListConfig = VN_CONFIG): (
       askBox,
       h('div', { class: 'tr-row tr-between tr-links' }, h('span'), peekBtn),
       quizBox,
+      dItems.length ? dictBox : null,
       transcript,
     ]);
     paintPlayer();
     openQuizPrompt();
+    renderDictIntro();
 
     cleanupView = () => {
+      stopDict?.();
       token++;
       Voice.stop();
       bar?.dispose();

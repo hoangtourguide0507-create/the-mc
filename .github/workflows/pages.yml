@@ -96,6 +96,8 @@ jobs:
         run: npm run test:tour
       - name: Sync tests
         run: npm run test:sync
+      - name: Dictation tests
+        run: npm run test:dictation
 
       - name: Build (typecheck + Vite)
         run: npm run build

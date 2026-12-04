@@ -1,6 +1,7 @@
 import { NPCS } from '../data/content';
 import { AudioBusState, VisemeType, VoiceConfig } from '../types/game';
 import { clamp } from '../core/clock';
+import { estimateSegment, type Segment } from '../core/dictation';
 
 // ---------------------------------------------------------------------------
 // Pre-rendered voice clips: public/audio/manifest.json (tools/render-voices.mjs, ElevenLabs)
@@ -73,6 +74,24 @@ class ClipLibrary {
     return this.index;
   }
 
+  private segIndex: Promise<Record<string, Segment[]>> | null = null;
+
+  /**
+   * Bản cắt theo câu của một clip (public/audio/segments.json, tools/build-segments.mjs), cho Chép chính tả.
+   * Không có thì null (màn chơi ước tính theo số ký tự).
+   */
+  async segments(url: string): Promise<Segment[] | null> {
+    if (!this.segIndex) {
+      this.segIndex = fetch(`${AUDIO_BASE}segments.json`, { cache: 'no-cache' })
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((j: { clips?: Record<string, Segment[]> }) => j.clips ?? {})
+        .catch(() => ({}));
+    }
+    const all = await this.segIndex;
+    const key = url.startsWith(AUDIO_BASE) ? url.slice(AUDIO_BASE.length) : url;
+    return all[key] ?? null;
+  }
+
   /** Clip URL for this role and text, or null when the line has not been rendered yet. */
   async find(role: string, text: string): Promise<string | null> {
     const key = normText(text);
@@ -133,28 +152,79 @@ class ClipPlayer {
     Clips.load();
   }
 
-  play(url: string, rate: number, onProgress?: (fraction: number) => void): Promise<ClipEnd> {
+  /**
+   * Phát một clip. `range`: chỉ phát một đoạn (giây), dùng cho Chép chính tả. Đoạn biết trước thì dùng media fragment
+   * `#t=đầu,cuối` (trình duyệt tự dừng ở cuối, không lọt tiếng đầu clip); đoạn chỉ tính được khi biết độ dài clip
+   * (hàm) thì tua tới sau khi tải xong. Có thêm chốt chặn theo `timeupdate` và hẹn giờ phòng khi trình duyệt bỏ qua fragment.
+   */
+  play(url: string, rate: number, onProgress?: (fraction: number) => void, range?: Segment | ((duration: number) => Segment)): Promise<ClipEnd> {
     const el = this.ensure();
     if (!el) return Promise.resolve('error');
     this.stop();
     return new Promise<ClipEnd>((resolve) => {
+      let seg: Segment | null = Array.isArray(range) ? range : null;
+      let endTimer: number | null = null;
+      const clearTimer = () => {
+        if (endTimer != null) window.clearTimeout(endTimer);
+        endTimer = null;
+      };
       this.done = (r) => {
         el.onended = null;
         el.onerror = null;
         el.ontimeupdate = null;
+        el.onloadedmetadata = null;
+        el.onplaying = null;
+        el.onpause = null;
+        clearTimer();
         this.done = null;
         resolve(r);
+      };
+      const finishSeg = () => {
+        try {
+          el.pause();
+        } catch {
+          // ignore
+        }
+        this.done?.('ended');
       };
       el.onended = () => this.done?.('ended');
       el.onerror = () => this.done?.('error');
       el.ontimeupdate = () => {
+        if (seg) {
+          if (el.currentTime >= seg[1] - 0.04) finishSeg();
+          else onProgress?.(Math.max(0, (el.currentTime - seg[0]) / Math.max(0.1, seg[1] - seg[0])));
+          return;
+        }
         if (el.duration > 0) onProgress?.(el.currentTime / el.duration);
       };
+      if (range) {
+        if (typeof range === 'function') {
+          el.onloadedmetadata = () => {
+            if (!(el.duration > 0)) return;
+            seg = range(el.duration);
+            try {
+              el.currentTime = seg[0];
+            } catch {
+              // ignore
+            }
+          };
+        }
+        // Safari dừng ở cuối fragment bằng sự kiện pause
+        el.onpause = () => {
+          if (seg && el.currentTime >= seg[1] - 0.25) this.done?.('ended');
+        };
+        el.onplaying = () => {
+          if (!seg) return;
+          clearTimer();
+          const left = ((seg[1] - el.currentTime) / Math.max(0.3, el.playbackRate || rate)) * 1000;
+          endTimer = window.setTimeout(finishSeg, Math.max(0, left) + 120);
+        };
+      }
       const pitchKeeper = el as HTMLAudioElement & { webkitPreservesPitch?: boolean; mozPreservesPitch?: boolean };
       pitchKeeper.preservesPitch = true;
       pitchKeeper.webkitPreservesPitch = true;
       pitchKeeper.mozPreservesPitch = true;
-      el.src = url;
+      el.src = Array.isArray(range) ? `${url}#t=${range[0]},${range[1]}` : url;
       el.defaultPlaybackRate = rate;
       el.playbackRate = rate;
       el.play().catch(() => this.done?.('error'));
@@ -676,6 +746,8 @@ class VoiceEngine {
       preferredURI?: string | null;
       channel?: 'inear';
       onWord?: (wordIdx: number) => void;
+      /** Chỉ phát câu thứ `index` của dòng (`of` = các câu do splitSentences tách), cho Chép chính tả */
+      part?: { index: number; of: string[] };
     } = {}
   ): Promise<void> {
     if (!text || typeof window === 'undefined') return;
@@ -697,7 +769,15 @@ class VoiceEngine {
 
     AudioBus.enterSpeaking();
 
-    const words = text.trim().split(/\s+/).filter(Boolean);
+    const part = opts.part && opts.part.of[opts.part.index] ? opts.part : null;
+    let range: Segment | ((d: number) => Segment) | undefined;
+    if (part && clipUrl && part.of.length > 1) {
+      const segs = await Clips.segments(clipUrl);
+      range = segs && segs.length === part.of.length ? segs[part.index] : (d: number) => estimateSegment(part.of, part.index, d);
+    }
+    // Không có clip thì giọng trình duyệt chỉ đọc đúng câu cần nghe
+    const spoken = part && !clipUrl ? part.of[part.index] : text;
+    const words = spoken.trim().split(/\s+/).filter(Boolean);
     const rateMul = opts.rate ?? (opts.slow ? SLOW_RATE : 1);
 
     return new Promise<void>((resolve) => {
@@ -760,14 +840,14 @@ class VoiceEngine {
           return;
         }
         try {
-          const utter = new SpeechSynthesisUtterance(text);
+          const utter = new SpeechSynthesisUtterance(part ? part.of[part.index] : text);
           if (voice) utter.voice = voice;
           utter.lang = cfg.lang;
           utter.rate = rate;
           utter.pitch = 1;
           utter.onboundary = (ev) => {
             if (typeof ev.charIndex === 'number') {
-              const prefix = text.slice(0, ev.charIndex);
+              const prefix = spoken.slice(0, ev.charIndex);
               setWord(prefix.trim() ? prefix.trim().split(/\s+/).length : 0);
               this.emitViseme(charToViseme((words[currentWordIdx] || 'a')[0]), currentWordIdx);
             }
@@ -786,11 +866,16 @@ class VoiceEngine {
       }
 
       armSafety(4000 + (words.length * 900) / rateMul);
-      ClipAudio.play(clipUrl, rateMul, (fraction) => {
-        const idx = Math.floor(fraction * words.length);
-        if (idx !== currentWordIdx) setWord(idx);
-        else this.lastBoundaryAt = Date.now();
-      }).then((end) => {
+      ClipAudio.play(
+        clipUrl,
+        rateMul,
+        (fraction) => {
+          const idx = Math.floor(fraction * words.length);
+          if (idx !== currentWordIdx) setWord(idx);
+          else this.lastBoundaryAt = Date.now();
+        },
+        range
+      ).then((end) => {
         if (end === 'error') speakWithBrowser();
         else finish();
       });

@@ -303,6 +303,31 @@ export const GUIDE: GuideEntry[] = [
     keys: 'dich noi tiep song ngu viet anh phien dich',
   },
   {
+    id: 'dictate',
+    group: 'train',
+    title: 'Chép có trọng tâm',
+    short: 'Nghe nhân vật nói một câu rồi điền vài ô trống, đúng chỗ người Việt hay nghe hụt: từ lướt, âm nối, đuôi -s/-ed, số.',
+    what: 'Luyện nghe chi tiết. Câu lấy từ lời nhân vật trong các bài Sân khấu và Trò chuyện, phát bằng giọng thu sẵn của đúng nhân vật. Mỗi câu che 2–4 từ, chọn theo những chỗ khó nghe: từ nhỏ đọc lướt (to, of, have, can), âm nối ("turn it on"), đuôi -s/-ed, số và viết tắt (we\'ll, it\'s). Máy ghi lại bạn hay hụt loại nào trong Sổ lỗi nghe.',
+    steps: [
+      'Chọn trọng tâm: "Theo lỗi của bạn" (máy ưu tiên loại bạn hay sai nhất), một loại cụ thể, hoặc "Trộn đều". Bấm "Bắt đầu".',
+      'Câu tự phát một lần. Bấm "Nghe" hoặc "Chậm" để nghe lại.',
+      'Điền các ô trống. Bấm Enter để sang ô sau; ô cuối thì Enter là Kiểm tra.',
+      'Xem câu đáp án tô màu: xanh đúng, vàng gần đúng, đỏ sai, xám thiếu. Chạm một từ để nghe chậm và lưu vào Sổ tay. Bấm "Câu tiếp".',
+      'Xong 8 câu, xem lượt này bạn hụt loại nào và Sổ lỗi nghe tổng hợp (gồm cả phần Chép chính tả ở Đi tour).',
+    ],
+    scoring: [
+      'Mỗi ô: đúng 1, gần đúng (gõ lệch 1 ký tự) nửa điểm, sai 0. Sai đuôi -s/-ed là sai. Số hay chữ (9 = nine), viết tắt hay đầy đủ (we\'ll = we will) đều được.',
+      'Đúng hết 3 sao, từ 80% 2 sao, từ 50% 1 sao. Nghe quá 3 lần một câu thì trừ 1 sao (vẫn còn ít nhất 1 sao nếu đã đạt).',
+      'Mỗi sao được 2 XP.',
+    ],
+    tips: [
+      'Lần đầu nghe ở tốc độ thường, đoán bằng ngữ pháp: sau "have" thường là động từ đuôi -ed, sau số nhiều có -s.',
+      'Sai ô nào thì đọc to cả cụm quanh ô đó vài lần: tự nói được thì sẽ nghe ra.',
+    ],
+    target: { tab: 'train', section: 'dictate' },
+    keys: 'chep chinh ta dien o trong nghe hut tu luot am noi duoi ed s so so loi nghe dictation',
+  },
+  {
     id: 'tour-cn',
     group: 'listen',
     title: 'Đi tour Trung Quốc',
@@ -313,11 +338,13 @@ export const GUIDE: GuideEntry[] = [
       'Bấm "Nghe thuyết minh". Không có chữ: chưa rõ thì bấm "Lùi lại", "Lặp câu", hoặc chọn tốc độ Chậm (0,85×) hay Rất chậm (0,7×).',
       'Ở mục "Hỏi hướng dẫn viên", chạm một câu hỏi để nghe khách hỏi và Owen trả lời, hoặc tự hỏi Owen bằng giọng.',
       'Trả lời 2 câu hỏi nghe hiểu của điểm dừng, rồi bấm "Đi tiếp" sang điểm sau.',
+      'Muốn luyện nghe kỹ hơn thì làm "Chép chính tả" ở cuối điểm dừng: nghe từng câu thuyết minh rồi gõ lại cả câu (có gạch đếm số từ). Mỗi lượt 6 câu, lần sau tự sang bộ câu khác.',
       'Cuối lời thuyết minh có mục "Nguồn kiểm chứng" của cả tour: mọi chi tiết đều là thông tin có thật, đối chiếu với các nguồn đó. Chuyện truyền thuyết hay lời đồn thì Owen nói rõ ("legend says", "people say").',
     ],
     scoring: [
       'Câu hỏi nghe hiểu: đúng ngay 2 điểm, đúng sau khi nghe lại đoạn có đáp án 1 điểm, sai lần hai 0 điểm.',
       'Mở lời thuyết minh khi chưa trả lời xong thì điểm dừng đó tối đa 2 sao. Điểm dừng giữ số sao cao nhất.',
+      'Chép chính tả: chấm từng từ, bỏ qua chữ hoa và dấu câu; viết tắt hay đầy đủ (I\'ll = I will), số hay chữ (500 = five hundred), chính tả Anh hay Mỹ (colour = color) đều được. Gõ lệch 1 ký tự là gần đúng; sai đuôi -s/-ed là sai. 95% trở lên 3 sao, 80% 2 sao, 50% 1 sao; nghe quá 3 lần một câu thì trừ 1 sao.',
       'Tự hỏi bằng giọng: lần đầu hỏi trúng một câu ở mỗi điểm dừng được +5 XP.',
     ],
     tips: [
@@ -325,7 +352,7 @@ export const GUIDE: GuideEntry[] = [
       'Chép lại các câu tả cảnh và câu dẫn khách hay (ở cuối tour) để dùng khi dẫn tiệc cưới, sự kiện theo chủ đề hay khi tự dẫn khách.',
     ],
     target: { tab: 'listen', section: 'tour-cn' },
-    keys: 'di tour trung quoc owen huong dan vien dia danh ta canh podcast hidden corners nguon kiem chung truyen thuyet',
+    keys: 'chep chinh ta go lai cau di tour trung quoc owen huong dan vien dia danh ta canh podcast hidden corners nguon kiem chung truyen thuyet',
   },
   {
     id: 'tour',
@@ -339,11 +366,13 @@ export const GUIDE: GuideEntry[] = [
       'Ở mục "Hỏi hướng dẫn viên", chạm một câu hỏi để nghe khách hỏi và Linh trả lời.',
       'Hoặc bấm "Tự hỏi Linh bằng giọng" và tự đặt câu hỏi bằng tiếng Anh. Máy nhận ra ý thì Linh trả lời, kèm câu hỏi mẫu để bạn so.',
       'Trả lời 2–3 câu hỏi nghe hiểu của điểm dừng, rồi bấm "Đi tiếp" sang điểm sau.',
+      'Muốn luyện nghe kỹ hơn thì làm "Chép chính tả" ở cuối điểm dừng: nghe từng câu thuyết minh rồi gõ lại cả câu (có gạch đếm số từ). Mỗi lượt 6 câu, lần sau tự sang bộ câu khác.',
       'Cuối lời thuyết minh có mục "Nguồn kiểm chứng" của cả tour. Chuyện truyền thuyết hay lời đồn thì Linh nói rõ ("the story goes", "legend says").',
     ],
     scoring: [
       'Câu hỏi nghe hiểu: đúng ngay 2 điểm, đúng sau khi nghe lại đoạn có đáp án 1 điểm, sai lần hai 0 điểm.',
       'Mở lời thuyết minh khi chưa trả lời xong thì điểm dừng đó tối đa 2 sao. Điểm dừng giữ số sao cao nhất.',
+      'Chép chính tả: chấm từng từ, bỏ qua chữ hoa và dấu câu; viết tắt hay đầy đủ (I\'ll = I will), số hay chữ (500 = five hundred), chính tả Anh hay Mỹ (colour = color) đều được. Gõ lệch 1 ký tự là gần đúng; sai đuôi -s/-ed là sai. 95% trở lên 3 sao, 80% 2 sao, 50% 1 sao; nghe quá 3 lần một câu thì trừ 1 sao.',
       'Tự hỏi bằng giọng: lần đầu hỏi trúng một câu ở mỗi điểm dừng được +5 XP. Câu nói chưa có dạng câu hỏi (thiếu What, Why, Can, Is…) hoặc sai ngữ pháp thì máy vẫn trả lời nhưng nhắc bạn sửa.',
     ],
     tips: [
@@ -351,7 +380,7 @@ export const GUIDE: GuideEntry[] = [
       'Để ý cách Linh dẫn khách: "Look up.", "Mind your head.", "Take your time." Đây là những câu bạn dùng được ngay khi dẫn đoàn hay dẫn sự kiện.',
     ],
     target: { tab: 'listen', section: 'tour' },
-    keys: 'di tour huong dan vien du lich viet nam ho guom van mieu hoi an hue ha long sai gon hoi dap ban do nguon kiem chung',
+    keys: 'chep chinh ta go lai cau di tour huong dan vien du lich viet nam ho guom van mieu hoi an hue ha long sai gon hoi dap ban do nguon kiem chung',
   },
   {
     id: 'register',

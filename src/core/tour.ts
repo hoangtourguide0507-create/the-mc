@@ -154,6 +154,10 @@ export interface StopProgress {
   asked: number[];
   /** Chỉ số các câu đã tự nói được (để chỉ thưởng XP lần đầu) */
   spoken: number[];
+  /** Sao cao nhất của Chép chính tả (mức Vừa) ở điểm dừng này */
+  dict?: number;
+  /** Số bộ câu chép đã làm xong (bộ kế tiếp xoay vòng theo số này) */
+  dictSets?: number;
 }
 
 export type TourProgress = Record<string, Record<string, StopProgress>>;
@@ -200,4 +204,9 @@ export function doneCount(tour: Tour, p: TourProgress): number {
 export function nextStopIndex(tour: Tour, p: TourProgress): number {
   const i = tour.stops.findIndex((s) => !stopDone(stopProgress(p, tour.id, s.id)));
   return i < 0 ? tour.stops.length - 1 : i;
+}
+
+/** Ghi một lượt Chép chính tả xong: giữ sao cao nhất, tăng số bộ đã làm để lần sau sang bộ câu khác */
+export function recordDict(p: TourProgress, tourId: string, stopId: string, stars: number): TourProgress {
+  return withStop(p, tourId, stopId, (s) => ({ ...s, dict: Math.max(s.dict ?? 0, stars), dictSets: (s.dictSets ?? 0) + 1 }));
 }
