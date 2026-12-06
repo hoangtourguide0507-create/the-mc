@@ -276,6 +276,7 @@ button:disabled { cursor: default; opacity: 0.45; }
 @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .note-box { border-radius: 16px; padding: 12px 14px; background: var(--panel-2); font-size: 14.5px; color: var(--muted); display: grid; gap: 8px; }
 .note-box.focus { background: var(--near-bg); color: var(--near-ink); }
+.note-box.warn { background: var(--bad-bg, #FDE2E2); color: var(--bad-ink, #8A1C1C); }
 .note-box .big { font: 700 20px/1.4 var(--body); color: var(--ink); }
 .kw { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); }
 .kw.hit { background: var(--ok-bg); color: var(--ok-ink); border-color: transparent; }
@@ -656,8 +657,8 @@ button:disabled { cursor: default; opacity: 0.45; }
 .cue::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--bars); }
 .cue-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .cue-k { font: 700 12px var(--display); letter-spacing: 0.18em; color: var(--c-yellow); }
-.goal { display: flex; align-items: center; gap: 4px; }
-.goal i { width: 20px; height: 10px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); }
+.goal { display: flex; align-items: center; gap: 3px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; cursor: pointer; }
+.goal i { width: 9px; height: 12px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); }
 .goal i.on { background: var(--c-green); box-shadow: 0 0 10px rgba(22, 193, 114, 0.7); }
 .goal b { margin-left: 6px; font: 700 13px var(--display); }
 .cue h2 { margin: 10px 0 2px; font: 700 29px/1.08 var(--display); letter-spacing: -0.02em; }

@@ -136,3 +136,27 @@ assert.equal(new Set(D.pickForDay(pool, 7, 6)).size, 6);
 assert.equal(D.pickForDay([1, 2], 3, 6).length, 2);
 
 console.log('learning.test: giảm dần hỗ trợ, chấm tự nói, hộp ôn cụm, nhịp ngắt nghỉ, năng lực đều đúng.');
+
+// ── 2b. Tự nói: diễn đạt khác mà đúng, câu sai nghĩa, câu cụt, nói thừa (2026-12-06) ──
+{
+  const M = 'We will begin the ceremony in five minutes.';
+  assert.equal(R.evaluateRecall(M, 'We are going to begin the ceremony in five minutes').stars, 3, '"are going to" = "will"');
+  assert.equal(R.evaluateRecall(M, "We'll start the ceremony in five minutes").stars, 3, 'đồng nghĩa begin/start');
+  assert.equal(R.evaluateRecall(M, 'The ceremony will start in five minutes').stars, 3, 'đổi vị trí chủ ngữ vẫn đúng');
+  assert.deepEqual(R.canonicalFuture(['we', 'are', 'going', 'to', 'the', 'hall']), ['we', 'are', 'going', 'to', 'the', 'hall'], '"going to the hall" không đổi');
+  const tele = R.evaluateRecall(M, 'begin ceremony five minutes');
+  assert.equal(tele.stars, 1, 'câu cụt tối đa 1 sao');
+  assert.ok(tele.grammarIssues.some((g) => g.why.startsWith('Câu cụt')));
+  const num = R.evaluateRecall(M, 'We will begin the ceremony in ten minutes');
+  assert.equal(num.stars, 1, 'sai con số tối đa 1 sao');
+  assert.ok(num.grammarIssues.some((g) => g.why.startsWith('Sai con số')));
+  assert.equal(R.evaluateRecall(M, 'We will begin the ceremony in minutes').stars >= 1, true, 'thiếu số (không nói số khác) chỉ trừ theo ý');
+  const neg = R.evaluateRecall('Please do not leave your seats yet.', 'Please leave your seats yet');
+  assert.equal(neg.stars, 1, 'mất phủ định tối đa 1 sao');
+  assert.equal(R.evaluateRecall('Please do not leave your seats yet.', "Please don't leave your seats yet").stars, 3, "don't = do not");
+  assert.equal(R.evaluateRecall('Please stay in your seats.', 'Please do not stay in your seats').stars, 1, 'thừa phủ định tối đa 1 sao');
+  assert.equal(R.evaluateRecall(T, 'could you give us one specific example').stars, 3, '"one" không bị coi là số');
+  const junk = R.evaluateRecall(M, 'We will begin the ceremony in five minutes banana pizza guitar rocket weather');
+  assert.ok(junk.stars <= 2 && junk.score < 100, 'nói thừa nhiều từ lạc đề thì không còn 3 sao');
+  assert.equal(R.evaluateRecall(M, 'Ladies and gentlemen, we will begin the ceremony in five minutes').stars, 3, 'thêm lời chào ngắn vẫn 3 sao');
+}

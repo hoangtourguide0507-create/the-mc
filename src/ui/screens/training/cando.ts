@@ -9,6 +9,7 @@ import './cando.css';
 import { SFX, SpeechEngine, Voice } from '../../../audio/audioSystem';
 import { canDoList, pickForDay, weeklyDue, weeklyTrend, WEEKLY_PASS, type CanDo } from '../../../core/cando';
 import { evaluateRecallCandidates } from '../../../core/recall';
+import { realDay } from '../../../core/notes';
 import { gameStore } from '../../../core/store';
 import { scriptTurns } from '../../../data/content';
 import { watch } from '../../../engine/watch';
@@ -123,7 +124,9 @@ export function mountCando(root: HTMLElement): () => void {
 
   const renderIdle = () => {
     if (disposed) return;
-    const { learn, day } = store().state;
+    const { learn } = store().state;
+    // Kiểm tra tuần tính theo ngày thật (2026-12-06), không theo số lần mở app
+    const day = realDay();
     const list = canDoList(learn);
     const due = weeklyDue(learn, day);
     const trend = weeklyTrend(learn);
@@ -143,7 +146,7 @@ export function mountCando(root: HTMLElement): () => void {
         )
       );
     } else if (lastTest) {
-      testBody.push(h('p', { class: 'vi' }, `Lần gần nhất (ngày ${lastTest.day}): ${lastTest.score}%`));
+      testBody.push(h('p', { class: 'vi' }, `Lần gần nhất: ${lastTest.score}%`));
     }
     testBody.push(h('p', { class: 'vi' }, 'Sáu câu lấy từ các tình huống bạn đã gặp. Chỉ nghe NPC rồi tự đáp, không chữ và không gợi ý.'));
     if (due) {
@@ -155,7 +158,7 @@ export function mountCando(root: HTMLElement): () => void {
           { class: 'cando-result-line' },
           Object.keys(learn.exposure).length === 0
             ? 'Hoàn thành ít nhất một show để mở bài kiểm tra.'
-            : `Bài kế tiếp mở vào ngày ${learn.weekly.lastDay + 7} (hôm nay là ngày ${day}).`
+            : `Bài kế tiếp mở sau ${Math.max(1, learn.weekly.lastDay + 7 - day)} ngày nữa.`
         )
       );
     }

@@ -158,7 +158,7 @@ export function mountQuickchat(root: HTMLElement): () => void {
     const chosen = options[idx];
     if (chosen.ok) {
       SFX.play('correct');
-      store().gain({ xp: XP_REWARD });
+      store().gain({ xp: XP_REWARD, practice: true });
       Voice.speak(chosen.en, { npcId: 'coach', preferredURI: store().state.voiceURI });
     } else {
       SFX.play('error');
@@ -193,7 +193,7 @@ export function mountQuickchat(root: HTMLElement): () => void {
       speakDone = true;
       store().markStreetTalkUsed(it.id);
       SFX.play('correct');
-      store().gain({ xp: XP_REWARD });
+      store().gain({ xp: XP_REWARD, practice: true });
       Voice.speak(target, { npcId: 'coach', preferredURI: store().state.voiceURI });
     } else if (attempts >= SPEAK_MAX_ATTEMPTS) {
       speakDone = true;

@@ -444,6 +444,49 @@ export function alignTokens(
   return { sims, extraWords };
 }
 
+const cleanWord = (w: string) => w.toLowerCase().replace(/[’‘]/g, "'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+
+/** Dạng gốc có thể có của một từ có đuôi -ed, -d, -s, -es. Rỗng nếu từ không có đuôi như vậy. */
+export function inflectionBases(word: string): string[] {
+  const w = cleanWord(word);
+  const out = new Set<string>();
+  if (w.length < 4) return [];
+  if (w.endsWith('ied')) out.add(w.slice(0, -3) + 'y');
+  if (w.endsWith('ed')) {
+    out.add(w.slice(0, -2)); // switched → switch, started → start
+    out.add(w.slice(0, -1)); // arrived → arrive
+    if (w.length > 5 && w[w.length - 3] === w[w.length - 4]) out.add(w.slice(0, -3)); // planned → plan
+  }
+  if (w.endsWith('ies')) out.add(w.slice(0, -3) + 'y');
+  if (w.endsWith('es')) out.add(w.slice(0, -2)); // watches → watch
+  if (w.endsWith('s') && !/(ss|us|is)$/.test(w)) out.add(w.slice(0, -1)); // guests → guest
+  out.delete(w);
+  return [...out].filter((x) => x.length >= 2);
+}
+
+/** Máy nghe ra dạng gốc của từ (mà không nghe ra chính từ đó) trong câu nói. */
+export function droppedEnding(word: string, transcript: string): boolean {
+  const bases = inflectionBases(word);
+  if (bases.length === 0) return false;
+  const heard = normalizeText(transcript);
+  if (heard.includes(cleanWord(word))) return false;
+  return heard.some((h) => bases.includes(h));
+}
+
+const NEGATION_WORDS = new Set(['not', 'no', 'never']);
+
+/**
+ * Trần số sao của lượt đọc thẻ theo lỗi làm sai nghĩa, áp dụng cả khi chấm cộng dồn (core/retry.ts):
+ * - còn từ mất đuôi -s/-ed (`ending`) chưa đúng: tối đa 2 sao (đọc gần đủ mà sai thì, sai số ít/nhiều);
+ * - còn từ phủ định (not, no, never) bị mất: tối đa 1 sao (nghĩa câu bị đảo ngược).
+ */
+export function meaningCap(tokens: EvaluatedToken[]): 1 | 2 | 3 {
+  const open = tokens.filter((t) => t.status !== 'ok');
+  if (open.some((t) => t.negation && t.status === 'bad')) return 1;
+  if (open.some((t) => t.ending)) return 2;
+  return 3;
+}
+
 export function scoreToStars(score: number): 0 | 1 | 2 | 3 {
   if (score >= 90) return 3;
   if (score >= 75) return 2;
@@ -499,15 +542,33 @@ export function evaluateScripted(cueText: string, transcript: string): EvalResul
       return { word: w, clean, sim: 1, status: 'ok' };
     }
     const subSims = indices.map((i) => sims[i]);
-    const wSim = subSims.reduce((a, b) => a + b.sim, 0) / subSims.length;
+    let wSim = subSims.reduce((a, b) => a + b.sim, 0) / subSims.length;
     const phonetic = subSims.some((s) => s.phonetic);
-    const status = wSim >= 0.85 || phonetic ? 'ok' : wSim >= 0.65 ? 'near' : 'bad';
-    return { word: w, clean, sim: wSim, status, phonetic };
+    let status: EvaluatedToken['status'] = wSim >= 0.85 || phonetic ? 'ok' : wSim >= 0.65 ? 'near' : 'bad';
+    const tok: EvaluatedToken = { word: w, clean, sim: wSim, status, phonetic };
+    // Máy nghe ra dạng gốc (switch thay cho switched, guest thay cho guests): chưa tính là đúng
+    if (droppedEnding(w, transcript)) {
+      wSim = Math.min(wSim, 0.8);
+      status = wSim >= 0.65 ? 'near' : 'bad';
+      Object.assign(tok, { sim: wSim, status, phonetic: false, ending: true });
+    }
+    // Từ phủ định: mất từ này là đảo nghĩa câu
+    const negIdx = indices.filter((i) => NEGATION_WORDS.has(flatTarget[i]));
+    if (negIdx.length > 0) {
+      tok.negation = true;
+      if (negIdx.some((i) => sims[i].sim < 0.6)) {
+        tok.status = 'bad';
+        tok.sim = Math.min(tok.sim, 0.5);
+      }
+    }
+    return tok;
   });
 
+  const cap = meaningCap(evaluatedTokens);
+  const stars = Math.min(scoreToStars(score), cap) as 0 | 1 | 2 | 3;
   return {
-    score,
-    stars: scoreToStars(score),
+    score: stars < scoreToStars(score) ? Math.min(score, stars === 2 ? 89 : 74) : score,
+    stars,
     transcript,
     tokens: evaluatedTokens,
   };

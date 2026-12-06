@@ -756,7 +756,7 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
       unsupportedPasses: selfPass.size,
       chunkIds: (CHUNKS_BY_SCRIPT[scriptKey] || []).map((c) => c.id),
     });
-    if (added > 0) toast(`${added} cụm mới vào phần Khởi động ngày mai`, 'success', 3200);
+    if (added > 0) toast(`${added} cụm mới vào phần Ôn hôm nay (Luyện tập) từ ngày mai`, 'success', 3200);
     s.finishScene([...turnStars], speakingXp, listeningXp, { perform, heat: show.heat });
     finished = true;
     // Khép show: khán phòng phản ứng theo độ nóng cuối cùng
@@ -958,6 +958,8 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
           bindPick(line, evalResult.tokens.map((tok) => ({ raw: tok.word, word: cleanWord(tok.word) })), cueCtx(t));
         } else fillPickable(line, t.cue || '', cueCtx(t), 'w');
         card.append(line);
+        const meaningNote = meaningCapNote(evalResult);
+        if (meaningNote) card.append(meaningNote);
         const chunk = practiceChunk();
         if (chunk) {
           card.append(
@@ -1278,4 +1280,15 @@ export function mountLesson(root: HTMLElement, sceneId: string, opts: LessonOpti
     offViseme();
     screen.remove();
   };
+}
+
+/** Giải thích vì sao lượt đọc bị giữ dưới 3 sao: mất đuôi -s/-ed hoặc mất phủ định (core/evaluator.ts, meaningCap). */
+function meaningCapNote(res: EvalResult | null): HTMLElement | null {
+  if (!res || res.tokens.length === 0) return null;
+  const open = res.tokens.filter((t) => t.status !== 'ok');
+  const neg = open.filter((t) => t.negation && t.status === 'bad').map((t) => t.word.replace(/[^A-Za-z'-]/g, ''));
+  const end = open.filter((t) => t.ending).map((t) => t.word.replace(/[^A-Za-z'-]/g, ''));
+  if (neg.length > 0) return h('div', { class: 'note-box warn' }, `Thiếu “${neg.join('”, “')}”: mất phủ định là đảo nghĩa câu, nên tối đa 1 sao tới khi đọc lại đúng.`);
+  if (end.length > 0) return h('div', { class: 'note-box warn' }, `Máy nghe ra dạng gốc của “${end.join('”, “')}” (mất đuôi -s/-ed): tối đa 2 sao tới khi đọc rõ âm cuối.`);
+  return null;
 }

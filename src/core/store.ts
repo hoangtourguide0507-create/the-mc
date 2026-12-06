@@ -12,7 +12,9 @@ import { FUNCTION_WORDS } from './evaluator';
 import { applyQuestProgress } from './quests';
 import { chaNeed, levelTitle, MAX_LV, nextRep } from './career';
 import { AudioBus, SFX, Voice } from '../audio/audioSystem';
-import { isNewLessonDay, lessonCharisma, lessonLock, countsForRep } from './lesson';
+import { isNewLessonDay, lessonCharisma, lessonLock, countsForRep, practiceCharisma } from './lesson';
+import { migrateReviewDays } from './review';
+import { addTime, goalOf } from './studytime';
 import { performBonus } from './show';
 
 const STORAGE_KEY_V2 = 'mclife.v2';
@@ -47,6 +49,9 @@ const DEFAULT_STATE: GameState = {
   noteSkip: [],
   speak: { long: {}, interp: {} },
   learn: deepClone(EMPTY_LEARN as LearnState),
+  time: {},
+  goalMin: 60,
+  reviewReal: false,
 };
 
 function deepClone<T>(obj: T): T {
@@ -72,6 +77,8 @@ function deepMerge<T extends Record<string, any>>(target: T, source: any): T {
 export function hydrateState(raw: unknown): GameState {
   const merged = deepMerge(deepClone(DEFAULT_STATE), raw) as GameState & Record<string, unknown>;
   for (const k of LEGACY_KEYS) delete merged[k];
+  // Lịch ôn từ yếu, cụm mang về và kiểm tra tuần chuyển sang ngày thật (2026-12-06)
+  if (!merged.reviewReal) return { ...migrateReviewDays(merged, realDay()), reviewReal: true };
   return merged;
 }
 
@@ -160,7 +167,12 @@ export interface GameStore {
   bonusOf: (key: 'cash' | 'cha' | 'xp') => number;
   toast: (msg: string, tone?: ToastItem['tone'], ms?: number) => void;
   saveNow: () => void;
-  gain: (deltas: { xp?: number; charisma?: number }) => void;
+  /** Cộng XP/Charisma. `practice`: hoạt động ở tab Luyện tập, Đi tour, Sổ tay: Charisma tính từ XP (practiceCharisma). Có thưởng thì tính là đã học hôm nay (chuỗi ngày). */
+  gain: (deltas: { xp?: number; charisma?: number; practice?: boolean }) => void;
+  /** Cộng thời gian học / mở mic (giây) vào ngày thật hôm nay (core/studytime.ts). */
+  addStudyTime: (studySec: number, speakSec?: number) => void;
+  /** Đổi mục tiêu phút học mỗi ngày. */
+  setGoalMin: (min: number) => void;
 
   // Ngày học và bài học
   touchStreak: () => number;
@@ -240,8 +252,9 @@ export const gameStore = createStore<GameStore>((set, get) => ({
     persistStateNow(get().state);
   },
 
-  gain: ({ xp = 0, charisma = 0 }) => {
+  gain: ({ xp = 0, charisma: chaIn = 0, practice = false }) => {
     const st = deepClone(get().state);
+    const charisma = chaIn + (practice ? practiceCharisma(xp) : 0);
     if (xp !== 0) st.xp = Math.max(0, Math.round(st.xp + xp));
 
     let leveledUpTo: number | null = null;
@@ -257,6 +270,8 @@ export const gameStore = createStore<GameStore>((set, get) => ({
 
     set({ state: st });
     persistStateDebounced(st);
+    // Chuỗi ngày chỉ tăng khi thật sự học (có thưởng), không phải chỉ mở app
+    if (xp > 0 || charisma > 0) get().touchStreak();
 
     if (leveledUpTo !== null && typeof window !== 'undefined') {
       const lv = leveledUpTo;
@@ -301,7 +316,23 @@ export const gameStore = createStore<GameStore>((set, get) => ({
       set({ state: st });
       persistStateNow(st);
     }
-    get().touchStreak();
+  },
+
+  addStudyTime: (studySec, speakSec = 0) => {
+    if (studySec <= 0 && speakSec <= 0) return;
+    const st = get().state;
+    const today = dayKey();
+    const next = { ...st, time: addTime(st.time, today, studySec, speakSec) };
+    set({ state: next });
+    persistStateDebounced(next);
+    // Học thật từ 1 phút trở lên trong ngày cũng giữ chuỗi ngày (cả khi chưa có thưởng XP)
+    if (st.streak.last !== today && (next.time[today]?.study ?? 0) >= 60) get().touchStreak();
+  },
+
+  setGoalMin: (min) => {
+    const next = { ...get().state, goalMin: goalOf(min) };
+    set({ state: next });
+    persistStateNow(next);
   },
 
   /** Vào bài: chỉ xét cấp MC và danh tiếng. Gọi từ một thao tác chạm để mở khoá âm thanh. */
@@ -395,7 +426,7 @@ export const gameStore = createStore<GameStore>((set, get) => ({
         ex.scene = sceneId;
         ex.at = Date.now();
         ex.box = 1;
-        ex.due = st.day;
+        ex.due = realDay();
         // Move to front
         st.weak.splice(existingIdx, 1);
         st.weak.unshift(ex);
@@ -409,7 +440,7 @@ export const gameStore = createStore<GameStore>((set, get) => ({
           scene: sceneId,
           at: Date.now(),
           box: 1,
-          due: st.day,
+          due: realDay(),
         };
         st.weak.unshift(item);
         if (st.weak.length > 60) st.weak.length = 60;
@@ -434,26 +465,27 @@ export const gameStore = createStore<GameStore>((set, get) => ({
     if (status === 'ok') {
       const baseXp = item.status === 'bad' ? 10 : 6;
       const earned = Math.round(baseXp * (1 + bonusXp));
-      const reviewed = scheduleAfter(item, true, st.day);
+      const today = realDay();
+      const reviewed = scheduleAfter(item, true, today);
       if (boxOf(item) >= SRS_MAX_BOX) {
         // Đúng ở hộp cao nhất: coi như đã làm chủ từ này
         st.weak.splice(idx, 1);
         st.stats.mastered += 1;
         set({ state: st });
-        get().gain({ xp: earned });
+        get().gain({ xp: earned, practice: true });
         SFX.play('correct');
         get().toast(`🎉 Đã làm chủ từ "${item.word}" (+${earned} XP)!`, 'success');
       } else {
         st.weak[idx] = reviewed;
         set({ state: st });
         persistStateDebounced(st);
-        get().gain({ xp: earned });
+        get().gain({ xp: earned, practice: true });
         SFX.play('correct');
-        const gap = (reviewed.due ?? st.day) - st.day;
+        const gap = (reviewed.due ?? today) - today;
         get().toast(`Đúng! "${item.word}" sẽ ôn lại sau ${gap} ngày (+${earned} XP)`, 'success');
       }
     } else {
-      const again = scheduleAfter(item, false, st.day);
+      const again = scheduleAfter(item, false, realDay());
       st.weak[idx] = again;
       set({ state: st });
       persistStateDebounced(st);
@@ -529,7 +561,7 @@ export const gameStore = createStore<GameStore>((set, get) => ({
     persistStateNow(next);
     // Nói dài là việc khó nhất: 15 XP mỗi sao, thêm 10 nếu không nhìn dàn ý
     const xp = stars * 15 + (blind && stars >= 2 ? 10 : 0);
-    if (xp > 0) get().gain({ xp });
+    if (xp > 0) get().gain({ xp, practice: true });
     return xp;
   },
 
@@ -542,7 +574,7 @@ export const gameStore = createStore<GameStore>((set, get) => ({
     set({ state: next });
     persistStateNow(next);
     const xp = stars * 10;
-    if (xp > 0) get().gain({ xp });
+    if (xp > 0) get().gain({ xp, practice: true });
     return xp;
   },
 
@@ -578,7 +610,7 @@ export const gameStore = createStore<GameStore>((set, get) => ({
     let added = 0;
     for (const id of chunkIds) {
       if (!learn.chunks[id]) {
-        learn.chunks[id] = newChunkCard(next.day);
+        learn.chunks[id] = newChunkCard(realDay());
         added++;
       }
     }
@@ -589,7 +621,7 @@ export const gameStore = createStore<GameStore>((set, get) => ({
 
   gradeChunk: (chunkId, correct) => {
     const next = deepClone(get().state);
-    next.learn.chunks[chunkId] = scheduleChunk(next.learn.chunks[chunkId], correct, next.day);
+    next.learn.chunks[chunkId] = scheduleChunk(next.learn.chunks[chunkId], correct, realDay());
     set({ state: next });
     persistStateDebounced(next);
   },
@@ -604,8 +636,8 @@ export const gameStore = createStore<GameStore>((set, get) => ({
 
   recordWeekly: (score) => {
     const next = deepClone(get().state);
-    next.learn.weekly.lastDay = next.day;
-    next.learn.weekly.history = [...next.learn.weekly.history, { day: next.day, score: Math.round(score) }].slice(-12);
+    next.learn.weekly.lastDay = realDay();
+    next.learn.weekly.history = [...next.learn.weekly.history, { day: realDay(), score: Math.round(score) }].slice(-12);
     set({ state: next });
     persistStateDebounced(next);
   },
@@ -644,6 +676,6 @@ export const gameStore = createStore<GameStore>((set, get) => ({
     next.pron.recent = [...next.pron.recent, drillId].slice(-PRON_RECENT_WINDOW);
     set({ state: next });
     persistStateDebounced(next);
-    if (ok) get().gain({ xp: 5 });
+    if (ok) get().gain({ xp: 5, practice: true });
   },
 }));

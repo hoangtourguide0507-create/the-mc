@@ -419,7 +419,7 @@ export function mountNotebook(root: HTMLElement): () => void {
       noteDue > 0
         ? h('span', { class: 'pill warn' }, String(noteDue))
         : tab === TAB_WEAK && state.weak.length > 0
-        ? h('span', { class: 'pill warn' }, String(dueCount(state.weak, state.day) || state.weak.length))
+        ? h('span', { class: 'pill warn' }, String(dueCount(state.weak, realDay()) || state.weak.length))
         : null;
     return h(
       'button',
@@ -452,8 +452,8 @@ export function mountNotebook(root: HTMLElement): () => void {
         ];
       }
       return [
-        h('div', { class: 'note-box' }, `Hôm nay cần ôn: ${dueCount(state.weak, state.day)} từ · Tổng ${state.weak.length} từ`),
-        ...sortForReview(state.weak, state.day).map((w) => weakCard(w, state.day)),
+        h('div', { class: 'note-box' }, `Hôm nay cần ôn: ${dueCount(state.weak, realDay())} từ · Tổng ${state.weak.length} từ`),
+        ...sortForReview(state.weak, realDay()).map((w) => weakCard(w, realDay())),
       ];
     }
     const learned = state.learned;

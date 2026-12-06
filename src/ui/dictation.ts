@@ -326,7 +326,7 @@ export function dictationRun(host: HTMLElement, opts: DictRunOpts): () => void {
     clear(box);
     const total = setStars(stars);
     const xp = dictXp(stars);
-    if (xp > 0) gameStore.getState().gain({ xp });
+    if (xp > 0) gameStore.getState().gain({ xp, practice: true });
     const extra = opts.onFinish({ stars: stars.slice(), setStars: total, xp });
     SFX.play(total >= 2 ? 'star' : 'page');
     const runTop = DICT_CATS.filter((c) => runMiss[c.id]).sort((a, b) => (runMiss[b.id] ?? 0) - (runMiss[a.id] ?? 0));

@@ -48,6 +48,80 @@ const FUNCTION_WORDS = new Set(
     'me my your his her our their us them him not no yes please just very really here there now well oh ok okay').split(' ')
 );
 
+/**
+ * Từ đồng nghĩa hay gặp trong lời dẫn: người học dùng từ nào trong nhóm cũng tính là trúng ý.
+ * Giữ nhóm hẹp, chỉ những cặp thay được cho nhau trong hầu hết câu của game.
+ */
+const SYNONYM_GROUPS: string[][] = [
+  ['begin', 'start', 'commence'],
+  ['began', 'started', 'commenced'],
+  ['beginning', 'starting'],
+  ['end', 'finish', 'conclude'],
+  ['ended', 'finished', 'concluded'],
+  ['help', 'assist'],
+  ['ask', 'request'],
+  ['buy', 'purchase'],
+  ['get', 'receive'],
+  ['thank', 'thanks'],
+  ['big', 'large'],
+  ['quick', 'fast'],
+  ['soon', 'shortly'],
+  ['tonight', 'evening'],
+  ['everyone', 'everybody'],
+  ['guests', 'attendees'],
+  ['glad', 'happy', 'delighted', 'pleased'],
+];
+const SYNONYM_OF = new Map<string, number>();
+SYNONYM_GROUPS.forEach((g, i) => g.forEach((w) => SYNONYM_OF.set(w, i)));
+
+/** Hai từ cùng nghĩa theo bảng đồng nghĩa ở trên. */
+export function synonyms(a: string, b: string): boolean {
+  const ga = SYNONYM_OF.get(a);
+  return ga !== undefined && ga === SYNONYM_OF.get(b);
+}
+
+/** Khớp từ mang ý: giống hệt, gần giống khi máy nghe lệch, hoặc đồng nghĩa. */
+function sameMeaning(t: string, s: string): boolean {
+  if (synonyms(t, s)) return true;
+  const r = wordSim(t, s);
+  return r.sim >= 0.8 || r.phonetic;
+}
+
+const NEGATIONS = new Set(['not', 'no', 'never', 'nobody', 'nothing', 'none', 'neither', 'nor']);
+const NUMBER_WORDS = new Set(
+  ('zero two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen ' +
+    'twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million first second third fourth fifth sixth seventh eighth ninth tenth half').split(' ')
+);
+
+/** Có phủ định hay không (sau normalizeText, "don't" đã thành "do not"). */
+export function hasNegation(tokens: string[]): boolean {
+  return tokens.some((w) => NEGATIONS.has(w));
+}
+
+/** Các từ chỉ số trong câu (bỏ "one" vì hay là đại từ: "the one", "one of"). */
+export function numberWords(tokens: string[]): string[] {
+  return tokens.filter((w) => NUMBER_WORDS.has(w));
+}
+
+/**
+ * Đưa các cách nói tương lai về một dạng để so cấu trúc: "am/is/are going to + động từ" = "will".
+ * "going to the hall" (đi tới đâu) không đổi.
+ */
+export function canonicalFuture(tokens: string[]): string[] {
+  const out: string[] = [];
+  const NOT_VERB = new Set(['the', 'a', 'an', 'my', 'your', 'our', 'their', 'his', 'her', 'this', 'that', 'be']);
+  for (let i = 0; i < tokens.length; i++) {
+    const w = tokens[i];
+    if ((w === 'am' || w === 'is' || w === 'are') && tokens[i + 1] === 'going' && tokens[i + 2] === 'to' && tokens[i + 3] && !NOT_VERB.has(tokens[i + 3])) {
+      out.push('will');
+      i += 2;
+      continue;
+    }
+    out.push(w);
+  }
+  return out;
+}
+
 export function contentWords(text: string): string[] {
   const all = normalizeText(text);
   const content = all.filter((w) => !FUNCTION_WORDS.has(w) && w.length > 1);
@@ -65,23 +139,51 @@ export function evaluateRecall(target: string, transcript: string): EvalResult {
   const matched: string[] = [];
   const missing: string[] = [];
   for (const w of need) {
-    const hit = spoken.some((s) => {
-      const r = wordSim(w, s);
-      return r.sim >= 0.8 || r.phonetic;
-    });
+    const hit = spoken.some((s) => sameMeaning(w, s));
     (hit ? matched : missing).push(w);
   }
   const coverage = need.length > 0 ? matched.length / need.length : 0;
-  const targetLen = normalizeText(target).length;
+  const targetTokens = normalizeText(target);
+  const targetLen = targetTokens.length;
   const enough = spoken.length >= Math.max(2, Math.floor(targetLen * 0.5));
   let score = spoken.length === 0 ? 0 : Math.round(coverage * 100 * (enough ? 1 : 0.8));
+  // Nói thừa nhiều từ mang ý không có trong câu mẫu: trừ nhẹ (máy nghe hay chèn vài từ, người học hay nói thêm lời chào)
+  const allowed = new Set([...need, ...targetTokens]);
+  const unrelated = spoken.filter((w) => !FUNCTION_WORDS.has(w) && w.length > 1 && !allowed.has(w) && !need.some((n) => sameMeaning(n, w)));
+  score = Math.max(0, score - Math.min(15, Math.max(0, unrelated.length - 2) * 3));
   let stars: 0 | 1 | 2 | 3 = score >= 80 ? 3 : score >= 60 ? 2 : score >= 40 ? 1 : 0;
+  if (unrelated.length > Math.max(3, need.length) && stars > 2) stars = 2;
+  // Lỗi làm sai nghĩa: mất hoặc thêm phủ định, nói sai con số. Tối đa 1 sao dù đủ từ.
+  const meaning: GrammarIssue[] = [];
+  if (spoken.length > 0 && coverage >= 0.4) {
+    const tNeg = hasNegation(targetTokens);
+    const sNeg = hasNegation(spoken);
+    if (tNeg && !sNeg) meaning.push({ wrong: transcript.trim(), fix: target.trim(), kind: 'grammar', why: 'Mất phủ định (not, no, never…): nghĩa câu bị đảo ngược.' });
+    if (!tNeg && sNeg) meaning.push({ wrong: transcript.trim(), fix: target.trim(), kind: 'grammar', why: 'Thừa phủ định: câu mẫu không có "not/no/never", nghĩa bị đảo ngược.' });
+    const tNum = numberWords(targetTokens);
+    const sNum = numberWords(spoken);
+    const lost = tNum.filter((n) => !sNum.includes(n));
+    const other = sNum.filter((n) => !tNum.includes(n));
+    if (lost.length > 0 && other.length > 0) {
+      meaning.push({ wrong: other.join(' '), fix: lost.join(' '), kind: 'grammar', why: `Sai con số: câu mẫu nói "${lost.join(' ')}", bạn nói "${other.join(' ')}".` });
+    }
+  }
   // Đã nói gần đủ ý thì xét thêm ngữ pháp: so cấu trúc với câu mẫu và các mẫu lỗi thường gặp.
   // Có lỗi thì tối đa 2 sao; điểm cũng hạ dưới mức 3 sao để phương án máy nghe sạch lỗi được ưu tiên.
   const structure = coverage >= 0.6 ? structureIssues(target, transcript) : [];
-  const all = coverage >= 0.6 ? mergeIssues(findGrammarIssues(transcript), structure) : [];
-  // Câu vỡ cấu trúc (sai thứ tự từ, hoặc từ 3 chỗ sai trở lên) thì tối đa 1 sao, còn lại tối đa 2 sao
-  const severe = structure.some((i) => i.why?.startsWith('Sai thứ tự')) || all.filter((i) => i.kind !== 'style').length >= 3;
+  const grammar = coverage >= 0.6 ? mergeIssues(findGrammarIssues(transcript), structure) : [];
+  const all = [...meaning, ...grammar];
+  // Câu cụt (chỉ còn từ khoá, ngắn hơn nhiều so với câu mẫu mà thiếu từ mang ngữ pháp) cũng tính là vỡ cấu trúc
+  const telegraphic = targetLen >= 6 && spoken.length < Math.ceil(targetLen * 0.6) && structure.length > 0;
+  // Câu vỡ cấu trúc (sai thứ tự từ, câu cụt, hoặc từ 3 chỗ sai trở lên) và câu sai nghĩa thì tối đa 1 sao, còn lại tối đa 2 sao
+  const severe =
+    meaning.length > 0 ||
+    telegraphic ||
+    structure.some((i) => i.why?.startsWith('Sai thứ tự')) ||
+    grammar.filter((i) => i.kind !== 'style').length >= 3;
+  if (telegraphic && !all.some((i) => i.why?.startsWith('Câu cụt'))) {
+    all.unshift({ wrong: transcript.trim(), fix: target.trim(), kind: 'grammar', why: 'Câu cụt: mới nói từ khoá, còn thiếu chủ ngữ hoặc trợ động từ để thành câu.' });
+  }
   const capped = severe ? (Math.min(stars, 1) as 0 | 1) : capForGrammar(stars, all);
   if (capped < stars) {
     stars = capped;
@@ -100,8 +202,13 @@ const ARTICLES = new Set(['a', 'an', 'the']);
 
 function same(t: string, s: string): boolean {
   if (CORE.has(t) || CORE.has(s)) return t === s;
-  const r = wordSim(t, s);
-  return r.sim >= 0.8 || r.phonetic;
+  return sameMeaning(t, s);
+}
+
+function countOf(list: string[]): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const w of list) m.set(w, (m.get(w) ?? 0) + 1);
+  return m;
 }
 
 /** Cặp chỉ số khớp nhau theo thứ tự (dãy con chung dài nhất). */
@@ -130,10 +237,15 @@ function lcsPairs(a: string[], b: string[]): [number, number][] {
  * Máy nghe hay làm rơi mạo từ khi nói nhanh, nên bỏ qua một mạo từ thiếu.
  */
 export function structureIssues(target: string, transcript: string): GrammarIssue[] {
-  const t = normalizeText(target);
-  const s = normalizeText(transcript);
+  const t = canonicalFuture(normalizeText(target));
+  const s = canonicalFuture(normalizeText(transcript));
   if (t.length === 0 || s.length === 0) return [];
   const pairs = lcsPairs(t, s);
+  // Từ nhỏ chỉ tính là thiếu khi câu nói có ít lần xuất hiện hơn câu mẫu (người học có thể đổi vị trí:
+  // "The ceremony will start…" thay cho "We will begin the ceremony…")
+  const tCount = countOf(t);
+  const sCount = countOf(s);
+  const reallyMissing = (w: string) => (sCount.get(w) ?? 0) < (tCount.get(w) ?? 0);
   const out: GrammarIssue[] = [];
   let articleGrace = 1;
   // Duyệt từng khoảng trống giữa hai cặp khớp liên tiếp
@@ -143,7 +255,7 @@ export function structureIssues(target: string, transcript: string): GrammarIssu
     const [tj, sj] = anchors[k + 1];
     const tGap = t.slice(ti + 1, tj);
     const sGap = s.slice(si + 1, sj);
-    const coreMissing = tGap.filter((w) => CORE.has(w));
+    const coreMissing = tGap.filter((w) => CORE.has(w) && reallyMissing(w));
     if (coreMissing.length === 0) continue;
     // Khoảng trống chỉ thiếu mạo từ: tha một lần
     if (coreMissing.every((w) => ARTICLES.has(w)) && sGap.every((w) => ARTICLES.has(w)) && articleGrace > 0) {

@@ -6,7 +6,7 @@
 // -ed, -s và cụm phụ âm cuối (switched /tʃt/), thiếu một âm nhỏ là nó trả về dạng gốc, nên người
 // học đọc bao nhiêu lần cũng không biết mình sai ở đâu. Mô hình nghe từng âm thì chỉ ra được.
 import type { EvalResult, EvaluatedToken } from '../types/game';
-import { normalizeText } from './evaluator';
+import { droppedEnding, inflectionBases } from './evaluator';
 import type { AlignOp, PhoneScore } from './phonology';
 import { withTokens } from './retry';
 
@@ -19,32 +19,8 @@ export const WORD_DRILL_PASS = 0.75;
 
 const clean = (w: string) => w.toLowerCase().replace(/[’‘]/g, "'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
 
-/** Dạng gốc có thể có của một từ có đuôi -ed, -d, -s, -es. Rỗng nếu từ không có đuôi như vậy. */
-export function inflectionBases(word: string): string[] {
-  const w = clean(word);
-  const out = new Set<string>();
-  if (w.length < 4) return [];
-  if (w.endsWith('ied')) out.add(w.slice(0, -3) + 'y');
-  if (w.endsWith('ed')) {
-    out.add(w.slice(0, -2)); // switched → switch, started → start
-    out.add(w.slice(0, -1)); // arrived → arrive
-    if (w.length > 5 && w[w.length - 3] === w[w.length - 4]) out.add(w.slice(0, -3)); // planned → plan
-  }
-  if (w.endsWith('ies')) out.add(w.slice(0, -3) + 'y');
-  if (w.endsWith('es')) out.add(w.slice(0, -2)); // watches → watch
-  if (w.endsWith('s') && !/(ss|us|is)$/.test(w)) out.add(w.slice(0, -1)); // guests → guest
-  out.delete(w);
-  return [...out].filter((x) => x.length >= 2);
-}
-
-/** Máy nghe ra dạng gốc của từ (mà không nghe ra chính từ đó) trong câu nói. */
-export function droppedEnding(word: string, transcript: string): boolean {
-  const bases = inflectionBases(word);
-  if (bases.length === 0) return false;
-  const heard = normalizeText(transcript);
-  if (heard.includes(clean(word))) return false;
-  return heard.some((h) => bases.includes(h));
-}
+// Dạng gốc và phát hiện mất đuôi nằm ở evaluator.ts (bộ chấm đọc thẻ cũng dùng); xuất lại để giữ API cũ.
+export { droppedEnding, inflectionBases };
 
 /** Theo dõi từng từ của câu mẫu trong một lượt. */
 export interface WordTrack {

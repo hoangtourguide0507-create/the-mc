@@ -3,6 +3,7 @@
  * 3D chỉ làm nền: một sân khấu tối đổi bối cảnh theo tình huống; nội dung học là HTML phủ lên.
  */
 // Font đóng gói cùng game (không cần Google Fonts): Be Vietnam Pro cho chữ, Space Grotesk cho tiêu đề và số
+import { startStudyClock } from './ui/studyClock';
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
@@ -35,6 +36,7 @@ import { mountLongTurn } from './ui/screens/training/longturn';
 import { mountInterpret, mountRegister } from './ui/screens/training/interpret';
 import { mountFocusDictation } from './ui/screens/training/dictate';
 import { mountWarmup } from './ui/screens/training/warmup';
+import { mountHandsfree } from './ui/screens/training/handsfree';
 import { mountTour, mountTourCn } from './ui/screens/training/tour';
 import { initSync, syncNow } from './core/syncService';
 
@@ -124,6 +126,7 @@ document.addEventListener('visibilitychange', () => {
   if (!gameStore.getState().activeSceneId) gameStore.getState().rollLessonDay();
 });
 gameStore.getState().rollLessonDay();
+startStudyClock();
 
 /* ---------- Thông báo: hiện toast mới nhất của store ---------- */
 const toast = h('div', { class: 'panel toast', role: 'status' });
@@ -220,6 +223,10 @@ function showTab(tab: TabId, fromSync = false) {
       themeLabel: () => (uiTheme === 'light' ? 'Nền tối' : 'Nền sáng'),
       onToggleTheme: () => setUiTheme(uiTheme === 'light' ? 'dark' : 'light'),
       onQuests: () => showTab('quests'),
+      onReview: () => {
+        setPageSection('train', 'warmup');
+        showTab('train');
+      },
     });
   } else if (tab === 'train') {
     unmount = mountPage(ui, {
@@ -234,7 +241,8 @@ function showTab(tab: TabId, fromSync = false) {
         { id: 'ear', label: 'Nghe', hue: 'sky' },
       ],
       sections: [
-        { id: 'warmup', label: 'Khởi động', mount: mountWarmup, group: 'daily', art: 'warmup', desc: 'Ôn cụm mang về, 5 phút mỗi ngày', wide: true },
+        { id: 'warmup', label: 'Ôn hôm nay', mount: mountWarmup, group: 'daily', art: 'warmup', desc: 'Cụm mang về, sổ từ, từ đọc yếu: một hàng ôn chung', wide: true },
+        { id: 'handsfree', label: 'Rảnh tay', mount: mountHandsfree, group: 'daily', art: 'headphone', desc: 'Nghe–nói kiểu Pimsleur: gợi ý Việt → tự nói → nghe mẫu', wide: true },
         { id: 'talk', label: 'Trò chuyện', mount: mountTalk, group: 'speak', art: 'talk', desc: 'Hội thoại rẽ nhánh với khách, khán giả', wide: true },
         { id: 'long', label: 'Nói dài', mount: mountLongTurn, group: 'speak', art: 'long', desc: 'Độc thoại 60–90 giây' },
         { id: 'quick', label: 'Phản xạ nhanh', mount: mountQuickchat, group: 'speak', art: 'quick', desc: 'Đáp ngay, có đồng hồ' },

@@ -45,3 +45,19 @@ export function isNewLessonDay(dayDate: string, today: string): boolean {
 export function countsForRep(sceneType: string, perform: boolean): boolean {
   return sceneType === 'show' && perform;
 }
+
+/**
+ * Charisma cho hoạt động luyện tập ngoài Sân khấu (Đi tour, Chép chính tả, Nói dài, Dịch, Trò chuyện,
+ * Phản xạ nhanh, ôn từ…): nửa số XP. Một lượt luyện 5–10 phút được khoảng 15–25 Charisma, gần bằng một bài
+ * Sân khấu, để luyện nghe nhiều cũng lên cấp MC.
+ */
+export const PRACTICE_CHA_PER_XP = 0.5;
+
+export function practiceCharisma(xp: number): number {
+  return xp > 0 ? Math.round(xp * PRACTICE_CHA_PER_XP) : 0;
+}
+
+/** Chuỗi ngày đang còn hiệu lực: học hôm nay hoặc hôm qua thì còn, bỏ một ngày thì về 0. */
+export function liveStreak(streak: { count: number; last: string }, today: string, yesterday: string): number {
+  return streak.last === today || streak.last === yesterday ? streak.count : 0;
+}

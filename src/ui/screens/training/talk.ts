@@ -291,7 +291,7 @@ export function mountTalk(root: HTMLElement): () => void {
     const stars = starsFor(points, max);
     const xp = xpFor(points, max);
     saveBest(t.id, stars);
-    if (xp > 0) gameStore.getState().gain({ xp });
+    if (xp > 0) gameStore.getState().gain({ xp, practice: true });
     SFX.play(stars >= 2 ? 'star' : 'page');
     box.append(
       h(

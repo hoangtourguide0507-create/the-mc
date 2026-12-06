@@ -5,7 +5,7 @@
 // đọc lại cả câu chỉ để "trúng" máy. Ở đây từ nào đã đọc đúng một lần thì được giữ là đúng,
 // và người học chỉ cần luyện lại cụm còn sai.
 import type { EvalResult, EvaluatedToken, TokenStatus } from '../types/game';
-import { scoreToStars } from './evaluator';
+import { meaningCap, scoreToStars } from './evaluator';
 
 const RANK: Record<TokenStatus, number> = { bad: 0, near: 1, ok: 2 };
 
@@ -29,8 +29,11 @@ export function withTokens(result: EvalResult, tokens: EvaluatedToken[]): EvalRe
 
 function rebuild(tokens: EvaluatedToken[], base: EvalResult, floor: EvalResult): EvalResult {
   // Không bao giờ thấp hơn kết quả tốt nhất đã có (điểm gốc còn trừ từ thừa, điểm gộp thì không).
-  const score = Math.max(scoreOf(tokens), floor.score);
-  const stars = Math.max(scoreToStars(score), floor.stars) as 0 | 1 | 2 | 3;
+  // Trần theo lỗi sai nghĩa (mất đuôi, mất phủ định) tính trên các từ đã gộp: đọc lại đúng từ đó là gỡ trần.
+  const cap = meaningCap(tokens);
+  const raw = Math.max(scoreOf(tokens), floor.score);
+  const stars = Math.min(Math.max(scoreToStars(raw), floor.stars), cap) as 0 | 1 | 2 | 3;
+  const score = stars < scoreToStars(raw) ? Math.min(raw, stars === 2 ? 89 : stars === 1 ? 74 : 54) : raw;
   return { ...base, tokens, score, stars };
 }
 

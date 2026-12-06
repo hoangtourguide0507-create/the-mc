@@ -1,0 +1,19 @@
+/* Nghe–nói rảnh tay: chữ to để liếc được từ xa, thanh khoảng lặng cho biết còn bao lâu để nói */
+.hf { display: grid; gap: 12px; }
+.hf .eyebrow { font-size: 13px; letter-spacing: 0.08em; }
+.hf-setup { display: grid; gap: 10px; }
+.hf-sub { font-size: 14px; margin: 0; }
+.hf .chip.on { background: var(--c-blue); color: #fff; border-color: transparent; }
+.hf .chip { min-height: 44px; }
+.hf-run { display: grid; gap: 14px; }
+.hf-top { display: flex; justify-content: space-between; }
+.hf-prog, .hf-gap { height: 10px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
+.hf-prog i, .hf-gap i { display: block; height: 100%; width: var(--p, 0%); background: var(--c-blue); transition: width 0.12s linear; }
+.hf-gap { height: 14px; }
+.hf-gap i { background: var(--c-red); }
+.hf-phase { margin: 0; font: 700 16px var(--display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.hf-phase.speak { color: var(--c-red); }
+.hf-vi { margin: 0; font: 600 22px/1.45 var(--body); color: var(--ink); }
+.hf-en { margin: 0; padding: 14px; border-radius: 14px; background: var(--prompter, #10152B); color: #fff; font: 700 24px/1.4 var(--body); }
+.hf-en.hidden { opacity: 0.5; text-align: center; letter-spacing: 0.3em; }
+.hf-ctl .btn { width: auto; flex: 1 1 40%; }

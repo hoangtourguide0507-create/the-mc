@@ -94,3 +94,16 @@ assert.equal(R.focusChunk(cur.tokens), null);
 assert.equal(cur.stars, 3);
 
 console.log('retry.test: cộng dồn giữa các lần đọc và luyện cụm sai đều đúng.');
+
+// Cộng dồn vẫn giữ trần sai nghĩa cho tới khi đọc lại đúng từ đó (2026-12-06)
+{
+  const E2 = await load('src/core/evaluator.ts');
+  const C = 'The bride and groom have just switched rings.';
+  const a = E2.evaluateScripted(C, 'The bride and groom have just switch rings');
+  const b = E2.evaluateScripted(C, 'The bride and groom have just switch rings please');
+  const merged = R.mergeAttempts(a, b);
+  assert.equal(merged.stars, 2, 'đọc lại vẫn mất đuôi thì vẫn 2 sao');
+  const fixed = R.mergeAttempts(merged, E2.evaluateScripted(C, 'the bride and groom have just switched rings'));
+  assert.equal(fixed.stars, 3, 'đọc đúng đuôi thì lên 3 sao');
+  console.log('retry.test: trần mất đuôi giữ qua các lần đọc, gỡ khi đọc đúng.');
+}

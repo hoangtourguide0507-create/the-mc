@@ -3,7 +3,12 @@
  * Khoá tình huống chỉ theo cấp MC (reqLv) và danh tiếng (minRep).
  */
 import { chaNeed, fmtRep, levelTitle, MAX_LV } from '../../core/career';
-import { lessonLock } from '../../core/lesson';
+import { lessonLock, liveStreak } from '../../core/lesson';
+import { dayKey, yesterdayKey } from '../../core/clock';
+import { realDay } from '../../core/notes';
+import { reviewCounts } from '../../core/review';
+import { goalOf, goalRatio, minutesOf, nextGoal } from '../../core/studytime';
+import { CHUNKS } from '../../data/chunks';
 import { gameStore } from '../../core/store';
 import { SCENES, scriptList } from '../../data/content';
 import { EVENT_UI } from '../../data/events';
@@ -46,7 +51,14 @@ let justPlayed: { sceneId: string; scriptKey: string; perform: boolean } | null 
 /** Bài học gần nhất, lưu qua phiên để nút "Học tiếp" mở đúng bài kế (không phải tiến độ học nên không đồng bộ) */
 const LAST_KEY = 'mclife.ui.last';
 /** Mục tiêu mỗi ngày của vòng tròn ở thẻ Hôm nay: số tình huống học trong ngày */
-export const DAILY_GOAL = 3;
+/** Phút luyện nói đã có trong ngày, mục tiêu theo phút (core/studytime.ts). */
+function todayMinutes() {
+  const st = gameStore.getState().state;
+  const day = dayKey();
+  const m = minutesOf(st.time, day);
+  const goal = goalOf(st.goalMin);
+  return { ...m, goal, ratio: goalRatio(st.time, day, st.goalMin) };
+}
 
 function readLast(): { sceneId: string; scriptKey: string } | null {
   try {
@@ -130,6 +142,8 @@ export interface HomeOptions {
   onToggleTheme: () => void;
   /** Mở trang Nhiệm vụ (không còn tab riêng) */
   onQuests: () => void;
+  /** Mở "Ôn hôm nay" (tab Luyện tập, mục warmup) */
+  onReview: () => void;
 }
 
 function lockReason(sc: SceneData, lv: number, rep: { avg: number; n: number }): string | null {
@@ -258,14 +272,19 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
         { class: 'stats' },
         h('span', { dataset: { c: 'yellow' } }, h('b', null, fmtRep(rep) === '—' ? '—' : `${fmtRep(rep)}★`), 'Danh tiếng'),
         h('span', { dataset: { c: 'cyan' } }, h('b', null, String(stats.shows)), 'Show đã dẫn'),
-        h('span', { dataset: { c: 'orange' } }, h('b', null, String(streak.count)), 'Ngày liên tiếp')
+        h('span', { dataset: { c: 'orange' } }, h('b', null, String(liveStreak(streak, dayKey(), yesterdayKey()))), 'Ngày liên tiếp')
       )
     );
   }
 
   function renderToday() {
-    const { doneToday, streak, quests, charisma, rep } = gameStore.getState().state;
-    const done = Object.keys(doneToday).length;
+    const st = gameStore.getState().state;
+    const { quests, charisma, rep } = st;
+    const streakNow = liveStreak(st.streak, dayKey(), yesterdayKey());
+    const tm = todayMinutes();
+    const dueReview = reviewCounts(st, realDay(), (id) => Boolean(CHUNKS[id])).total;
+    const SEG = 10;
+    const lit = Math.round(tm.ratio * SEG);
     const t = continueTarget();
     const questDone = QUESTS.filter((q) => quests.done[q.id]).length;
     clear(today);
@@ -274,7 +293,18 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
         'div',
         { class: 'cue-top' },
         h('span', { class: 'cue-k' }, t?.resume ? 'CUE · HỌC TIẾP BÀI ĐANG DỞ' : 'CUE TIẾP THEO'),
-        h('span', { class: 'goal', ariaLabel: `Hôm nay ${done} trên ${DAILY_GOAL} tình huống` }, ...Array.from({ length: DAILY_GOAL }, (_, i) => h('i', { class: i < done ? 'on' : '' })), h('b', null, `${done}/${DAILY_GOAL}`))
+        h(
+          'button',
+          {
+            class: 'goal',
+            type: 'button',
+            title: 'Chạm để đổi mục tiêu phút mỗi ngày',
+            ariaLabel: `Hôm nay đã học ${tm.study} trên ${tm.goal} phút. Chạm để đổi mục tiêu.`,
+            onclick: () => gameStore.getState().setGoalMin(nextGoal(tm.goal)),
+          },
+          ...Array.from({ length: SEG }, (_, i) => h('i', { class: i < lit ? 'on' : '' })),
+          h('b', null, `${tm.study}/${tm.goal}′`)
+        )
       ),
       t ? h('h2', null, t.title) : h('h2', null, 'Chọn một tiết mục bên dưới'),
       t ? h('p', null, t.sceneTitle) : null,
@@ -284,14 +314,19 @@ export function mountHome(root: HTMLElement, opts: HomeOptions): () => void {
       h(
         'div',
         { class: 'cue-chips' },
-        h('span', { class: 'chip-stat', dataset: { c: 'orange' } }, art('warmup', 22), `${streak.count} ngày`),
+        h('span', { class: 'chip-stat', dataset: { c: 'orange' } }, art('warmup', 22), `${streakNow} ngày`),
+        h('span', { class: 'chip-stat', dataset: { c: 'cyan' } }, art('talk', 22), `Nói ${tm.speak}′`),
+        dueReview > 0
+          ? h('button', { class: 'chip-stat', dataset: { c: 'violet' }, onclick: () => opts.onReview() }, art('notebook', 22), h('span', null, `Ôn hôm nay ${dueReview}`), icon('chevron'))
+          : null,
         h('button', { class: 'chip-stat', dataset: { c: 'yellow' }, onclick: () => opts.onQuests() }, art('trophy', 22), h('span', null, `Nhiệm vụ ${questDone}/${QUESTS.length}`), icon('chevron'))
       ),
     ]);
     // Dải chữ chạy: số liệu hôm nay, lặp hai lần để chạy liền
     const items = [
-      `HÔM NAY ${done}/${DAILY_GOAL} TÌNH HUỐNG`,
-      `CHUỖI ${streak.count} NGÀY`,
+      `HÔM NAY ${tm.study}/${tm.goal} PHÚT · NÓI ${tm.speak} PHÚT`,
+      `CHUỖI ${streakNow} NGÀY`,
+      dueReview > 0 ? `ÔN HÔM NAY ${dueReview} MỤC` : '',
       `CẤP ${charisma.lv} · ${levelTitle(charisma.lv).toUpperCase()}`,
       `NHIỆM VỤ ${questDone}/${QUESTS.length}`,
       `DANH TIẾNG ${fmtRep(rep) === '—' ? 'CHƯA CÓ' : fmtRep(rep) + '★'}`,

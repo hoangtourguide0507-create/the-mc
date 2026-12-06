@@ -61,7 +61,7 @@ export function canDoList(learn: LearnState): CanDo[] {
   const best = learn.weekly.history.reduce((m, h) => Math.max(m, h.score), 0);
   return [
     ...scenes,
-    mk('chunks', 'Dùng lại được các cụm đã học trong ngữ cảnh mới', masteredChunks(learn.chunks), CHUNKS_NEED, 'Nói đúng một cụm ở ba buổi Khởi động cách quãng'),
+    mk('chunks', 'Dùng lại được các cụm đã học trong ngữ cảnh mới', masteredChunks(learn.chunks), CHUNKS_NEED, 'Nói đúng một cụm ở ba lần Ôn hôm nay cách quãng'),
     mk('rhythm', 'Đọc lời dẫn với ngắt nghỉ đúng chỗ', rhythmOk, RHYTHM_NEED, 'Đạt các bài Nhịp ngắt nghỉ'),
     mk('weekly', `Qua bài kiểm tra tuần không hỗ trợ (từ ${WEEKLY_PASS}%)`, best >= WEEKLY_PASS ? 1 : 0, 1, 'Làm bài kiểm tra tuần'),
   ];

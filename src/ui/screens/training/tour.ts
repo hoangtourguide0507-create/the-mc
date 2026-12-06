@@ -335,7 +335,7 @@ export function mountTour(root: HTMLElement, cfg: TourListConfig = VN_CONFIG): (
       const ask = stop.asks[ai];
       const r = recordAsk(progress, tour.id, stop.id, ai, !!opts.spoken);
       setProgress(r.progress);
-      if (r.xp > 0) gameStore.getState().gain({ xp: r.xp });
+      if (r.xp > 0) gameStore.getState().gain({ xp: r.xp, practice: true });
       clear(askOut);
       if (opts.heard) {
         askOut.append(h('div', { class: 'tr-heard' }, h('span', { class: 'vi' }, 'Bạn hỏi:'), ` “${opts.heard}”`));
@@ -549,7 +549,7 @@ export function mountTour(root: HTMLElement, cfg: TourListConfig = VN_CONFIG): (
       const stars = podStars(quiz.points, max, peeked);
       const xp = podXp(quiz.points, max, peeked);
       setProgress(recordStopStars(progress, tour.id, stop.id, stars));
-      if (xp > 0) gameStore.getState().gain({ xp });
+      if (xp > 0) gameStore.getState().gain({ xp, practice: true });
       SFX.play(stars >= 2 ? 'star' : 'page');
       const next = tour.stops[si + 1];
       const allDone = doneCount(tour, progress) === tour.stops.length;

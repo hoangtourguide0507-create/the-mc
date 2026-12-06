@@ -209,6 +209,12 @@ export interface GameState {
   noteSkip: string[];
   /** Tiến trình học: số lần gặp kịch bản, lượt tự nói, hộp ôn cụm, bài nhịp, kiểm tra tuần. */
   learn: import('../core/cando').LearnState;
+  /** Thời gian học và mở mic theo ngày thật (core/studytime.ts). */
+  time?: import('../core/studytime').StudyLog;
+  /** Mục tiêu phút học mỗi ngày (core/studytime.ts, GOAL_CHOICES). */
+  goalMin?: number;
+  /** Lịch ôn từ yếu, cụm mang về, kiểm tra tuần đã tính theo ngày thật (core/review.ts). */
+  reviewReal?: boolean;
 }
 
 export interface ShopItem {
@@ -261,6 +267,10 @@ export interface EvaluatedToken {
   forgiven?: boolean;
   /** Đã đạt khi luyện riêng bằng chấm từng âm */
   verified?: boolean;
+  /** Máy nghe ra dạng gốc, mất đuôi -s/-ed (evaluateScripted): tối đa 2 sao tới khi đọc đúng */
+  ending?: boolean;
+  /** Từ chứa phủ định (not, no, never): mất từ này thì tối đa 1 sao */
+  negation?: boolean;
 }
 
 export interface EvalResult {
