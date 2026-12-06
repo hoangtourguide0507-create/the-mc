@@ -35,6 +35,8 @@ import { mountTalk } from './ui/screens/training/talk';
 import { mountLongTurn } from './ui/screens/training/longturn';
 import { mountInterpret, mountRegister } from './ui/screens/training/interpret';
 import { mountFocusDictation } from './ui/screens/training/dictate';
+import { mountRetell } from './ui/screens/training/retell';
+import { mountQuickQa } from './ui/screens/training/quickqa';
 import { mountWarmup } from './ui/screens/training/warmup';
 import { mountHandsfree } from './ui/screens/training/handsfree';
 import { mountTour, mountTourCn } from './ui/screens/training/tour';
@@ -239,6 +241,7 @@ function showTab(tab: TabId, fromSync = false) {
         { id: 'sound', label: 'Phát âm', hue: 'teal' },
         { id: 'trans', label: 'Dịch và văn phong', hue: 'violet' },
         { id: 'ear', label: 'Nghe', hue: 'sky' },
+        { id: 'life', label: 'Đời sống', hue: 'rose' },
       ],
       sections: [
         { id: 'warmup', label: 'Ôn hôm nay', mount: mountWarmup, group: 'daily', art: 'warmup', desc: 'Cụm mang về, sổ từ, từ đọc yếu: một hàng ôn chung', wide: true },
@@ -252,6 +255,8 @@ function showTab(tab: TabId, fromSync = false) {
         { id: 'interp', label: 'Dịch', mount: mountInterpret, group: 'trans', art: 'interp', desc: 'Việt → Anh nối tiếp' },
         { id: 'register', label: 'Văn phong', mount: mountRegister, group: 'trans', art: 'register', desc: 'Thân mật ⇄ trang trọng' },
         { id: 'dictate', label: 'Chép có trọng tâm', mount: mountFocusDictation, group: 'ear', art: 'headphone', desc: 'Nghe rồi điền chỗ hay nghe hụt', wide: true },
+        { id: 'retell', label: 'Nghe rồi kể lại', mount: mountRetell, group: 'life', art: 'compass', desc: 'Nghe 1 phút, kể lại bằng lời mình' },
+        { id: 'qa', label: 'Hỏi đáp nhanh', mount: mountQuickQa, group: 'life', art: 'target', desc: '60 câu hỏi đời thường' },
       ],
     });
   } else if (tab === 'listen') {

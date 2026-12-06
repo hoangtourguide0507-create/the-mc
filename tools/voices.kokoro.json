@@ -17,7 +17,8 @@
     "longturn",
     "interpret",
     "register",
-    "tour"
+    "tour",
+    "life"
   ],
   "roles": {
     "leo": {

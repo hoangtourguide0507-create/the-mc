@@ -102,6 +102,8 @@ jobs:
         run: npm run test:review
       - name: Hands-free tests
         run: npm run test:handsfree
+      - name: Life tests
+        run: npm run test:life
 
       - name: Build (typecheck + Vite)
         run: npm run build

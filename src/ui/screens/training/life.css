@@ -1,0 +1,36 @@
+/* Nhánh "Đời sống": Nghe rồi kể lại, Hỏi đáp nhanh. Khung thẻ dùng chung với talk.css và longturn.css. */
+.life-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.life-chip {
+  min-height: 44px; padding: 6px 14px; border-radius: 99px; border: 2px solid var(--line); background: var(--panel);
+  color: var(--ink); font: 600 14px/1.2 var(--body); cursor: pointer;
+}
+.life-chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.life-chip small { margin-left: 6px; color: var(--muted); font-weight: 500; }
+.life-status { margin: 0; font-size: 14px; color: var(--muted); min-height: 20px; }
+.life-script { display: grid; gap: 2px; }
+.life-script:empty { display: none; }
+.life-line { margin: 8px 0 0; font-size: 16.5px; line-height: 1.55; color: var(--ink); }
+.life-script .vi { margin: 0; font-size: 14.5px; }
+.life-details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--accent); }
+.life-q:empty, .life-frames:empty { display: none; }
+.life-qtext { margin: 0; font: 600 19px/1.5 var(--body); color: var(--ink); }
+.life-frames { display: grid; gap: 4px; }
+.life-frames .lt-key { margin: 0; font-size: 16px; color: var(--accent); font-style: italic; }
+.life-rec { display: grid; gap: 10px; }
+.life-checks { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15.5px; }
+.life-checks li { padding: 8px 12px; border-radius: 12px; }
+.life-checks li.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.life-checks li.ok::before { content: '✓ '; font-weight: 700; }
+.life-checks li.miss { background: var(--bad-bg); color: var(--bad-ink); }
+.life-checks li.miss::before { content: '✗ '; font-weight: 700; }
+.life-sum { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15.5px; line-height: 1.45; }
+.life .dc-dots { margin: 0 2px; }
+
+/* Khung thu tiếng dùng chung (src/ui/speakRecorder.ts) */
+.sr { display: grid; gap: 10px; }
+.sr-mic { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--c-red); }
+.sr-dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35); }
+.sr textarea {
+  width: 100%; box-sizing: border-box; min-height: 120px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2);
+  font: inherit; color: inherit; -webkit-user-select: text; user-select: text; resize: vertical;
+}

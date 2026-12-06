@@ -37,7 +37,8 @@
     "glossary": "node tools/build-glossary.mjs",
     "test:dictation": "node tests/dictation.test.mjs",
     "test:review": "node tests/review.test.mjs",
-    "test:handsfree": "node tests/handsfree.test.mjs"
+    "test:handsfree": "node tests/handsfree.test.mjs",
+    "test:life": "node tests/life.test.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",

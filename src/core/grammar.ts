@@ -266,6 +266,8 @@ export function findGrammarIssues(text: string): GrammarIssue[] {
       // Câu bắt đầu bằng chủ ngữ mà ngay trước là trợ động từ, động từ sai khiến hoặc "to be"
       // (Does everyone have…, Are you ready, make it a great night, let her go…) thì không phải lỗi
       if (SUBJECT_START.test(m[0]) && PREV_SKIP.test(src.slice(0, m.index))) continue;
+      // "from May to June": "May" viết hoa giữa câu là tên tháng, không phải trợ động từ
+      if (/^May\s+to\s/.test(m[0]) && m.index > 0 && !/[.!?]\s*$/.test(src.slice(0, m.index))) continue;
       const wrong = m[0].replace(/\s+/g, ' ').trim();
       const key = wrong.toLowerCase();
       if (seen.has(key)) continue;

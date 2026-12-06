@@ -36,7 +36,7 @@ export async function loadContent() {
     `export * from ${src('content.ts')};\nexport { PRON_DRILLS, coachFor } from ${src('pronunciation.ts')};\n` +
       `export { CHUNKS } from ${src('chunks.ts')};\nexport { RHYTHM_DRILLS, rhythmPlain } from ${src('rhythm.ts')};\n` +
       `export { INCIDENTS } from ${src('incidents.ts')};\nexport { TALKS } from ${src('talks.ts')};\n` +
-      `export { LONG_TASKS } from ${src('longturns.ts')};\nexport { INTERP_SETS } from ${src('interpret.ts')};\nexport { REGISTER_SETS } from ${src('register.ts')};\nexport { TOURS, TOURS_CN } from ${src('tours.ts')};\n`
+      `export { LONG_TASKS } from ${src('longturns.ts')};\nexport { INTERP_SETS } from ${src('interpret.ts')};\nexport { REGISTER_SETS } from ${src('register.ts')};\nexport { TOURS, TOURS_CN } from ${src('tours.ts')};\nexport { RETELLS, QA_ITEMS } from ${src('life/index.ts')};\n`
   );
   await build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'silent' });
   try {
@@ -136,6 +136,16 @@ export function collect(C) {
       }
     }
     for (const p of t.phrases) add('tour', guide, p.en);
+  }
+
+  // Đời sống: đoạn nghe kể lại (giọng người nói), câu kể lại mẫu (coach); câu hỏi nhanh (giọng người hỏi), câu trả lời mẫu (coach)
+  for (const t of C.RETELLS || []) {
+    for (const l of t.lines) add('life', t.speaker, l.en);
+    for (const idea of t.ideas) add('life', 'coach', idea.say);
+  }
+  for (const it of C.QA_ITEMS || []) {
+    add('life', it.asker, it.q);
+    add('life', 'coach', it.sample);
   }
 
   // 6. Sổ tay và từ đơn (chạm vào từ để nghe)
